@@ -191,8 +191,9 @@ Code : `src/styles/global.css` (fin du fichier), `src/lib/motion.ts`, tokens « 
   légèrement au survol (`.tilt-zoom`). Souris uniquement, rien au tactile.
 - **Spécimen** `ui/Specimen.astro` : photo posée dans une scène 3D, cadre graphite 1 px flottant derrière elle en
   profondeur (`--specimen-offset`, `--specimen-depth`), légende mono « fig. 01 — … » (hero, portrait, étapes de /methode ; pas sur la galerie de /a-propos, D26).
-- **Cube filaire** `ui/WireCube.astro` : six faces en filets `muted` qui tournent lentement dans le `CtaBand`
-  (≥ 1024 px), le point cobalt-400 de « umut. » suspendu au centre. Décoratif (`aria-hidden`).
+- **Haltère filaire** `ui/WireDumbbell.astro` (remplace le cube, 16/12/2026) : barre et disques carrés en boîtes 3D à
+  filets `muted`, qui tournent lentement autour de l'axe vertical dans le `CtaBand` (≥ 1024 px), le point cobalt-400
+  de « umut. » sur la poignée. Taille : `--dumbbell-size`. Décoratif (`aria-hidden`).
 - **Menu mobile** : le volet graphite descend depuis le haut (`--duration-menu`), son filet bas se trace en
   `cobalt-400`, la croix tourne en place, les liens basculent en 3D (`rotateY`) l'un après l'autre, puis le
   sélecteur de langue et le CTA montent ; à la fermeture (bouton ou Échap) tout remonte (`--duration-menu-out`).

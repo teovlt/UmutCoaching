@@ -4,7 +4,6 @@
 import LegalSection from "@/components/sections/LegalSection.astro";
 import PageHeader from "@/components/sections/PageHeader.astro";
 import { isPlaceholder } from "@/data/site";
-import { stock } from "@/data/stock";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { getSettings } from "@/lib/api";
 import { localePath } from "@/i18n/config";
@@ -34,8 +33,6 @@ const copy = {
     host: "Hébergeur",
     ipTitle: "Propriété intellectuelle",
     ip: "Les textes, photos, logos et le nom umut. présents sur ce site sont protégés. Toute reproduction sans autorisation écrite est interdite.",
-    creditsTitle: "Crédits photos",
-    credits: "Photos d'illustration issues d'Unsplash (licence Unsplash)\u00a0:",
     dataTitle: "Données personnelles",
     dataBefore: "Les informations envoyées par le formulaire de contact sont traitées comme décrit dans la ",
     dataLink: "politique de confidentialité",
@@ -62,8 +59,6 @@ const copy = {
     host: "Host",
     ipTitle: "Intellectual property",
     ip: "The texts, photos, logos and the name umut. on this website are protected. Any reproduction without written permission is prohibited.",
-    creditsTitle: "Photo credits",
-    credits: "Illustration photos from Unsplash (Unsplash licence):",
     dataTitle: "Personal data",
     dataBefore: "Information sent through the contact form is processed as described in the ",
     dataLink: "privacy policy",
@@ -90,8 +85,6 @@ const copy = {
     host: "Barındırma sağlayıcısı",
     ipTitle: "Fikri mülkiyet",
     ip: "Bu sitedeki metinler, fotoğraflar, logolar ve umut. adı korunmaktadır. Yazılı izin olmadan çoğaltılması yasaktır.",
-    creditsTitle: "Fotoğraf kaynakları",
-    credits: "Unsplash'ten illüstrasyon fotoğrafları (Unsplash lisansı):",
     dataTitle: "Kişisel veriler",
     dataBefore: "İletişim formuyla gönderilen bilgiler şurada açıklandığı şekilde işlenir: ",
     dataLink: "gizlilik politikası",
@@ -136,19 +129,7 @@ const phoneHref = isPlaceholder(settings.phone) ? undefined : `tel:${settings.ph
       <LegalSection index="04" id="propriete" title={copy.ipTitle}>
         <p>{copy.ip}</p>
       </LegalSection>
-      <LegalSection index="05" id="credits" title={copy.creditsTitle}>
-        <p>{copy.credits}</p>
-        <ul class="flex flex-col gap-1 text-small">
-          {Object.values(stock).map((photo) => (
-            <li>
-              <a href={photo.url} rel="noopener">
-                {photo.author}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </LegalSection>
-      <LegalSection index="06" id="donnees" title={copy.dataTitle}>
+      <LegalSection index="05" id="donnees" title={copy.dataTitle}>
         <p>
           {copy.dataBefore}
           <a href={localePath(lang, "/confidentialite")}>{copy.dataLink}</a>.

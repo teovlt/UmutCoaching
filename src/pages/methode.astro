@@ -1,206 +1,425 @@
 ---
 // /methode — docs/02-architecture.md. Only facts Umut confirmed
 // (docs/04-contenu.md, 05-decisions.md Q10 and "Autres réponses").
+// Built on what the best-known online coaching sites do well (D27): the
+// journey told step by step, the tracking sheet shown instead of described,
+// what you get and what you don't, and who it is for. No stock photos: only
+// Umut's own pictures.
 import CtaBand from "@/components/sections/CtaBand.astro";
 import PageHeader from "@/components/sections/PageHeader.astro";
-import { Image } from "astro:assets";
-import ProgressChart from "@/components/ui/ProgressChart.astro";
+import Button from "@/components/ui/Button.astro";
 import SectionLabel from "@/components/ui/SectionLabel.astro";
 import Specimen from "@/components/ui/Specimen.astro";
 import SquareList from "@/components/ui/SquareList.astro";
-import { stock } from "@/data/stock";
+import Tag from "@/components/ui/Tag.astro";
+import { umut } from "@/data/umut";
+import { Image } from "astro:assets";
 import BaseLayout from "@/layouts/BaseLayout.astro";
+import { localePath } from "@/i18n/config";
+import { ui } from "@/i18n/ui";
 
 const { lang } = Astro.locals;
+const t = ui[lang];
+
+type Phase = "contact" | "mesurer" | "ajuster" | "progresser";
+type Step = { phase: Phase; title: string; text: string; items?: string[] };
+
 const copy = {
   fr: {
     title: "Méthode",
     description:
-      "La méthode umut. : un bilan chiffré à la première séance, un programme ajusté chaque semaine, des séances notées et comparées pour progresser.",
+      "Comment se passe le coaching umut. : un bilan chiffré à la première séance, un programme écrit pour vous, un bilan chaque dimanche et des ajustements chaque semaine.",
     label: "méthode",
     heading: "Mesurer. Ajuster. Progresser.",
-    lead: "Un protocole en trois étapes, répété chaque semaine. Rien n'est laissé à l'impression : on note, on compare, on décide.",
-    step: (n: string) => `Étape ${n} : `,
+    lead: "Comment se passe un accompagnement, concrètement : du premier message au bilan du dimanche.",
+    phases: { contact: "contact", mesurer: "mesurer", ajuster: "ajuster", progresser: "progresser" },
+    journeyLabel: "le parcours",
+    journeyTitle: "Du premier message au bilan du dimanche.",
+    journeyPhoto: "fig. 01 — en séance",
     steps: [
       {
-        title: "Mesurer",
-        lead: "Tout part d'un point de départ chiffré.",
-        items: [
-          "Première séance : mensurations détaillées",
-          "Vos objectifs et votre historique",
-          "Photo de départ, si vous le souhaitez",
-          "Ce bilan de départ est inclus dans les offres",
-        ],
+        phase: "contact",
+        title: "Vous m'écrivez",
+        text: "Par WhatsApp, téléphone ou le formulaire. Je réponds sous 24 h et on cale la première séance.",
       },
       {
-        title: "Ajuster",
-        lead: "Le programme suit vos chiffres, pas l'inverse.",
-        items: [
-          "Un programme écrit pour vous",
-          "Revu chaque semaine selon vos charges, votre récupération et votre ressenti",
-          "En ligne : programme dans un Google Sheets, bilan chaque dimanche",
-          "En général 1 à 2 séances par semaine avec moi",
-        ],
+        phase: "mesurer",
+        title: "Première séance : le bilan",
+        text: "On part de chiffres, pas d'impressions. Ce bilan de départ est inclus dans les offres.",
+        items: ["Mensurations détaillées", "Vos objectifs et votre historique", "Photo de départ, si vous le souhaitez"],
       },
       {
-        title: "Progresser",
-        lead: "Chaque séance est notée, puis comparée.",
-        items: ["Chaque séance est notée", "On compare régulièrement les chiffres", "On fixe la suite à partir de ce qui a bougé"],
+        phase: "ajuster",
+        title: "Votre programme",
+        text: "Écrit pour vous à partir du bilan, dans un Google Sheets que vous gardez sur votre téléphone.",
+        items: ["En général 1 à 2 séances par semaine avec moi", "En ligne : le même suivi, à distance"],
       },
-    ],
-    trackingLabel: "suivi",
-    trackingTitle: "Une courbe, pas une impression.",
-    trackingText:
-      "Les chiffres notés à chaque séance se comparent d'une semaine à l'autre : on voit ce qui progresse et ce qu'il faut ajuster.",
-    trackingMeta: "→ échanges sur WhatsApp · réponse sous 24\u00a0h",
-    chartCaption: "exemple de suivi · squat",
-    chartTitle: "Exemple de suivi : squat, de 60 kg en semaine 1 à 72,5 kg en semaine 8",
+      {
+        phase: "ajuster",
+        title: "Chaque semaine",
+        text: "Chaque séance est notée. Le dimanche, on fait le bilan et le programme de la semaine suivante est ajusté.",
+      },
+      {
+        phase: "progresser",
+        title: "On compare, on décide",
+        text: "Régulièrement, on compare vos chiffres à ceux du départ : on garde ce qui marche, on change ce qui stagne.",
+      },
+    ] satisfies Step[],
+    sheetLabel: "le suivi",
+    sheetTitle: "Une fiche, pas des impressions.",
+    sheetText: "Votre programme et vos chiffres vivent dans le même Google Sheets. C'est lui qu'on ouvre ensemble le dimanche.",
+    sheetChecks: "Ce qu'on regarde au bilan",
+    sheetItems: ["Charges et répétitions de la semaine", "Poids et mensurations", "Récupération et ressenti"],
+    sheetMeta: "→ échanges sur WhatsApp · réponse sous 24 h",
+    sheetCaption: "exemple de fiche de suivi · valeurs fictives",
+    sheetRegion: "Exemple de fiche de suivi, valeurs fictives",
+    columns: ["Semaine", "Squat", "Développé couché", "Poids", "Tour de taille", "Ressenti"],
     week: "S",
+    feel: "/5",
+    deckLabel: "en clair",
+    deckTitle: "Ce que vous avez. Ce que vous n'aurez pas.",
+    youGet: "Avec moi",
+    youGetItems: [
+      "Un bilan de départ chiffré",
+      "Un programme écrit pour vous",
+      "Des ajustements chaque semaine",
+      "Une réponse sous 24 h sur WhatsApp",
+      "Un coaching en français, en turc ou en anglais",
+    ],
+    youDont: "Pas chez moi",
+    youDontItems: [
+      "Un programme copié-collé",
+      "Une promesse de résultat en X semaines",
+      "Un suivi qui s'arrête à la fin de la séance",
+    ],
+    forLabel: "pour qui",
+    forTitle: "C'est pour vous si…",
+    forLevel: "Vous débutez complètement ou vous vous entraînez déjà en amateur : on part de votre niveau réel.",
+    forGoals: "Vos objectifs",
+    goals: ["perte de poids", "prise de poids", "prise de muscle", "force", "posture"],
+    seePrograms: "voir les programmes",
   },
   en: {
     title: "Method",
     description:
-      "The umut. method: a measured assessment at the first session, a programme adjusted every week, sessions logged and compared to make progress.",
+      "How umut. coaching works: a measured assessment at the first session, a programme written for you, a check-in every Sunday and adjustments every week.",
     label: "method",
     heading: "Measure. Adjust. Progress.",
-    lead: "A three-step protocol, repeated every week. Nothing is left to impressions: we log, we compare, we decide.",
-    step: (n: string) => `Step ${n}: `,
+    lead: "How the coaching actually works: from your first message to the Sunday check-in.",
+    phases: { contact: "contact", mesurer: "measure", ajuster: "adjust", progresser: "progress" },
+    journeyLabel: "the journey",
+    journeyTitle: "From your first message to the Sunday check-in.",
+    journeyPhoto: "fig. 01 — in session",
     steps: [
       {
-        title: "Measure",
-        lead: "Everything starts from a measured baseline.",
-        items: [
-          "First session: detailed measurements",
-          "Your goals and your history",
-          "A starting photo, if you wish",
-          "This starting assessment is included in every offer",
-        ],
+        phase: "contact",
+        title: "You get in touch",
+        text: "By WhatsApp, phone or the form. I reply within 24 h and we set up the first session.",
       },
       {
-        title: "Adjust",
-        lead: "The programme follows your numbers, not the other way round.",
-        items: [
-          "A programme written for you",
-          "Reviewed every week based on your loads, your recovery and how you feel",
-          "Online: programme in a Google Sheet, check-in every Sunday",
-          "Usually 1 to 2 sessions a week with me",
-        ],
+        phase: "mesurer",
+        title: "First session: the assessment",
+        text: "We start from numbers, not impressions. This starting assessment is included in every offer.",
+        items: ["Detailed measurements", "Your goals and your history", "A starting photo, if you wish"],
       },
       {
-        title: "Progress",
-        lead: "Every session is logged, then compared.",
-        items: ["Every session is logged", "We compare the numbers regularly", "We set what comes next based on what has moved"],
+        phase: "ajuster",
+        title: "Your programme",
+        text: "Written for you from the assessment, in a Google Sheet you keep on your phone.",
+        items: ["Usually 1 to 2 sessions a week with me", "Online: the same follow-up, remotely"],
       },
-    ],
-    trackingLabel: "tracking",
-    trackingTitle: "A curve, not an impression.",
-    trackingText: "The numbers logged at each session are compared week to week: we see what is progressing and what needs adjusting.",
-    trackingMeta: "→ chat on WhatsApp · reply within 24\u00a0h",
-    chartCaption: "tracking example · squat",
-    chartTitle: "Tracking example: squat, from 60 kg in week 1 to 72.5 kg in week 8",
+      {
+        phase: "ajuster",
+        title: "Every week",
+        text: "Every session is logged. On Sunday we check in and next week's programme is adjusted.",
+      },
+      {
+        phase: "progresser",
+        title: "We compare, we decide",
+        text: "Regularly, we compare your numbers with your starting point: we keep what works and change what stalls.",
+      },
+    ] satisfies Step[],
+    sheetLabel: "tracking",
+    sheetTitle: "A sheet, not impressions.",
+    sheetText: "Your programme and your numbers live in the same Google Sheet. It's what we open together on Sunday.",
+    sheetChecks: "What we look at in the check-in",
+    sheetItems: ["The week's weights and reps", "Weight and measurements", "Recovery and how you feel"],
+    sheetMeta: "→ chat on WhatsApp · reply within 24 h",
+    sheetCaption: "tracking sheet example · made-up values",
+    sheetRegion: "Tracking sheet example, made-up values",
+    columns: ["Week", "Squat", "Bench press", "Weight", "Waist", "Feeling"],
     week: "W",
+    feel: "/5",
+    deckLabel: "in plain terms",
+    deckTitle: "What you get. What you won't.",
+    youGet: "With me",
+    youGetItems: [
+      "A measured starting assessment",
+      "A programme written for you",
+      "Adjustments every week",
+      "A reply within 24 h on WhatsApp",
+      "Coaching in French, Turkish or English",
+    ],
+    youDont: "Not with me",
+    youDontItems: ["A copy-and-paste programme", "A promise of results in X weeks", "Follow-up that stops when the session ends"],
+    forLabel: "who it's for",
+    forTitle: "It's for you if…",
+    forLevel: "You're a complete beginner or you already train as an amateur: we start from your actual level.",
+    forGoals: "Your goals",
+    goals: ["weight loss", "weight gain", "muscle gain", "strength", "posture"],
+    seePrograms: "see the programmes",
   },
   tr: {
     title: "Yöntem",
     description:
-      "umut. yöntemi: ilk seansta ölçülen bir değerlendirme, her hafta güncellenen bir program, ilerlemek için kaydedilip karşılaştırılan seanslar.",
+      "umut. koçluğu nasıl işler: ilk seansta ölçülen bir değerlendirme, size özel yazılmış bir program, her pazar değerlendirme ve her hafta güncelleme.",
     label: "yöntem",
     heading: "Ölç. Ayarla. İlerle.",
-    lead: "Her hafta tekrarlanan üç adımlı bir protokol. Hiçbir şey izlenime bırakılmaz: kaydederiz, karşılaştırırız, karar veririz.",
-    step: (n: string) => `Adım ${n}: `,
+    lead: "Koçluk somut olarak nasıl işliyor: ilk mesajınızdan pazar değerlendirmesine kadar.",
+    phases: { contact: "iletişim", mesurer: "ölç", ajuster: "ayarla", progresser: "ilerle" },
+    journeyLabel: "süreç",
+    journeyTitle: "İlk mesajdan pazar değerlendirmesine.",
+    journeyPhoto: "fig. 01 — seansta",
     steps: [
       {
-        title: "Ölç",
-        lead: "Her şey ölçülmüş bir başlangıç noktasından başlar.",
-        items: [
-          "İlk seans: detaylı vücut ölçüleri",
-          "Hedefleriniz ve geçmişiniz",
-          "İsterseniz bir başlangıç fotoğrafı",
-          "Bu başlangıç değerlendirmesi tüm tekliflere dahildir",
-        ],
+        phase: "contact",
+        title: "Bana yazıyorsunuz",
+        text: "WhatsApp, telefon veya form ile. 24 saat içinde yanıt veriyorum ve ilk seansı planlıyoruz.",
       },
       {
-        title: "Ayarla",
-        lead: "Program rakamlarınızı takip eder, tersi değil.",
-        items: [
-          "Size özel yazılmış bir program",
-          "Ağırlıklarınıza, toparlanmanıza ve hislerinize göre her hafta gözden geçirilir",
-          "Online: program bir Google Sheets dosyasında, her pazar haftalık değerlendirme",
-          "Genellikle benimle haftada 1-2 seans",
-        ],
+        phase: "mesurer",
+        title: "İlk seans: değerlendirme",
+        text: "İzlenimlerden değil, rakamlardan başlıyoruz. Bu başlangıç değerlendirmesi tüm tekliflere dahildir.",
+        items: ["Detaylı vücut ölçüleri", "Hedefleriniz ve geçmişiniz", "İsterseniz bir başlangıç fotoğrafı"],
       },
       {
-        title: "İlerle",
-        lead: "Her seans kaydedilir, sonra karşılaştırılır.",
-        items: ["Her seans kaydedilir", "Rakamları düzenli olarak karşılaştırırız", "Değişen şeylere göre sonraki adımı belirleriz"],
+        phase: "ajuster",
+        title: "Programınız",
+        text: "Değerlendirmeye göre size özel yazılır, telefonunuzda tuttuğunuz bir Google Sheets dosyasında.",
+        items: ["Genellikle benimle haftada 1-2 seans", "Online: aynı takip, uzaktan"],
       },
-    ],
-    trackingLabel: "takip",
-    trackingTitle: "İzlenim değil, bir eğri.",
-    trackingText:
-      "Her seansta kaydedilen rakamlar haftadan haftaya karşılaştırılır: neyin ilerlediğini ve neyin ayarlanması gerektiğini görürüz.",
-    trackingMeta: "→ WhatsApp üzerinden iletişim · 24\u00a0saat içinde yanıt",
-    chartCaption: "takip örneği · squat",
-    chartTitle: "Takip örneği: squat, 1. haftada 60 kg'dan 8. haftada 72,5 kg'a",
+      {
+        phase: "ajuster",
+        title: "Her hafta",
+        text: "Her seans kaydedilir. Pazar günü değerlendirme yapılır ve bir sonraki haftanın programı güncellenir.",
+      },
+      {
+        phase: "progresser",
+        title: "Karşılaştırıyoruz, karar veriyoruz",
+        text: "Düzenli olarak rakamlarınızı başlangıçtakilerle karşılaştırıyoruz: işe yarayanı tutuyor, duraksayanı değiştiriyoruz.",
+      },
+    ] satisfies Step[],
+    sheetLabel: "takip",
+    sheetTitle: "İzlenim değil, bir tablo.",
+    sheetText: "Programınız ve rakamlarınız aynı Google Sheets dosyasında. Pazar günü birlikte açtığımız dosya bu.",
+    sheetChecks: "Değerlendirmede baktıklarımız",
+    sheetItems: ["Haftanın ağırlıkları ve tekrarları", "Kilo ve ölçüler", "Toparlanma ve hisler"],
+    sheetMeta: "→ WhatsApp üzerinden iletişim · 24 saat içinde yanıt",
+    sheetCaption: "takip tablosu örneği · uydurma değerler",
+    sheetRegion: "Takip tablosu örneği, uydurma değerler",
+    columns: ["Hafta", "Squat", "Bench press", "Kilo", "Bel çevresi", "His"],
     week: "H",
+    feel: "/5",
+    deckLabel: "açıkça",
+    deckTitle: "Neler var. Neler yok.",
+    youGet: "Benimle",
+    youGetItems: [
+      "Ölçülen bir başlangıç değerlendirmesi",
+      "Size özel yazılmış bir program",
+      "Her hafta güncelleme",
+      "WhatsApp'ta 24 saat içinde yanıt",
+      "Fransızca, Türkçe veya İngilizce koçluk",
+    ],
+    youDont: "Bende yok",
+    youDontItems: ["Kopyala-yapıştır bir program", "X haftada sonuç vaadi", "Seans bitince biten bir takip"],
+    forLabel: "kimler için",
+    forTitle: "Sizin için, eğer…",
+    forLevel: "Tamamen yeni başlıyorsanız ya da zaten amatör olarak antrenman yapıyorsanız: gerçek seviyenizden başlıyoruz.",
+    forGoals: "Hedefleriniz",
+    goals: ["kilo verme", "kilo alma", "kas kazanımı", "kuvvet", "duruş"],
+    seePrograms: "programları gör",
   },
 }[lang];
 
-const photos = [stock.mesurer, stock.ajuster, stock.progresser];
-const steps = copy.steps.map((step, i) => ({ ...step, index: String(i + 1).padStart(2, "0"), photo: photos[i] ?? stock.mesurer }));
+const steps = copy.steps.map((step, i) => ({ ...step, index: String(i + 1).padStart(2, "0") }));
 
-// Illustrative only: captioned "exemple de suivi"
-const example = [60, 62.5, 62.5, 65, 67.5, 67.5, 70, 72.5].map((value, i) => ({
-  label: `${copy.week}${String(i + 1).padStart(2, "0")}`,
-  value,
+// Illustrative tracking sheet, captioned "valeurs fictives": the layout of the
+// Google Sheets Umut uses, not a client's results
+const decimal = (n: number) => n.toLocaleString(lang === "en" ? "en-GB" : lang === "tr" ? "tr-TR" : "fr-FR");
+const sheet = [
+  { squat: [60, 8], bench: [45, 8], weight: 78.4, waist: 88, feel: 3 },
+  { squat: [62.5, 8], bench: [47.5, 8], weight: 78.2, waist: 88, feel: 4 },
+  { squat: [62.5, 10], bench: [47.5, 9], weight: 78.3, waist: 87.5, feel: 3 },
+  { squat: [65, 8], bench: [50, 6], weight: 78.1, waist: 87.5, feel: 4 },
+].map((row, i) => ({
+  week: `${copy.week}${String(i + 1).padStart(2, "0")}`,
+  cells: [
+    `${decimal(row.squat[0] ?? 0)} × ${row.squat[1]}`,
+    `${decimal(row.bench[0] ?? 0)} × ${row.bench[1]}`,
+    `${decimal(row.weight)} kg`,
+    `${decimal(row.waist)} cm`,
+    `${row.feel}${copy.feel}`,
+  ],
+  /** Last week: the row the check-in is about */
+  current: i === 3,
 }));
 ---
 
 <BaseLayout title={copy.title} description={copy.description}>
-  <PageHeader index="01" label={copy.label} title={copy.heading} lead={copy.lead} />
+  <PageHeader index="01" label={copy.label} title={copy.heading} lead={copy.lead}>
+    <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
+      <Button href={localePath(lang, "/reserver")} icon="arrow">
+        {t.booking}
+      </Button>
+      <Button variant="ghost" href={localePath(lang, "/programmes")}>
+        {copy.seePrograms}
+      </Button>
+    </div>
+  </PageHeader>
 
-  {steps.map((step, i) => (
-    <section class:list={["section", i % 2 === 1 && "border-y border-line bg-white"]} aria-labelledby={`etape-${step.index}`}>
-      <div class="container-site grid gap-8 lg:grid-cols-12 lg:gap-8">
-        <div class="flex flex-col gap-4 lg:col-span-5">
-          <span class="font-mono text-data-xl font-bold" aria-hidden="true">
-            {step.index}
-          </span>
-          <h2 id={`etape-${step.index}`} class="text-h2">
-            <span class="sr-only">{copy.step(step.index)}</span>
-            {step.title}
+  <!-- 01 · The journey, step by step, next to a photo of Umut in session -->
+  <section class="section" aria-labelledby="parcours-title">
+    <div class="container-site grid items-start gap-12 lg:grid-cols-12 lg:gap-8">
+      <div class="flex flex-col gap-8 lg:sticky lg:top-[calc(var(--header-h)+2rem)] lg:col-span-5">
+        <div class="flex flex-col gap-4">
+          <SectionLabel index="01" label={copy.journeyLabel} />
+          <h2 id="parcours-title" class="max-w-[18ch] text-h2">
+            {copy.journeyTitle}
           </h2>
-          <p class="text-lead text-mesure">{step.lead}</p>
         </div>
-        <div class="flex flex-col gap-6 lg:col-span-6 lg:col-start-7">
-          <Specimen caption={`fig. ${step.index} — ${step.title.toLowerCase()}`}>
-            <Image
-              src={step.photo.src}
-              alt={step.photo.alt[lang]}
-              widths={[480, 800, 1200]}
-              sizes="(min-width: 1024px) 50vw, 100vw"
-              loading={i === 0 ? "eager" : "lazy"}
-              class="aspect-[3/2] w-full border border-line object-cover grayscale contrast-110"
-            />
-          </Specimen>
-          <SquareList items={step.items} class="border-t border-graphite pt-6" />
-        </div>
+        <Specimen caption={copy.journeyPhoto} class="hidden sm:flex sm:max-w-sm lg:max-w-none">
+          <Image
+            src={umut.seance.src}
+            alt={umut.seance.alt[lang]}
+            widths={[400, 640, 900]}
+            sizes="(min-width: 1024px) 40vw, 384px"
+            loading="eager"
+            class="aspect-[4/5] w-full border border-line object-cover"
+          />
+        </Specimen>
       </div>
-    </section>
-  ))}
+      <ol data-stagger class="flex flex-col border-t border-graphite lg:col-span-6 lg:col-start-7">
+        {steps.map((step) => (
+          <li class="grid gap-3 border-b border-line py-8 sm:grid-cols-[4rem_1fr] sm:gap-6">
+            <span class="font-mono text-data font-bold" aria-hidden="true">
+              {step.index}
+            </span>
+            <div class="flex flex-col gap-3">
+              <p class="label-mono text-mesure">{copy.phases[step.phase]}</p>
+              <h3 class="text-h3">{step.title}</h3>
+              <p class="text-mesure">{step.text}</p>
+              {step.items && <SquareList items={step.items} class="pt-2 text-small" />}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
 
-  <section class="section border-t border-line" aria-labelledby="suivi-title">
-    <div class="container-site grid items-center gap-10 lg:grid-cols-12 lg:gap-8">
-      <div class="flex flex-col gap-4 lg:col-span-5">
-        <SectionLabel index="04" label={copy.trackingLabel} />
-        <h2 id="suivi-title" class="text-h2">
-          {copy.trackingTitle}
-        </h2>
-        <p class="text-mesure">{copy.trackingText}</p>
-        <p class="font-mono text-label text-mesure">{copy.trackingMeta}</p>
+  <!-- 02 · The tracking sheet, shown rather than described -->
+  <section class="section border-y border-line bg-white" aria-labelledby="suivi-title">
+    <div class="container-site grid items-start gap-12 lg:grid-cols-12 lg:gap-8">
+      <div class="flex flex-col gap-6 lg:col-span-4">
+        <div class="flex flex-col gap-4">
+          <SectionLabel index="02" label={copy.sheetLabel} />
+          <h2 id="suivi-title" class="text-h2">
+            {copy.sheetTitle}
+          </h2>
+        </div>
+        <p class="text-mesure">{copy.sheetText}</p>
+        <div class="flex flex-col gap-3 border-t border-graphite pt-5">
+          <p class="label-mono text-mesure">{copy.sheetChecks}</p>
+          <SquareList items={copy.sheetItems} tone="cobalt" />
+        </div>
+        <p class="font-mono text-label text-mesure">{copy.sheetMeta}</p>
       </div>
-      <div class="lg:col-span-6 lg:col-start-7">
-        <ProgressChart points={example} unit="kg" caption={copy.chartCaption} title={copy.chartTitle} />
+      <figure class="flex min-w-0 flex-col gap-3 lg:col-span-7 lg:col-start-6">
+        <div class="overflow-x-auto border border-graphite" role="region" aria-label={copy.sheetRegion} tabindex="0">
+          <table class="w-full min-w-[36rem] border-collapse font-mono text-label">
+            <thead>
+              <tr class="bg-labo text-left">
+                {copy.columns.map((column) => (
+                  <th scope="col" class="border-b border-r border-line px-3 py-2.5 font-normal text-mesure uppercase last:border-r-0">
+                    {column}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {sheet.map((row) => (
+                <tr class:list={[row.current && "bg-cobalt-50"]}>
+                  <th
+                    scope="row"
+                    class:list={[
+                      "border-b border-r border-line px-3 py-3 text-left font-bold",
+                      row.current && "border-l-2 border-l-cobalt-500",
+                    ]}
+                  >
+                    {row.week}
+                  </th>
+                  {row.cells.map((cell) => (
+                    <td class="border-b border-r border-line px-3 py-3 whitespace-nowrap last:border-r-0">{cell}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <figcaption class="font-mono text-micro text-mesure uppercase">{copy.sheetCaption}</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 03 · What you get, what you won't -->
+  <section class="section" aria-labelledby="clair-title">
+    <div class="container-site flex flex-col gap-10">
+      <div class="flex flex-col gap-4">
+        <SectionLabel index="03" label={copy.deckLabel} />
+        <h2 id="clair-title" class="max-w-[24ch] text-h2">
+          {copy.deckTitle}
+        </h2>
+      </div>
+      <div class="grid gap-4 md:grid-cols-2">
+        <div class="card flex flex-col gap-5 border-graphite p-6 sm:p-8">
+          <h3 class="label-mono">{copy.youGet}</h3>
+          <SquareList items={copy.youGetItems} tone="cobalt" />
+        </div>
+        <div class="card flex flex-col gap-5 p-6 sm:p-8">
+          <h3 class="label-mono text-mesure">{copy.youDont}</h3>
+          <ul class="flex flex-col gap-3 text-mesure">
+            {copy.youDontItems.map((item) => (
+              <li class="flex gap-3">
+                <span class="font-mono" aria-hidden="true">×</span>
+                {item}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 · Who it is for -->
+  <section class="section border-t border-line bg-white" aria-labelledby="pour-qui-title">
+    <div class="container-site grid gap-10 lg:grid-cols-12 lg:gap-8">
+      <div class="flex flex-col gap-4 lg:col-span-5">
+        <SectionLabel index="04" label={copy.forLabel} />
+        <h2 id="pour-qui-title" class="text-h2">
+          {copy.forTitle}
+        </h2>
+      </div>
+      <div class="flex flex-col gap-6 border-t border-graphite pt-6 lg:col-span-6 lg:col-start-7">
+        <p class="text-lead">{copy.forLevel}</p>
+        <div class="flex flex-col gap-3">
+          <p class="label-mono text-mesure">{copy.forGoals}</p>
+          <ul class="flex flex-wrap gap-2">
+            {copy.goals.map((goal) => (
+              <li>
+                <Tag>{goal}</Tag>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
     </div>
   </section>
