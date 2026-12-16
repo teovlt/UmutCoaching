@@ -57,20 +57,33 @@
 | Q11 | Réseaux | Instagram et TikTok `@umut.coachsportif` |
 | — | Autres réponses | 1re séance = mensurations détaillées, infos, photo « avant » si possible · bilan inclus dans les offres · 1 à 2 séances / semaine · annulation gratuite jusqu'à 24 h avant, sinon séance due · paiement : espèces (préféré), virement · horaires lun–ven 09:00–18:00, sam 09:00–15:00 · WhatsApp : oui · spécialités : force, prise de masse, sèche · public : perte / prise de poids, muscle, force, posture ; débutants et amateurs |
 
+## Questions réglées depuis (16/12/2026, réponses d'Umut)
+| # | Question | Réponse |
+|---|---|---|
+| Q12 | Prix | **Aucun prix affiché** (D31) : 3 services sans tarif, « on en parle à la première séance » ; `/tarifs` redirige vers `/programmes` |
+| Q13 | Diplôme | **Personal Trainer certifié EREPS niveau 4 · Coach plateau & small group** (mentions légales, À propos) |
+| Q14 | Zone | **Bellegarde-sur-Valserine · Pays de Gex · Genève** ; pas de nom de salle affiché |
+| Q15 | Nutrition | **Retirée** de l'offre |
+| Q18 | Pré / post-natal | **Retiré** de l'offre |
+| Q19 | Offre recommandée, badges | Aucun badge : 3 services (one to one, programme 12 sem., coaching complet 12 sem.) |
+| Q20 | Parcours / pourquoi il coache | **Reçu** (« Pourquoi suis-je devenu coach ? », FR et EN), en base via `seed:content` |
+
 ## Questions ouvertes (bloquantes avant mise en ligne)
 | # | Question | Impact | En attendant |
 |---|---|---|---|
-| Q12 | **Prix** de chaque offre, unité (séance, mois), remises (quotas « 5 premiers », remise espèces) | Cartes programmes, /tarifs | `dès [À CONFIRMER]` |
-| Q13 | **Diplôme / carte professionnelle d'éducateur sportif** (en France, encadrer contre rémunération exige en principe un diplôme reconnu, art. L212-1 du Code du sport) | Légalité de l'activité, mentions légales, page À propos | Aucun titre affiché ; point à vérifier avec lui avant la mise en ligne |
-| Q14 | Ville principale (Bellegarde ou Genève) et salle confirmée ; faut-il un abonnement à la salle ? | SEO local, adresse, FAQ | `[À CONFIRMER]` |
-| Q15 | Nutrition : diplôme de Manon, qui facture, prix | Affichage du programme Nutrition | Masqué |
-| Q16 | **Mentions légales** : statut (micro-entreprise ?), nom légal, SIRET, adresse, assurance RC pro, TVA (ex. « TVA non applicable, art. 293 B du CGI ») | Page /mentions-legales | Page avec `[À CONFIRMER]` |
+| Q16 | **Mentions légales** : statut (micro-entreprise ?), nom légal, SIRET, adresse, assurance RC pro, TVA (ex. « TVA non applicable, art. 293 B du CGI ») | Page /mentions-legales | Les lignes non remplies sont masquées |
 | Q17 | Nom de domaine à choisir et acheter | Canonical, sitemap, e-mail pro | `umut.example` |
-| Q18 | Pré / post-natal : formation spécifique ? format, prix | Affichage de l'offre (sujet santé sensible) | Masqué |
-| Q19 | Offre « recommandée » (« pack coaching », à préciser), places disponibles (badge), durée du 1er bilan | /tarifs, badges | Aucun badge |
-| Q20 | Parcours en 3–5 lignes, pourquoi il coache | À propos | `[À CONFIRMER]` |
 | Q21 | Durée de conservation des messages du formulaire (CNIL : 3 ans max après le dernier contact) et hébergeur exact du VPS | /confidentialite, /mentions-legales | `[À CONFIRMER]` |
-| Q22 | Relire les textes de structure des pages internes (marqués ✎ dans `04-contenu.md`) | Toutes les pages internes | En ligne tels quels |
+| Q22 | Relire les textes des pages, réécrits plus chaleureux (D35) | Toutes les pages | En ligne tels quels |
+| Q23 | **Vrais avis clients** avec accord écrit (cible : 3), note en étoiles facultative | Section avis, encadré du hero | Section masquée ; hero : phrase sur le coaching |
+| Q24 | 1 ou 2 portraits de plus, 2–3 lignes « hors de la salle » | Variété des photos, page À propos | Portrait bras croisés utilisé 3 fois |
+
+## Avant la mise en ligne (technique)
+- Déployer sur le VPS (Dokploy), brancher le domaine, variables d'environnement (`MONGODB_URI`, `JWT_SECRET`, `UPLOAD_DIR`, `SITE_URL`…, voir `.env.example`)
+- Créer le compte d'Umut (`cd server && pnpm seed:user`) puis `pnpm seed:content` sur la base de production (renomme l'ancienne offre à 80 €, D35)
+- Ne pas recopier la base locale : le compte « demo » et les avis / messages de démo n'existent qu'en local
+- Activer les sauvegardes MongoDB de Dokploy (T5)
+
 ## Choix techniques à trancher (non bloquants pour démarrer)
 | # | Sujet | Options | Reco |
 |---|---|---|---|

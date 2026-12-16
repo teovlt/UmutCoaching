@@ -13,10 +13,13 @@ import type { Programme } from "@/lib/types";
 
 interface Props {
   programme: Programme;
+  /** h2 on /programmes (no section heading above), h3 under a section h2 */
+  headingLevel?: 2 | 3 | undefined;
   class?: string | undefined;
 }
 
-const { programme: p, class: className } = Astro.props;
+const { programme: p, headingLevel = 3, class: className } = Astro.props;
+const Heading = headingLevel === 2 ? "h2" : "h3";
 const { lang } = Astro.locals;
 const t = ui[lang];
 const href = localePath(lang, `/programmes/${p.slug}`);
@@ -30,7 +33,7 @@ const price = priceText(p, lang);
   <div class="flex flex-1 flex-col gap-5 p-6">
     <div class="flex flex-col gap-3">
       <div class="flex items-start justify-between gap-4">
-        <h3 class="text-h3">{p.title}</h3>
+        <Heading class="text-h3">{p.title}</Heading>
         {p.status && <StatusBadge status={p.status} />}
       </div>
       {p.summary && <p class="text-small text-mesure">{p.summary}</p>}
