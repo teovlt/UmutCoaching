@@ -25,9 +25,21 @@ const control = (form: HTMLFormElement, name: string) => form.elements.namedItem
 
 const SEPARATOR = " | ";
 
+type VideoFile = { url?: string; poster?: string; width?: number; height?: number };
+const videoKeys = ["url", "poster", "width", "height"] as const;
+
 export const fillForm = (form: HTMLFormElement, fields: FieldDef[], doc: Doc) => {
   for (const field of fields) {
     const value = getPath(doc, field.name);
+    if (field.kind === "video") {
+      const video = (value ?? {}) as VideoFile;
+      for (const key of videoKeys) {
+        const input = control(form, `${field.name}.${key}`);
+        if (input) input.value = video[key] ? String(video[key]) : "";
+      }
+      showVideo(form, field.name, video.url ?? "", video.poster ?? "");
+      continue;
+    }
     if (field.kind === "image") {
       const image = (value ?? {}) as { url?: string; alt?: string };
       const url = control(form, `${field.name}.url`);
@@ -53,6 +65,16 @@ export const fillForm = (form: HTMLFormElement, fields: FieldDef[], doc: Doc) =>
 export const readForm = (form: HTMLFormElement, fields: FieldDef[]): Doc => {
   const doc: Doc = {};
   for (const field of fields) {
+    if (field.kind === "video") {
+      const read = (key: string) => control(form, `${field.name}.${key}`)?.value ?? "";
+      setPath(doc, field.name, {
+        url: read("url"),
+        poster: read("poster"),
+        width: Number(read("width")) || 0,
+        height: Number(read("height")) || 0,
+      });
+      continue;
+    }
     if (field.kind === "image") {
       setPath(doc, field.name, {
         url: control(form, `${field.name}.url`)?.value ?? "",
@@ -145,6 +167,74 @@ export const setupImages = (form: HTMLFormElement) => {
       urlInput.value = "";
       showImage(form, name, "");
       say("Photo retirée. Pensez à enregistrer.");
+    });
+  }
+};
+
+const showVideo = (form: HTMLFormElement, name: string, url: string, poster: string) => {
+  const box = form.querySelector<HTMLElement>(`[data-video="${CSS.escape(name)}"]`);
+  if (!box) return;
+  const preview = box.querySelector<HTMLVideoElement>("[data-video-preview]");
+  const empty = box.querySelector<HTMLElement>("[data-video-empty]");
+  if (preview) {
+    preview.classList.toggle("hidden", !url);
+    if (url) {
+      preview.poster = poster;
+      preview.src = url;
+    } else {
+      preview.removeAttribute("src");
+      preview.removeAttribute("poster");
+      preview.load();
+    }
+  }
+  empty?.classList.toggle("hidden", Boolean(url));
+};
+
+/** Wires the upload and remove buttons of every video field of the form */
+export const setupVideos = (form: HTMLFormElement) => {
+  for (const box of form.querySelectorAll<HTMLElement>("[data-video]")) {
+    const name = box.dataset.video as string;
+    const file = box.querySelector<HTMLInputElement>("[data-video-file]");
+    const status = box.querySelector<HTMLElement>("[data-video-status]");
+    const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+    const say = (text: string) => {
+      if (status) status.textContent = text;
+    };
+    const set = (video: VideoFile) => {
+      for (const key of videoKeys) {
+        const input = control(form, `${name}.${key}`);
+        if (input) input.value = video[key] ? String(video[key]) : "";
+      }
+      showVideo(form, name, video.url ?? "", video.poster ?? "");
+    };
+
+    file?.addEventListener("change", async () => {
+      const chosen = file.files?.[0];
+      if (!chosen) return;
+      if (chosen.size > 300 * 1024 * 1024) {
+        say("Vidéo trop lourde (300 Mo max).");
+        file.value = "";
+        return;
+      }
+      say(`Envoi et compression en cours (${Math.ceil(chosen.size / (1024 * 1024))} Mo)… Cela peut prendre une ou deux minutes, gardez la page ouverte.`);
+      // No save while the file is still being prepared
+      if (submit) submit.disabled = true;
+      const data = new FormData();
+      data.append("file", chosen);
+      try {
+        set(await api<VideoFile>("/uploads/video", { method: "POST", body: data }));
+        say("Vidéo prête. Pensez à enregistrer.");
+      } catch (err) {
+        say(errorText(err));
+      } finally {
+        file.value = "";
+        if (submit) submit.disabled = false;
+      }
+    });
+
+    box.querySelector("[data-video-remove]")?.addEventListener("click", () => {
+      set({});
+      say("Vidéo retirée. Pensez à enregistrer.");
     });
   }
 };

@@ -68,7 +68,7 @@ version `/de/`, espace client.
 | 02b | **Une semaine type** | Frise lun → dim (séances, WhatsApp, bilan du dimanche en cobalt-400), « exemple », lien vers /methode (D26). | graphite `.on-dark` |
 | 05 | ~~Tarifs (aperçu)~~ | Fusionné dans Programmes : prix sur les cartes + conditions + lien vers /tarifs (D26). | — |
 | 06 | **À propos (court)** | Photo + 3 lignes + diplômes en tags mono. | blanc |
-| 06b | **En vidéo** | Jusqu'à 3 vidéos Instagram d'Umut (liens dans `/admin` › Infos du site), lecteur chargé au clic seulement ; section absente sans lien valide (D29). | labo |
+| 06b | **En vidéo** | Les 3 premières vidéos affichées de `/admin` › Vidéos, hébergées par l'API, en boucle sans le son tant qu'elles sont à l'écran, bouton pause ; carte « suivre sur Instagram » s'il en manque ; section absente sans vidéo (D30). | labo |
 | 07 | **FAQ** | 5–6 questions (`<details>`), depuis `src/content/faq`. | labo |
 | 08 | **CTA final** | Bandeau graphite : « Première séance : on mesure où vous en êtes. » + CTA cobalt (cobalt-500 sur graphite OK car c'est un aplat bouton avec texte blanc 6,6:1). | graphite |
 | — | **Footer** | Wordmark, coordonnées, horaires, réseaux, liens légaux, `© année umut.` en mono. | graphite |
@@ -130,7 +130,7 @@ Connexion (JWT) → écrans : Programmes & tarifs · FAQ · Témoignages (case c
 Infos du site · Messages reçus. Pages Astro + scripts vanilla, aux couleurs de la marque.
 
 Routes (statiques, `prerender = true` ; les données sont chargées dans le navigateur après connexion) :
-`/admin/connexion` · `/admin` (messages) · `/admin/programmes` · `/admin/faq` · `/admin/temoignages` · `/admin/photos` · `/admin/infos`.
+`/admin/connexion` · `/admin` (messages) · `/admin/programmes` · `/admin/faq` · `/admin/temoignages` · `/admin/photos` · `/admin/videos` · `/admin/infos`.
 Les champs des formulaires sont décrits une seule fois dans `src/lib/admin/schemas.ts` (rendu par `AdminForm.astro`,
 lus et remplis par `src/scripts/admin/form.ts`). Le jeton JWT est gardé dans `localStorage` (7 jours) ; un 401 renvoie à la connexion.
 

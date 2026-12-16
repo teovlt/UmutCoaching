@@ -55,6 +55,15 @@ export type Temoignage = {
   order: number;
 };
 
+export type Video = {
+  id: string;
+  title: string;
+  file: { url: string; poster: string; width: number; height: number };
+  link: string;
+  order: number;
+  i18n?: Translations<{ title: string }>;
+};
+
 export type Metric = { value: string; unit: string; label: string };
 
 export type ApiSettings = {
@@ -68,7 +77,6 @@ export type ApiSettings = {
   hours: string;
   bookingUrl: string;
   socials: { label: string; url: string }[];
-  instagram: string[];
   metrics: Metric[];
   about: { title: string; text: string; tags: string[] };
   photos: { hero: Image; about: Image };

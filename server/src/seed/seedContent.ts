@@ -161,9 +161,6 @@ const socials = [
   { label: "TikTok", url: "https://www.tiktok.com/@umut.coachsportif" },
 ];
 
-// Posts given by the developer on 16/12/2026, from @umut.coachsportif
-const instagram = ["https://www.instagram.com/p/DgLEDIOCONl/", "https://www.instagram.com/p/Dg2FNKZIPOh/"];
-
 const about = {
   title: "Umut, coach musculation.",
   text: [
@@ -477,7 +474,6 @@ const run = async () => {
     socials,
     settings.socials.every((s) => !s.url),
   );
-  fill("instagram", instagram, !settings.instagram?.length);
   fill("about.title", about.title, !settings.about?.title);
   fill("about.text", about.text, !settings.about?.text);
   fill("about.tags", about.tags, !settings.about?.tags.length);

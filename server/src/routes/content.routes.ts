@@ -1,6 +1,7 @@
 import { Faq } from "../models/Faq.js";
 import { Programme } from "../models/Programme.js";
 import { Temoignage } from "../models/Temoignage.js";
+import { Video } from "../models/Video.js";
 import { HttpError } from "../middleware/error.middleware.js";
 import { createCrudRouter } from "../utils/crudRouter.js";
 
@@ -16,3 +17,5 @@ programmeRouter.get("/slug/:slug", async (req, res) => {
 export const faqRouter = createCrudRouter(Faq);
 
 export const temoignageRouter = createCrudRouter(Temoignage);
+
+export const videoRouter = createCrudRouter(Video);

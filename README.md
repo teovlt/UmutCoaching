@@ -12,7 +12,7 @@ Identité **06 « Performance lab » · Bleu cobalt**. Les règles de travail so
 
 ## Lancer en local
 
-Prérequis : Node ≥ 22.23, pnpm 10 et une base MongoDB.
+Prérequis : Node ≥ 22.23, pnpm 10, une base MongoDB et **ffmpeg** dans le `PATH` (compression des vidéos envoyées depuis `/admin` › Vidéos ; sinon `FFMPEG_PATH`). L'image Docker de l'API l'installe elle-même.
 
 ```bash
 # API

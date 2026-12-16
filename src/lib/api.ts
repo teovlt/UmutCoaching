@@ -6,7 +6,7 @@
 // keeps rendering instead of failing.
 import { PLACEHOLDER, type SiteSettings, site, siteTexts } from "@/data/site";
 import { defaultLang, type Lang } from "@/i18n/config";
-import type { ApiSettings, Faq, Legal, Metric, Programme, Temoignage, Translations } from "./types";
+import type { ApiSettings, Faq, Legal, Metric, Programme, Temoignage, Translations, Video } from "./types";
 
 // Internal address of the API: http://api:4000 in Docker, see .env.example
 const API_URL = (process.env.API_URL ?? import.meta.env.API_URL ?? "http://localhost:4000").replace(/\/$/, "");
@@ -74,6 +74,10 @@ export const getFaqs = async (page?: string, lang: Lang = defaultLang) => {
 
 export const getTemoignages = () => withFallback<Temoignage[]>("/temoignages", []);
 
+/** Visible videos that have a file, in Umut's order (home page, D30) */
+export const getVideos = async (lang: Lang = defaultLang) =>
+  (await withFallback<Video[]>("/videos", [])).filter((video) => video.file?.url).map((video) => localize(video, lang));
+
 export type Settings = SiteSettings & Pick<ApiSettings, "metrics" | "about" | "photos" | "pricingTerms" | "legal">;
 
 const emptyImage = { url: "", alt: "" };
@@ -104,7 +108,6 @@ export const getSettings = async (lang: Lang = defaultLang): Promise<Settings> =
     hours: lang === "fr" ? pick(api.hours, site.hours) : pick(tr.hours, texts.hours),
     bookingUrl: pick(api.bookingUrl, site.bookingUrl),
     socials: api.socials?.length ? api.socials : site.socials,
-    instagram: api.instagram?.length ? api.instagram : site.instagram,
     metrics,
     about: {
       title: lang === "fr" ? about.title : pick(tr.aboutTitle, about.title),

@@ -79,6 +79,35 @@ const idOf = (name: string) => `${idPrefix}-${name.replace(/\./g, "-")}`;
             />
           </fieldset>
         );
+      case "video":
+        return (
+          <fieldset class="flex flex-col gap-3 border border-line p-4" data-video={field.name}>
+            <legend class="label-mono px-1 text-graphite">{field.label}</legend>
+            <input type="hidden" name={`${field.name}.url`} />
+            <input type="hidden" name={`${field.name}.poster`} />
+            <input type="hidden" name={`${field.name}.width`} />
+            <input type="hidden" name={`${field.name}.height`} />
+            <div class="flex flex-wrap items-start gap-4">
+              <div class="flex h-48 w-32 shrink-0 items-center justify-center border border-line bg-subtle">
+                <video data-video-preview class="hidden size-full object-cover" muted loop playsinline controls preload="metadata" />
+                <span data-video-empty class="px-2 text-center font-mono text-micro text-mesure">
+                  aucune vidéo
+                </span>
+              </div>
+              <div class="flex flex-col gap-2">
+                <label class="inline-flex min-h-11 cursor-pointer items-center border border-graphite bg-white px-4 font-mono text-small text-graphite hover:bg-graphite hover:text-white focus-within:outline-2 focus-within:outline-cobalt-500">
+                  Choisir une vidéo
+                  <input type="file" accept="video/mp4,video/quicktime,video/webm,video/x-m4v,video/3gpp" class="sr-only" data-video-file />
+                </label>
+                <button type="button" class="min-h-11 text-left font-mono text-small text-mesure underline" data-video-remove>
+                  Retirer la vidéo
+                </button>
+                <p class="max-w-[36ch] font-mono text-micro text-mesure" data-video-status role="status" />
+              </div>
+            </div>
+            {field.help && <p class="font-mono text-micro text-mesure">{field.help}</p>}
+          </fieldset>
+        );
       case "textarea":
       case "lines":
       case "rows":

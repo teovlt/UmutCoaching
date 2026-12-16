@@ -6,26 +6,26 @@ import AboutShort from "@/components/sections/AboutShort.astro";
 import CtaBand from "@/components/sections/CtaBand.astro";
 import Faq from "@/components/sections/Faq.astro";
 import Hero from "@/components/sections/Hero.astro";
-import InstagramReels from "@/components/sections/InstagramReels.astro";
 import Method from "@/components/sections/Method.astro";
 import MetricsBand from "@/components/sections/MetricsBand.astro";
 import Programs from "@/components/sections/Programs.astro";
 import Results from "@/components/sections/Results.astro";
+import VideoReels from "@/components/sections/VideoReels.astro";
 import WeekBand from "@/components/sections/WeekBand.astro";
 import { isPlaceholder } from "@/data/site";
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import { getFaqs, getProgrammes, getSettings, getTemoignages } from "@/lib/api";
+import { getFaqs, getProgrammes, getSettings, getTemoignages, getVideos } from "@/lib/api";
 import { priceText } from "@/lib/format";
 import { languages, localePath } from "@/i18n/config";
 
 const { lang } = Astro.locals;
-const [settings, programmes, temoignages, faqs] = await Promise.all([
+const [settings, programmes, temoignages, faqs, videos] = await Promise.all([
   getSettings(lang),
   getProgrammes(lang),
   getTemoignages(),
   getFaqs("accueil", lang),
+  getVideos(lang),
 ]);
-
 
 const description = {
   fr: "Coaching musculation en salle et en ligne : un bilan de départ, un programme ajusté chaque semaine, une progression suivie au kilo près.",
@@ -97,7 +97,7 @@ const jsonLd = [
   <Programs programmes={programmes} settings={settings} />
   <Results temoignages={temoignages} />
   <AboutShort settings={settings} />
-  <InstagramReels links={settings.instagram} profile={settings.socials.find((s) => s.label.toLowerCase() === "instagram")?.url} />
+  <VideoReels videos={videos} profile={settings.socials.find((s) => s.label.toLowerCase() === "instagram")?.url} />
   <Faq faqs={faqs} />
   <CtaBand />
 </BaseLayout>

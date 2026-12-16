@@ -1,0 +1,181 @@
+---
+// Home: Umut's own videos, uploaded in /admin › Vidéos (D30). Served by our
+// API (silent MP4 compressed on upload + poster), so no third-party script
+// or cookie. A video only loads and plays while it is on screen, loops
+// without sound, and always has a pause button (WCAG 2.2.2). With reduced
+// motion nothing plays on its own. Left out when no video is shown.
+import Button from "@/components/ui/Button.astro";
+import SectionLabel from "@/components/ui/SectionLabel.astro";
+import type { Video } from "@/lib/types";
+
+interface Props {
+  videos: Video[];
+  /** Instagram profile, for the follow card / link */
+  profile?: string | undefined;
+}
+
+const { videos, profile } = Astro.props;
+const { lang } = Astro.locals;
+
+const copy = {
+  fr: {
+    label: "en vidéo",
+    title: "À la salle, sans filtre.",
+    lead: "Quelques extraits de ses séances.",
+    pause: "Mettre en pause",
+    play: "Lire",
+    open: (network: string) => `voir sur ${network}`,
+    profile: "suivre sur instagram",
+    more: "La suite de ses séances, sur Instagram.",
+  },
+  en: {
+    label: "on video",
+    title: "At the gym, unfiltered.",
+    lead: "A few clips from his sessions.",
+    pause: "Pause",
+    play: "Play",
+    open: (network: string) => `view on ${network}`,
+    profile: "follow on instagram",
+    more: "More of his sessions, on Instagram.",
+  },
+  tr: {
+    label: "videoda",
+    title: "Salonda, filtresiz.",
+    lead: "Antrenmanlarından birkaç kesit.",
+    pause: "Duraklat",
+    play: "Oynat",
+    open: (network: string) => `${network}'da gör`,
+    profile: "instagram'da takip et",
+    more: "Antrenmanlarının devamı Instagram'da.",
+  },
+}[lang];
+
+const network = (url: string) => (url.includes("tiktok.com") ? "tiktok" : url.includes("instagram.com") ? "instagram" : "");
+const shown = videos.slice(0, 3);
+---
+
+{shown.length > 0 && (
+  <section class="section border-b border-line" aria-labelledby="videos-title">
+    <div class="container-site flex flex-col gap-12">
+      <div class="grid gap-6 lg:grid-cols-12 lg:items-end">
+        <div class="flex flex-col gap-4 lg:col-span-7">
+          <SectionLabel label={copy.label} />
+          <h2 id="videos-title" class="text-h2">
+            {copy.title}
+          </h2>
+        </div>
+        <p class="max-w-[44ch] text-body text-mesure lg:col-span-5">{copy.lead}</p>
+      </div>
+
+      <ul data-stagger class="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+        {shown.map((video) => (
+          <li>
+            <figure class="flex flex-col gap-3">
+              <div class="relative aspect-[4/5] overflow-hidden border border-graphite bg-graphite" data-reel data-paused>
+                <video
+                  class="size-full object-cover"
+                  src={video.file.url}
+                  poster={video.file.poster || undefined}
+                  width={video.file.width || undefined}
+                  height={video.file.height || undefined}
+                  aria-label={video.title}
+                  muted
+                  loop
+                  playsinline
+                  controls
+                  preload="none"
+                />
+                <button
+                  type="button"
+                  class="video-toggle absolute right-3 bottom-3 hidden"
+                  data-reel-toggle
+                  data-label-pause={copy.pause}
+                  data-label-play={copy.play}
+                  aria-label={copy.play}
+                >
+                  <svg data-icon="play" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+                    <path d="M7 4v16l13-8z" />
+                  </svg>
+                  <svg data-icon="pause" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+                    <path d="M6 4h4v16H6zM14 4h4v16h-4z" />
+                  </svg>
+                </button>
+              </div>
+              <figcaption class="flex flex-col gap-1">
+                <span class="text-small text-mesure">{video.title}</span>
+                {network(video.link) && (
+                  <Button variant="ghost" size="sm" href={video.link} attrs={{ rel: "noopener", target: "_blank" }}>
+                    {copy.open(network(video.link))}
+                  </Button>
+                )}
+              </figcaption>
+            </figure>
+          </li>
+        ))}
+        {/* Fewer than 3 videos: the free cell invites to follow him */}
+        {profile && shown.length < 3 && (
+          <li class="hidden lg:block">
+            <div class="flex aspect-[4/5] flex-col justify-between border border-line bg-white p-5">
+              <span class="label-mono text-mesure">@umut.coachsportif</span>
+              <p class="text-h3">{copy.more}</p>
+              <Button variant="ghost" href={profile} attrs={{ rel: "noopener", target: "_blank" }}>
+                {copy.profile}
+              </Button>
+            </div>
+          </li>
+        )}
+      </ul>
+
+      {profile && (
+        <Button variant="ghost" href={profile} class={shown.length < 3 ? "lg:hidden" : undefined} attrs={{ rel: "noopener", target: "_blank" }}>
+          {copy.profile}
+        </Button>
+      )}
+    </div>
+  </section>
+)}
+
+<script>
+  // Plays each video while it is on screen, pauses it when it leaves.
+  // The visitor's pause wins until they press play again.
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  document.querySelectorAll<HTMLElement>("[data-reel]").forEach((reel) => {
+    const video = reel.querySelector("video");
+    const toggle = reel.querySelector<HTMLButtonElement>("[data-reel-toggle]");
+    if (!video || !toggle) return;
+    // Our own button replaces the native controls (kept without JavaScript)
+    video.controls = false;
+    toggle.classList.remove("hidden");
+    let stoppedByVisitor = reduced;
+
+    const sync = () => {
+      const paused = video.paused;
+      reel.toggleAttribute("data-paused", paused);
+      toggle.setAttribute("aria-label", (paused ? toggle.dataset.labelPlay : toggle.dataset.labelPause) ?? "");
+    };
+    video.addEventListener("play", sync);
+    video.addEventListener("pause", sync);
+
+    const play = () => video.play().catch(() => sync());
+
+    toggle.addEventListener("click", () => {
+      if (video.paused) {
+        stoppedByVisitor = false;
+        play();
+      } else {
+        stoppedByVisitor = true;
+        video.pause();
+      }
+    });
+
+    new IntersectionObserver(
+      ([entry]) => {
+        const visible = Boolean(entry?.isIntersecting);
+        if (visible && !stoppedByVisitor) play();
+        else if (!visible && !video.paused) video.pause();
+      },
+      { threshold: 0.4 },
+    ).observe(reel);
+  });
+</script>

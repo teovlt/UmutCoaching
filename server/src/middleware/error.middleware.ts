@@ -24,7 +24,7 @@ export const errorHandler = (err: unknown, _req: Request, res: Response, _next: 
     return res.status(400).json({ message: err.message });
   }
   if (err instanceof multer.MulterError) {
-    return res.status(400).json({ message: err.code === "LIMIT_FILE_SIZE" ? "Fichier trop lourd (15 Mo max)" : err.message });
+    return res.status(400).json({ message: err.code === "LIMIT_FILE_SIZE" ? "Fichier trop lourd (photos : 15 Mo max, vidéos : 300 Mo max)" : err.message });
   }
   // Duplicate unique key, e.g. two programmes with the same slug
   if (typeof err === "object" && err !== null && "code" in err && err.code === 11000) {

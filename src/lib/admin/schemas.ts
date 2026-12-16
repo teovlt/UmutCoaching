@@ -16,9 +16,11 @@ export type FieldDef =
   /** object[], one item per line, values separated by " | " */
   | { kind: "rows"; name: string; label: string; help?: string; keys: string[]; rows?: number }
   /** { url, alt }: upload to /api/uploads, plus the alt text */
-  | { kind: "image"; name: string; label: string; help?: string };
+  | { kind: "image"; name: string; label: string; help?: string }
+  /** { url, poster, width, height }: upload to /api/uploads/video, compressed by the API */
+  | { kind: "video"; name: string; label: string; help?: string };
 
-export type CollectionKey = "programmes" | "faqs" | "temoignages";
+export type CollectionKey = "programmes" | "faqs" | "temoignages" | "videos";
 
 // English and Turkish versions (site /en and /tr, docs/05-decisions.md D25).
 // Each language repeats the given fields under i18n.<lang>; an empty one
@@ -140,10 +142,30 @@ export const temoignageFields: FieldDef[] = [
   visible,
 ];
 
+export const videoFields: FieldDef[] = [
+  {
+    kind: "video",
+    name: "file",
+    label: "Vidéo",
+    help: "MP4 ou MOV (iPhone), 300 Mo max. Elle est compressée automatiquement, sans le son, 90 s max. Seulement vos propres vidéos, et avec l'accord des personnes filmées.",
+  },
+  {
+    kind: "text",
+    name: "title",
+    label: "Description courte",
+    required: true,
+    help: "Ce que montre la vidéo, en quelques mots. Ex. Tirage poulie haute, séance du dos.",
+  },
+  { kind: "url", name: "link", label: "Lien Instagram ou TikTok (facultatif)", help: "Affiche « voir sur instagram » sous la vidéo." },
+  ...translated((lang, prefix) => [{ kind: "text", name: `i18n.${lang}.title`, label: `${prefix} · Description`, help: emptyHelp }]),
+  visible,
+];
+
 export const collectionFields: Record<CollectionKey, FieldDef[]> = {
   programmes: programmeFields,
   faqs: faqFields,
   temoignages: temoignageFields,
+  videos: videoFields,
 };
 
 export const infoFields: FieldDef[] = [
@@ -162,13 +184,6 @@ export const infoFields: FieldDef[] = [
     label: "Réseaux sociaux",
     keys: ["label", "url"],
     help: "Un par ligne : Instagram | https://www.instagram.com/…",
-    rows: 3,
-  },
-  {
-    kind: "lines",
-    name: "instagram",
-    label: "Vidéos Instagram (accueil)",
-    help: "Un lien par ligne, copié depuis Instagram (Partager › Copier le lien), 3 au plus. Seulement vos propres publications.",
     rows: 3,
   },
   {

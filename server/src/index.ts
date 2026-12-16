@@ -2,7 +2,7 @@ import express from "express";
 import { connectDB } from "./config/db.js";
 import { errorHandler, notFoundHandler } from "./middleware/error.middleware.js";
 import { authRouter } from "./routes/auth.routes.js";
-import { faqRouter, programmeRouter, temoignageRouter } from "./routes/content.routes.js";
+import { faqRouter, programmeRouter, temoignageRouter, videoRouter } from "./routes/content.routes.js";
 import { healthRouter } from "./routes/health.routes.js";
 import { messageRouter } from "./routes/message.routes.js";
 import { settingsRouter } from "./routes/settings.routes.js";
@@ -25,6 +25,7 @@ app.use("/api/auth", authRouter);
 app.use("/api/programmes", programmeRouter);
 app.use("/api/faqs", faqRouter);
 app.use("/api/temoignages", temoignageRouter);
+app.use("/api/videos", videoRouter);
 app.use("/api/settings", settingsRouter);
 app.use("/api/messages", messageRouter);
 app.use("/api/uploads", uploadRouter);
@@ -36,7 +37,10 @@ const port = process.env.PORT ? Number(process.env.PORT) : 4000;
 
 connectDB()
   .then(() => {
-    app.listen(port, () => console.log(`API listening on port ${port}`));
+    const server = app.listen(port, () => console.log(`API listening on port ${port}`));
+    // A video upload (up to 300 MB, then compressed) can take longer than
+    // Node's default 5 minutes
+    server.requestTimeout = 15 * 60 * 1000;
   })
   .catch((err) => {
     console.error("Failed to connect to MongoDB", err);

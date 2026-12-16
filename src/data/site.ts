@@ -25,8 +25,6 @@ export type SiteSettings = {
   hours: string;
   bookingUrl: string;
   socials: { label: string; url: string }[];
-  /** Links to Umut's Instagram posts or reels, shown on the home page (D29) */
-  instagram: string[];
   /** Coaching formats and languages (/a-propos) */
   formats: string;
   languages: string;
@@ -57,8 +55,6 @@ export const site: SiteSettings = {
     { label: "Instagram", url: "https://www.instagram.com/umut.coachsportif" },
     { label: "TikTok", url: "https://www.tiktok.com/@umut.coachsportif" },
   ],
-  // Given by the developer on 16/12/2026, from @umut.coachsportif
-  instagram: ["https://www.instagram.com/p/DgLEDIOCONl/", "https://www.instagram.com/p/Dg2FNKZIPOh/"],
   // Confirmed on 23/11/2026 (docs/05-decisions.md Q3, Q8)
   formats: "en salle · en ligne",
   languages: "français · turc · anglais",

@@ -8,6 +8,8 @@ RUN pnpm run build
 
 FROM node:24-alpine
 WORKDIR /app
+# ffmpeg compresses the videos uploaded from /admin (D30)
+RUN apk add --no-cache ffmpeg
 RUN corepack enable && corepack prepare pnpm@10.11.1 --activate
 COPY package.json pnpm-lock.yaml ./
 RUN pnpm install --frozen-lockfile --prod

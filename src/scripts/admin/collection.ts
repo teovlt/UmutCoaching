@@ -3,7 +3,7 @@
 // delete. Text from the API is only ever set through textContent.
 import { type CollectionKey, collectionFields } from "@/lib/admin/schemas";
 import { api, errorText, requireLogin } from "./api";
-import { fillForm, readForm, setupImages } from "./form";
+import { fillForm, readForm, setupImages, setupVideos } from "./form";
 
 type Item = Record<string, unknown> & { id: string; visible?: boolean };
 
@@ -26,6 +26,10 @@ const describe: Record<CollectionKey, (item: Item) => { title: string; meta: str
     title: String(item.question),
     meta: [`pages : ${(item.pages as string[] | undefined)?.join(", ") || "aucune"}`],
   }),
+  videos: (item) => ({
+    title: String(item.title),
+    meta: [(item.file as { url?: string } | undefined)?.url ? "vidéo prête" : "aucun fichier", item.link ? "lien réseau" : ""],
+  }),
   temoignages: (item) => ({
     title: String(item.name),
     meta: [
@@ -40,6 +44,7 @@ const defaults: Record<CollectionKey, Record<string, unknown>> = {
   programmes: { format: "salle", currency: "EUR", status: "", visible: true },
   faqs: { pages: ["accueil"], visible: true },
   temoignages: { consent: false, visible: true },
+  videos: { visible: true },
 };
 
 const slugify = (text: string) =>
@@ -235,6 +240,7 @@ export const mountCollection = (root: HTMLElement) => {
   for (const button of root.querySelectorAll("[data-close]")) button.addEventListener("click", closeEditor);
   root.querySelector<HTMLElement>("[data-add]")?.addEventListener("click", (event) => openEditor(null, event.currentTarget as HTMLElement));
   setupImages(form);
+  setupVideos(form);
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
