@@ -165,6 +165,13 @@ export const infoFields: FieldDef[] = [
     rows: 3,
   },
   {
+    kind: "lines",
+    name: "instagram",
+    label: "Vidéos Instagram (accueil)",
+    help: "Un lien par ligne, copié depuis Instagram (Partager › Copier le lien), 3 au plus. Seulement vos propres publications.",
+    rows: 3,
+  },
+  {
     kind: "rows",
     name: "metrics",
     label: "Chiffres clés (accueil)",

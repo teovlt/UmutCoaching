@@ -64,7 +64,7 @@ const offers = programmes.map((p) => ({ ...p, featured: p.id === featuredId }));
     <section class="section border-y border-line bg-white" aria-labelledby="detail-title">
       <div class="container-site flex flex-col gap-10">
         <div class="flex flex-col gap-4">
-          <SectionLabel index="01" label={copy.detailLabel} />
+          <SectionLabel label={copy.detailLabel} />
           <h2 id="detail-title" class="text-h2">
             {copy.detail}
           </h2>
@@ -90,7 +90,7 @@ const offers = programmes.map((p) => ({ ...p, featured: p.id === featuredId }));
   <section class="section" aria-labelledby="conditions-title">
     <div class="container-site grid gap-8 lg:grid-cols-12">
       <div class="flex flex-col gap-4 lg:col-span-5">
-        <SectionLabel index={offers.length > 0 ? "02" : "01"} label={copy.conditionsLabel} />
+        <SectionLabel label={copy.conditionsLabel} />
         <h2 id="conditions-title" class="text-h2">
           {copy.conditions}
         </h2>
@@ -103,6 +103,6 @@ const offers = programmes.map((p) => ({ ...p, featured: p.id === featuredId }));
     </div>
   </section>
 
-  <Faq faqs={faqs} index={offers.length > 0 ? "03" : "02"} />
-  <CtaBand index={String((offers.length > 0 ? 3 : 2) + (faqs.length > 0 ? 1 : 0)).padStart(2, "0")} />
+  <Faq faqs={faqs} />
+  <CtaBand />
 </BaseLayout>

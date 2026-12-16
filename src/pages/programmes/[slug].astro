@@ -77,11 +77,6 @@ const facts = [
   { label: copy.price, value: priceText(p, lang), text: false },
 ].filter((f) => f.value);
 
-// Sections are numbered in reading order, skipping the empty ones
-const shown = [p.includes.length > 0 && "inclus", p.steps.length > 0 && "deroule", "tarif", faqs.length > 0 && "faq", "cta"].filter(
-  (id): id is string => Boolean(id),
-);
-const number = (id: string) => String(shown.indexOf(id) + 1).padStart(2, "0");
 
 const pageUrl = new URL(localePath(lang, `/programmes/${p.slug}`), Astro.site).href;
 const jsonLd = {
@@ -123,7 +118,7 @@ const jsonLd = {
     <section class="section" aria-labelledby="inclus-title">
       <div class="container-site grid gap-8 lg:grid-cols-12">
         <div class="flex flex-col gap-4 lg:col-span-5">
-          <SectionLabel index={number("inclus")} label={copy.includedLabel} />
+          <SectionLabel label={copy.includedLabel} />
           <h2 id="inclus-title" class="text-h2">
             {copy.included}
           </h2>
@@ -140,7 +135,7 @@ const jsonLd = {
     <section class="section border-y border-line bg-white" aria-labelledby="deroule-title">
       <div class="container-site flex flex-col gap-10">
         <div class="flex flex-col gap-4">
-          <SectionLabel index={number("deroule")} label={copy.stepsLabel} />
+          <SectionLabel label={copy.stepsLabel} />
           <h2 id="deroule-title" class="text-h2">
             {copy.steps}
           </h2>
@@ -160,7 +155,7 @@ const jsonLd = {
   <section class="section" aria-labelledby="tarif-title">
     <div class="container-site grid gap-8 lg:grid-cols-12">
       <div class="flex flex-col gap-4 lg:col-span-5">
-        <SectionLabel index={number("tarif")} label={copy.priceLabel} />
+        <SectionLabel label={copy.priceLabel} />
         <h2 id="tarif-title" class="text-h2">
           {copy.priceTitle}
         </h2>
@@ -181,6 +176,6 @@ const jsonLd = {
     </div>
   </section>
 
-  <Faq faqs={faqs} index={number("faq")} />
-  <CtaBand index={number("cta")} />
+  <Faq faqs={faqs} />
+  <CtaBand />
 </BaseLayout>

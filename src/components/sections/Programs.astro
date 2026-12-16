@@ -12,13 +12,11 @@ import { localePath } from "@/i18n/config";
 import { ui } from "@/i18n/ui";
 
 interface Props {
-  /** Section number, given by the page: "02" */
-  index: string;
   programmes: Programme[];
   settings: Settings;
 }
 
-const { programmes, settings, index } = Astro.props;
+const { programmes, settings } = Astro.props;
 const { lang } = Astro.locals;
 const t = ui[lang];
 const conditions = pricingConditions(settings, lang);
@@ -27,7 +25,7 @@ const conditions = pricingConditions(settings, lang);
 <section class="section border-t border-line" aria-labelledby="programmes-title">
   <div class="container-site flex flex-col gap-12">
     <div class="flex flex-col gap-4">
-      <SectionLabel index={index} label={t.sectionLabels.programmes} />
+      <SectionLabel label={t.sectionLabels.programmes} />
       <h2 id="programmes-title" class="text-h2">
         {t.programs.title}
       </h2>

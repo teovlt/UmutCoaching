@@ -164,7 +164,7 @@ const goals = copy.goals.map((label, i) => ({ value: frenchGoals[i] ?? label, la
     <div class="container-site grid items-start gap-12 lg:grid-cols-12 lg:gap-8">
       <div class="flex flex-col gap-12 lg:col-span-5">
         <div class="flex flex-col gap-6">
-          <SectionLabel index="01" label={copy.stepsLabel} as="h2" />
+          <SectionLabel label={copy.stepsLabel} as="h2" />
           <ol data-stagger class="flex flex-col border-t border-graphite">
             {steps.map((step) => (
               <li class="flex gap-5 border-b border-line py-5">
@@ -179,7 +179,7 @@ const goals = copy.goals.map((label, i) => ({ value: frenchGoals[i] ?? label, la
         </div>
 
         <div class="flex flex-col gap-6">
-          <SectionLabel index="02" label={copy.directLabel} as="h2" />
+          <SectionLabel label={copy.directLabel} as="h2" />
           <ul class="flex flex-col border-t border-graphite">
             {contacts.map((c) => (
               <li class="border-b border-line">
@@ -221,7 +221,7 @@ const goals = copy.goals.map((label, i) => ({ value: frenchGoals[i] ?? label, la
           data-msg-too-many={copy.msgTooMany}
         >
           <div class="flex flex-col gap-2">
-            <SectionLabel index="03" label={copy.formLabel} />
+            <SectionLabel label={copy.formLabel} />
             <h2 id="form-title" class="text-h3">
               {copy.formTitle}
             </h2>

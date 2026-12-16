@@ -282,7 +282,7 @@ const sheet = [
     <div class="container-site grid items-start gap-12 lg:grid-cols-12 lg:gap-8">
       <div class="flex flex-col gap-8 lg:sticky lg:top-[calc(var(--header-h)+2rem)] lg:col-span-5">
         <div class="flex flex-col gap-4">
-          <SectionLabel index="01" label={copy.journeyLabel} />
+          <SectionLabel label={copy.journeyLabel} />
           <h2 id="parcours-title" class="max-w-[18ch] text-h2">
             {copy.journeyTitle}
           </h2>
@@ -321,7 +321,7 @@ const sheet = [
     <div class="container-site grid items-start gap-12 lg:grid-cols-12 lg:gap-8">
       <div class="flex flex-col gap-6 lg:col-span-4">
         <div class="flex flex-col gap-4">
-          <SectionLabel index="02" label={copy.sheetLabel} />
+          <SectionLabel label={copy.sheetLabel} />
           <h2 id="suivi-title" class="text-h2">
             {copy.sheetTitle}
           </h2>
@@ -374,7 +374,7 @@ const sheet = [
   <section class="section" aria-labelledby="clair-title">
     <div class="container-site flex flex-col gap-10">
       <div class="flex flex-col gap-4">
-        <SectionLabel index="03" label={copy.deckLabel} />
+        <SectionLabel label={copy.deckLabel} />
         <h2 id="clair-title" class="max-w-[24ch] text-h2">
           {copy.deckTitle}
         </h2>
@@ -403,7 +403,7 @@ const sheet = [
   <section class="section border-t border-line bg-white" aria-labelledby="pour-qui-title">
     <div class="container-site grid gap-10 lg:grid-cols-12 lg:gap-8">
       <div class="flex flex-col gap-4 lg:col-span-5">
-        <SectionLabel index="04" label={copy.forLabel} />
+        <SectionLabel label={copy.forLabel} />
         <h2 id="pour-qui-title" class="text-h2">
           {copy.forTitle}
         </h2>
@@ -424,5 +424,5 @@ const sheet = [
     </div>
   </section>
 
-  <CtaBand index="05" />
+  <CtaBand />
 </BaseLayout>

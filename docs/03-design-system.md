@@ -116,7 +116,8 @@ aide mono 11 `text-mesure` (`→ réponse sous 24 h`) · erreur : bordure + text
 Focus : anneau cobalt 2 px offset 2.
 
 ### SectionLabel `ui/SectionLabel.astro`
-Props `index?: string` (« 02 », omis sur les pages légales), `label: string` → `02 / programmes ———`. Utilise `.section-label`.
+Props `index?: string`, `label: string` → `02 / programmes ———`. Utilise `.section-label`.
+**Le numéro ne sert que là où il a un sens** (D29) : en-tête de page (numéro du menu), pages légales. Les sections internes (accueil, pages, bandeau final) n'affichent que le libellé : `méthode ———`.
 
 ### Metric `ui/Metric.astro`
 Le composant signature « labo ». Props `value`, `unit?`, `label`, `trend?: 'up'|'flat'`, `highlight?`.

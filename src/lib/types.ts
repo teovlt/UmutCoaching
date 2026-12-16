@@ -68,6 +68,7 @@ export type ApiSettings = {
   hours: string;
   bookingUrl: string;
   socials: { label: string; url: string }[];
+  instagram: string[];
   metrics: Metric[];
   about: { title: string; text: string; tags: string[] };
   photos: { hero: Image; about: Image };

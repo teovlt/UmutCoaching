@@ -8,12 +8,6 @@ import { stock } from "@/data/stock";
 import { Image } from "astro:assets";
 import { ui } from "@/i18n/ui";
 
-interface Props {
-  /** Section number, given by the page: "02" */
-  index: string;
-}
-
-const { index } = Astro.props;
 const { lang } = Astro.locals;
 const t = ui[lang];
 const photos = [stock.mesurer, stock.ajuster, stock.progresser];
@@ -27,7 +21,7 @@ const steps = t.method.steps.map((step, i) => ({
 <section class="section" aria-labelledby="methode-title">
   <div class="container-site flex flex-col gap-12">
     <div class="flex flex-col gap-4">
-      <SectionLabel index={index} label={t.sectionLabels.methode} />
+      <SectionLabel label={t.sectionLabels.methode} />
       <h2 id="methode-title" class="max-w-[20ch] text-h2">
         {t.method.title}
       </h2>

@@ -7,12 +7,10 @@ import type { Temoignage } from "@/lib/types";
 import { ui } from "@/i18n/ui";
 
 interface Props {
-  /** Section number, given by the page: "02" */
-  index: string;
   temoignages: Temoignage[];
 }
 
-const { temoignages, index } = Astro.props;
+const { temoignages } = Astro.props;
 const t = ui[Astro.locals.lang];
 ---
 
@@ -20,7 +18,7 @@ const t = ui[Astro.locals.lang];
   <section class="on-dark section" aria-labelledby="resultats-title">
     <div class="container-site flex flex-col gap-12">
       <div class="flex flex-col gap-4">
-        <SectionLabel index={index} label={t.sectionLabels.resultats} />
+        <SectionLabel label={t.sectionLabels.resultats} />
         <h2 id="resultats-title" class="text-h2">
           {t.results.title}
         </h2>

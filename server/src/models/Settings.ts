@@ -17,6 +17,8 @@ const settingsSchema = new Schema(
     hours: { type: String, default: "", trim: true },
     bookingUrl: { type: String, default: "", trim: true },
     socials: { type: [{ label: { type: String, trim: true }, url: { type: String, trim: true } }], default: [] },
+    // Links to Instagram posts or reels shown on the home page (D29)
+    instagram: { type: [String], default: [] },
     // Key-figures band on the home page; a metric without a value is hidden
     metrics: {
       type: [{ value: { type: String, trim: true }, unit: { type: String, trim: true }, label: { type: String, trim: true } }],

@@ -11,14 +11,8 @@ import SectionLabel from "@/components/ui/SectionLabel.astro";
 import { localePath } from "@/i18n/config";
 import { ui } from "@/i18n/ui";
 
-interface Props {
-  /** Section number, given by the page: "02" */
-  index: string;
-}
-
 type Day = { day: string; title: string; text: string; kind?: "session" | "rest" | "checkin" };
 
-const { index } = Astro.props;
 const { lang } = Astro.locals;
 const t = ui[lang];
 
@@ -74,7 +68,7 @@ const copy = {
 <section class="on-dark section" aria-labelledby="semaine-title">
   <div class="container-site flex flex-col gap-12">
     <div class="flex flex-col gap-4">
-      <SectionLabel index={index} label={copy.label} />
+      <SectionLabel label={copy.label} />
       <h2 id="semaine-title" class="max-w-[22ch] text-h2">
         {copy.title}
       </h2>

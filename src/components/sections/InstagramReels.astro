@@ -1,0 +1,166 @@
+---
+// Home: Umut's own Instagram videos (/admin › Infos du site, D29). The page
+// stays free of third-party scripts and cookies: each card is a plain
+// button, and Instagram's player (an iframe) is only loaded when the visitor
+// clicks it. Its height follows the MEASURE messages the Instagram embed
+// sends; without them the card keeps its 4:5 frame.
+// Left out when no valid link is set.
+import Button from "@/components/ui/Button.astro";
+import SectionLabel from "@/components/ui/SectionLabel.astro";
+import { instagramPost } from "@/lib/format";
+
+interface Props {
+  links: string[];
+  /** Instagram profile, for the link under the videos */
+  profile?: string | undefined;
+}
+
+const { links, profile } = Astro.props;
+const { lang } = Astro.locals;
+
+const copy = {
+  fr: {
+    label: "en vidéo",
+    title: "À la salle, sans filtre.",
+    lead: "Quelques extraits de ses séances, publiés sur Instagram.",
+    play: "Lire la vidéo",
+    video: (n: string) => `vidéo ${n}`,
+    notice: "Chargée depuis Instagram, qui peut déposer des cookies.",
+    frame: (n: string) => `Vidéo Instagram ${n} d'Umut`,
+    open: "voir sur instagram",
+    profile: "suivre sur instagram",
+    more: "La suite de ses séances, sur Instagram.",
+  },
+  en: {
+    label: "on video",
+    title: "At the gym, unfiltered.",
+    lead: "A few clips from his sessions, posted on Instagram.",
+    play: "Play the video",
+    video: (n: string) => `video ${n}`,
+    notice: "Loaded from Instagram, which may set cookies.",
+    frame: (n: string) => `Umut's Instagram video ${n}`,
+    open: "view on instagram",
+    profile: "follow on instagram",
+    more: "More of his sessions, on Instagram.",
+  },
+  tr: {
+    label: "videoda",
+    title: "Salonda, filtresiz.",
+    lead: "Instagram'da paylaşılan antrenmanlarından birkaç kesit.",
+    play: "Videoyu oynat",
+    video: (n: string) => `video ${n}`,
+    notice: "Instagram'dan yüklenir; Instagram çerez bırakabilir.",
+    frame: (n: string) => `Umut'un Instagram videosu ${n}`,
+    open: "instagram'da gör",
+    profile: "instagram'da takip et",
+    more: "Antrenmanlarının devamı Instagram'da.",
+  },
+}[lang];
+
+const posts = links
+  .map(instagramPost)
+  .filter((post) => post !== undefined)
+  .slice(0, 3)
+  .map((post, i) => ({ ...post, n: String(i + 1).padStart(2, "0") }));
+---
+
+{posts.length > 0 && (
+  <section class="section border-b border-line" aria-labelledby="videos-title">
+    <div class="container-site flex flex-col gap-12">
+      <div class="grid gap-6 lg:grid-cols-12 lg:items-end">
+        <div class="flex flex-col gap-4 lg:col-span-7">
+          <SectionLabel label={copy.label} />
+          <h2 id="videos-title" class="text-h2">
+            {copy.title}
+          </h2>
+        </div>
+        <p class="max-w-[44ch] text-body text-mesure lg:col-span-5">{copy.lead}</p>
+      </div>
+
+      <ul data-stagger class="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+        {posts.map((post) => (
+          <li>
+            <figure class="flex flex-col gap-3">
+              <div class="ig-frame border border-graphite bg-graphite" data-ig-frame>
+                <button
+                  type="button"
+                  class="on-dark group flex aspect-[4/5] w-full flex-col justify-between p-5 text-left"
+                  data-ig-load={post.embed}
+                  data-ig-title={copy.frame(post.n)}
+                >
+                  <span class="label-mono text-muted">{copy.video(post.n)}</span>
+                  <span class="ig-play" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+                      <path d="M7 4v16l13-8z" />
+                    </svg>
+                  </span>
+                  <span class="flex flex-col gap-2">
+                    <span class="font-mono text-label uppercase group-hover:text-cobalt-400">{copy.play}</span>
+                    <span class="text-small text-muted">{copy.notice}</span>
+                  </span>
+                </button>
+              </div>
+              <figcaption>
+                <Button variant="ghost" size="sm" href={post.url} attrs={{ rel: "noopener", target: "_blank" }}>
+                  {copy.open}
+                </Button>
+              </figcaption>
+            </figure>
+          </li>
+        ))}
+        {/* Fewer than 3 videos: the free cell invites to follow him */}
+        {profile && posts.length < 3 && (
+          <li class="hidden lg:block">
+            <div class="flex aspect-[4/5] flex-col justify-between border border-line bg-white p-5">
+              <span class="label-mono text-mesure">@umut.coachsportif</span>
+              <p class="text-h3">{copy.more}</p>
+              <Button variant="ghost" href={profile} attrs={{ rel: "noopener", target: "_blank" }}>
+                {copy.profile}
+              </Button>
+            </div>
+          </li>
+        )}
+      </ul>
+
+      {profile && (
+        <Button variant="ghost" href={profile} class={posts.length < 3 ? "lg:hidden" : undefined} attrs={{ rel: "noopener", target: "_blank" }}>
+          {copy.profile}
+        </Button>
+      )}
+    </div>
+  </section>
+)}
+
+<script>
+  // Swap the button for Instagram's player on click, never before
+  document.querySelectorAll<HTMLButtonElement>("[data-ig-load]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const frame = button.closest<HTMLElement>("[data-ig-frame]");
+      const src = button.dataset.igLoad;
+      if (!frame || !src) return;
+      const iframe = document.createElement("iframe");
+      iframe.src = src;
+      iframe.title = button.dataset.igTitle ?? "";
+      iframe.allow = "autoplay; encrypted-media; fullscreen; picture-in-picture";
+      iframe.className = "ig-player";
+      button.replaceWith(iframe);
+      iframe.focus();
+    });
+  });
+
+  // The embed reports its height: {"type":"MEASURE","details":{"height":…}}
+  window.addEventListener("message", (event) => {
+    if (event.origin !== "https://www.instagram.com" || typeof event.data !== "string") return;
+    const iframe = [...document.querySelectorAll<HTMLIFrameElement>(".ig-player")].find(
+      (frame) => frame.contentWindow === event.source,
+    );
+    if (!iframe) return;
+    try {
+      const data = JSON.parse(event.data) as { type?: string; details?: { height?: number } };
+      const height = data.details?.height;
+      if (data.type === "MEASURE" && typeof height === "number" && height > 0) iframe.style.height = `${height}px`;
+    } catch {
+      // Not a message for us
+    }
+  });
+</script>

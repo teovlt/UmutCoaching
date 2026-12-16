@@ -6,6 +6,7 @@ import AboutShort from "@/components/sections/AboutShort.astro";
 import CtaBand from "@/components/sections/CtaBand.astro";
 import Faq from "@/components/sections/Faq.astro";
 import Hero from "@/components/sections/Hero.astro";
+import InstagramReels from "@/components/sections/InstagramReels.astro";
 import Method from "@/components/sections/Method.astro";
 import MetricsBand from "@/components/sections/MetricsBand.astro";
 import Programs from "@/components/sections/Programs.astro";
@@ -25,18 +26,6 @@ const [settings, programmes, temoignages, faqs] = await Promise.all([
   getFaqs("accueil", lang),
 ]);
 
-// Sections are numbered 01, 02… in reading order. A section left out (no
-// testimonial, no FAQ…) must not leave a gap in the numbering.
-const shown = [
-  "methode",
-  "semaine",
-  "programmes",
-  temoignages.length > 0 && "resultats",
-  "a-propos",
-  faqs.length > 0 && "faq",
-  "cta",
-].filter((id): id is string => Boolean(id));
-const number = (id: string) => String(shown.indexOf(id) + 1).padStart(2, "0");
 
 const description = {
   fr: "Coaching musculation en salle et en ligne : un bilan de départ, un programme ajusté chaque semaine, une progression suivie au kilo près.",
@@ -103,11 +92,12 @@ const jsonLd = [
 <BaseLayout title={settings.brand} description={description} jsonLd={jsonLd}>
   <Hero settings={settings} />
   <MetricsBand metrics={settings.metrics} />
-  <Method index={number("methode")} />
-  <WeekBand index={number("semaine")} />
-  <Programs programmes={programmes} settings={settings} index={number("programmes")} />
-  <Results temoignages={temoignages} index={number("resultats")} />
-  <AboutShort settings={settings} index={number("a-propos")} />
-  <Faq faqs={faqs} index={number("faq")} />
-  <CtaBand index={number("cta")} />
+  <Method />
+  <WeekBand />
+  <Programs programmes={programmes} settings={settings} />
+  <Results temoignages={temoignages} />
+  <AboutShort settings={settings} />
+  <InstagramReels links={settings.instagram} profile={settings.socials.find((s) => s.label.toLowerCase() === "instagram")?.url} />
+  <Faq faqs={faqs} />
+  <CtaBand />
 </BaseLayout>

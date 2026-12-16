@@ -104,6 +104,7 @@ export const getSettings = async (lang: Lang = defaultLang): Promise<Settings> =
     hours: lang === "fr" ? pick(api.hours, site.hours) : pick(tr.hours, texts.hours),
     bookingUrl: pick(api.bookingUrl, site.bookingUrl),
     socials: api.socials?.length ? api.socials : site.socials,
+    instagram: api.instagram?.length ? api.instagram : site.instagram,
     metrics,
     about: {
       title: lang === "fr" ? about.title : pick(tr.aboutTitle, about.title),

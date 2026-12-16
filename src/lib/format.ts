@@ -41,6 +41,14 @@ export const pricingConditions = (s: { pricingTerms: string[]; legal: Pick<Legal
 ];
 
 /** WhatsApp link for a French phone number ("06 31…" → "https://wa.me/33631…"), or undefined */
+/** An Instagram post or reel link, reduced to what the embed needs; undefined if it is not one */
+export const instagramPost = (url: string): { id: string; url: string; embed: string } | undefined => {
+  const match = /^https:\/\/(?:www\.)?instagram\.com\/(?:[\w.]+\/)?(?:p|reel|reels|tv)\/([\w-]+)/.exec(url.trim());
+  const id = match?.[1];
+  if (!id) return undefined;
+  return { id, url: `https://www.instagram.com/p/${id}/`, embed: `https://www.instagram.com/p/${id}/embed/` };
+};
+
 export const whatsappHref = (phone: string): string | undefined => {
   if (isPlaceholder(phone)) return undefined;
   const digits = phone.replace(/[^\d+]/g, "").replace(/^\+/, "").replace(/^0/, "33");
