@@ -597,3 +597,276 @@ body > header {
     navigation: none;
   }
 }
+
+/* Hero (D37) : sur ordinateur, tout le bento tient dans l'écran sous l'en-tête.
+   Le titre suit la hauteur de l'écran pour ne jamais pousser le reste dehors. */
+@media (min-width: 64rem) {
+  .hero-fit {
+    /* Remplit l'écran ; si le contenu ne tient pas (écran étroit et bas), le
+       bloc grandit au lieu de couper quoi que ce soit */
+    min-height: min(calc(100svh - var(--header-h)), 62rem);
+    grid-template-rows: 1fr 1fr auto;
+  }
+  .hero-title {
+    font-size: min(var(--text-display), 9svh);
+  }
+}
+/* Écran peu haut : on retire les phrases d'accompagnement des chiffres
+   et on raccourcit la citation, le titre et les boutons restent visibles */
+@media (min-width: 64rem) and (max-height: 66rem) {
+  .hero-fact-text {
+    display: none;
+  }
+  .hero-quote {
+    -webkit-line-clamp: 2;
+  }
+}
+/* Écran très peu haut (portable 720 px) : on garde l'essentiel du hero */
+@media (min-width: 64rem) and (max-height: 50rem) {
+  .hero-bars,
+  .hero-reply {
+    display: none;
+  }
+  .hero-quote {
+    -webkit-line-clamp: 1;
+  }
+}
+
+/* Carrousel des avis (D37) : défilement natif avec aimantation, sans librairie.
+   1 carte et un bout de la suivante sur mobile, 2 sur tablette, 3 sur ordinateur. */
+.carousel {
+  display: grid;
+  grid-auto-columns: 85%;
+  grid-auto-flow: column;
+  gap: 1rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding-bottom: 0.25rem;
+}
+.carousel::-webkit-scrollbar {
+  display: none;
+}
+.carousel__item {
+  scroll-snap-align: start;
+}
+@media (min-width: 48rem) {
+  .carousel {
+    grid-auto-columns: calc((100% - 1rem) / 2);
+  }
+}
+@media (min-width: 64rem) {
+  .carousel {
+    grid-auto-columns: calc((100% - 2rem) / 3);
+  }
+}
+.carousel-btn {
+  display: inline-grid;
+  width: var(--tap-min);
+  height: var(--tap-min);
+  place-items: center;
+  border: 1px solid var(--color-graphite);
+  background: var(--color-white);
+  color: var(--color-graphite);
+  font-family: var(--font-mono);
+  transition:
+    background-color var(--duration-base) ease,
+    color var(--duration-base) ease;
+}
+.carousel-btn:hover:not(:disabled) {
+  background: var(--color-graphite);
+  color: var(--color-white);
+}
+.carousel-btn:disabled {
+  border-color: var(--color-line);
+  color: var(--color-muted);
+  cursor: default;
+}
+
+/* Liens du menu (D37) : regroupés à droite, texte courant, barre cobalt
+   sous le lien actif et barre graphite au survol (transform uniquement) */
+.nav-link {
+  position: relative;
+  display: inline-flex;
+  min-height: var(--tap-min);
+  align-items: center;
+  padding-inline: 0.75rem;
+  color: var(--color-graphite);
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.nav-link::after {
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0.5rem;
+  left: 0.75rem;
+  height: 2px;
+  background: var(--color-graphite);
+  content: "";
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--duration-base) ease;
+}
+.nav-link:hover {
+  color: var(--color-graphite);
+}
+.nav-link:hover::after {
+  transform: scaleX(1);
+}
+.nav-link.is-active {
+  color: var(--color-cobalt-500);
+}
+.nav-link.is-active::after {
+  background: var(--color-cobalt-500);
+  transform: scaleX(1);
+}
+
+/* Réseaux sociaux (D37) : boutons carrés 44 px, filet 1 px, inversion au survol */
+.social-link {
+  display: inline-flex;
+  min-width: var(--tap-min);
+  height: var(--tap-min);
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+  border: 1px solid var(--color-graphite);
+  color: var(--color-graphite);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  text-decoration: none;
+  transition:
+    background-color var(--duration-base) ease,
+    color var(--duration-base) ease;
+}
+.social-link--label {
+  padding-inline: 0.875rem;
+}
+.social-link:hover {
+  background: var(--color-graphite);
+  color: var(--color-white);
+}
+.social-link--dark {
+  border-color: var(--color-line-dark);
+  color: var(--color-white);
+}
+.social-link--dark:hover {
+  border-color: var(--color-white);
+  background: var(--color-white);
+  color: var(--color-graphite);
+}
+
+/* Écran de chargement (D37) : caché par défaut, montré seulement quand le
+   script de BaseLayout ajoute .is-loading (première page de la visite) */
+.loader {
+  display: none;
+}
+.is-loading .loader {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--color-labo);
+  transition: transform 0.7s var(--ease-labo);
+}
+.is-loading body {
+  overflow: hidden;
+}
+.loader-out .loader {
+  transform: translateY(-100%);
+}
+/* Les mots du titre attendent la fin du chargement pour entrer */
+.is-loading:not(.loader-out) .hero-word {
+  animation-play-state: paused;
+}
+.loader__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+.loader__symbol {
+  width: 4.5rem;
+  height: 4.5rem;
+  stroke-width: 8;
+}
+.loader__brackets,
+.loader__curve {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.loader__brackets {
+  stroke: var(--color-graphite);
+  animation: loader-draw 0.5s var(--ease-labo) forwards;
+}
+.loader__curve {
+  stroke: var(--color-cobalt-500);
+  stroke-linejoin: round;
+  animation: loader-draw 0.5s var(--ease-labo) 0.35s forwards;
+}
+.loader__word {
+  font-size: var(--text-h2);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  animation: loader-in 0.5s var(--ease-labo) 0.3s both;
+}
+.loader__tagline {
+  color: var(--color-mesure);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  animation: loader-in 0.5s var(--ease-labo) 0.45s both;
+}
+.loader__bar {
+  display: block;
+  width: 10rem;
+  height: 1px;
+  margin-top: 0.5rem;
+  background: var(--color-line);
+}
+.loader__bar span {
+  display: block;
+  height: 100%;
+  background: var(--color-cobalt-500);
+  transform: scaleX(0);
+  transform-origin: left;
+  animation: loader-bar 0.9s var(--ease-labo) forwards;
+}
+@keyframes loader-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes loader-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+@keyframes loader-bar {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* Bannière sombre des pages internes (D37) : photo en noir et blanc, voile
+   graphite plus dense à gauche et en bas, là où est le texte (contraste AA) */
+.page-banner {
+  background: var(--color-graphite);
+}
+.page-banner__photo {
+  filter: grayscale(1) contrast(1.05);
+}
+.page-banner::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background:
+    linear-gradient(to top, var(--color-graphite) 0%, transparent 70%),
+    linear-gradient(to right, var(--color-graphite) 10%, color-mix(in srgb, var(--color-graphite) 55%, transparent) 60%, color-mix(in srgb, var(--color-graphite) 35%, transparent));
+  content: "";
+}

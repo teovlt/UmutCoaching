@@ -1,4 +1,5 @@
 ---
+import Loader from "@/components/layout/Loader.astro";
 import "@/styles/global.css";
 import Footer from "@/components/layout/Footer.astro";
 import Header from "@/components/layout/Header.astro";
@@ -64,6 +65,23 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, "\\u003c") : un
         if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
         const root = document.documentElement;
         root.classList.add("motion");
+        // Loading screen (Loader.astro, D37): first page of the visit only
+        try {
+          if (!sessionStorage.getItem("umut-intro")) {
+            sessionStorage.setItem("umut-intro", "1");
+            root.classList.add("is-loading");
+            const start = performance.now();
+            const done = () => {
+              if (!root.classList.contains("is-loading") || root.classList.contains("loader-out")) return;
+              root.classList.add("loader-out");
+              setTimeout(() => root.classList.remove("is-loading", "loader-out"), 700);
+            };
+            addEventListener("load", () => setTimeout(done, Math.max(0, 900 - (performance.now() - start))));
+            setTimeout(done, 2200);
+          }
+        } catch {
+          /* storage blocked: no loading screen */
+        }
         setTimeout(() => {
           if (!window.__motion) root.classList.remove("motion");
         }, 2500);
@@ -71,6 +89,7 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, "\\u003c") : un
     </script>
   </head>
   <body>
+    <Loader />
     <a
       href="#contenu"
       class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-graphite focus:px-4 focus:py-3 focus:text-white"

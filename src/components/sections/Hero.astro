@@ -46,6 +46,7 @@ const iconFor = (unit = ""): IconName =>
 const copy = {
   fr: {
     review: "avis client",
+    seeAll: "voir tous les avis",
     example: "exemple",
     template: {
       quote: "Exemple d'avis : ce que le client venait chercher, comment se passaient les séances et ce qui a changé pour lui.",
@@ -60,6 +61,7 @@ const copy = {
   },
   en: {
     review: "client review",
+    seeAll: "see all reviews",
     example: "example",
     template: {
       quote: "Example review: what the client came for, how the sessions went and what changed for them.",
@@ -74,6 +76,7 @@ const copy = {
   },
   tr: {
     review: "danışan yorumu",
+    seeAll: "tüm yorumları gör",
     example: "örnek",
     template: {
       quote: "Örnek yorum: danışanın ne aradığı, seansların nasıl geçtiği ve onun için neyin değiştiği.",
@@ -92,18 +95,26 @@ const copy = {
 const real = temoignages.find((item) => item.hero) ?? temoignages[0];
 const demo = !real && import.meta.env.DEV;
 const review = real
-  ? { label: copy.review, quote: `« ${real.quote} »`, name: real.name, context: real.context, rating: real.rating, mark: true }
+  ? { label: copy.review, quote: `« ${real.quote} »`, name: real.name, context: real.context, rating: real.rating, mark: true, photo: real.photo?.url ? real.photo : null }
   : demo
-    ? { label: `${copy.review} · ${copy.example}`, quote: copy.template.quote, name: copy.template.name, context: copy.template.context, rating: 5, mark: true }
-    : { label: copy.fallback.label, quote: copy.fallback.text, name: settings.name, context: copy.fallback.context, rating: null, mark: false };
+    ? { label: `${copy.review} · ${copy.example}`, quote: copy.template.quote, name: copy.template.name, context: copy.template.context, rating: 5, mark: true, photo: null }
+    : { label: copy.fallback.label, quote: copy.fallback.text, name: settings.name, context: copy.fallback.context, rating: null, mark: false, photo: null };
+const initials = (name: string) =>
+  name
+    .split(/\s+/)
+    .map((part) => part[0] ?? "")
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
 ---
 
 <section class="border-b border-line" aria-labelledby="hero-title">
-  <div class="container-site grid grid-cols-2 gap-3 py-6 lg:grid-cols-4 lg:py-10">
-    <div class="col-span-2 flex flex-col justify-between gap-8 border border-line bg-white p-6 lg:row-span-2 lg:p-10">
+  <!-- Desktop: the whole bento fits the screen under the header (hero-fit, global.css) -->
+  <div class="hero-fit container-site grid grid-cols-2 gap-3 py-6 lg:grid-cols-4 lg:py-4">
+    <div class="col-span-2 flex min-h-0 flex-col justify-between gap-5 border border-line bg-white p-6 lg:row-span-2 lg:px-8 lg:py-6 xl:px-10">
       <p class="font-mono text-label text-mesure uppercase">{t.hero.kicker}</p>
-      <div class="flex flex-col gap-6">
-        <h1 id="hero-title" class="text-display">
+      <div class="flex flex-col gap-5">
+        <h1 id="hero-title" class="hero-title text-display">
           {words.map((word, i) => (
             <>
               <span class:list={["hero-word", i === 1 && "text-cobalt-500"]} style={`--i: ${i}`}>
@@ -112,7 +123,7 @@ const review = real
             </>
           ))}
         </h1>
-        <p class="max-w-[48ch] text-body text-mesure">
+        <p class="max-w-[56ch] text-body text-mesure">
           {t.hero.lead.before}
           {settings.city}
           {t.hero.lead.after}
@@ -127,7 +138,7 @@ const review = real
             {t.hero.seePrograms}
           </Button>
         </div>
-        <p class="font-mono text-micro text-mesure">{t.hero.reply}</p>
+        <p class="hero-reply font-mono text-micro text-mesure">{t.hero.reply}</p>
       </div>
     </div>
 
@@ -136,7 +147,7 @@ const review = real
       <UmutPicture uploaded={settings.photos.hero} fallback={umut.portrait} sizes="(min-width: 1024px) 50vw, 100vw" class="absolute inset-0 h-full object-[50%_25%]" priority />
     </div>
 
-    <figure class="col-span-2 flex min-h-64 flex-col justify-between gap-6 border border-line bg-cobalt-50 p-6 lg:p-8">
+    <figure class="col-span-2 flex flex-col justify-between gap-4 border border-line bg-cobalt-50 p-6 lg:px-8 lg:py-6">
       <div class="flex items-start justify-between gap-4">
         <div class="flex flex-col gap-2">
           <span class="font-mono text-label text-cobalt-500 uppercase">{review.label}</span>
@@ -144,10 +155,24 @@ const review = real
         </div>
         <Icon name="quote" class="size-8 text-cobalt-500" />
       </div>
-      <blockquote class="max-w-[40ch] text-h3 font-bold">{review.quote}</blockquote>
-      <figcaption class="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-t border-line pt-4">
-        <span class="font-bold">{review.name}</span>
-        <span class="font-mono text-micro text-mesure uppercase">{review.context}</span>
+      <blockquote class="lg:line-clamp-3 max-w-[44ch] text-lead font-bold hero-quote">{review.quote}</blockquote>
+      <figcaption class="flex flex-wrap items-center gap-x-4 gap-y-3 border-t border-line pt-4">
+        {review.photo ? (
+          <img src={review.photo.url} alt="" width="96" height="96" loading="lazy" decoding="async" class="size-12 shrink-0 object-cover" />
+        ) : (
+          <span class="grid size-12 shrink-0 place-items-center bg-graphite font-mono text-label font-bold text-white" aria-hidden="true">
+            {initials(review.name)}
+          </span>
+        )}
+        <span class="flex flex-col">
+          <span class="font-bold">{review.name}</span>
+          <span class="font-mono text-micro text-mesure uppercase">{review.context}</span>
+        </span>
+        {review.mark && (
+          <a href="#avis" class="ml-auto inline-flex min-h-11 items-center font-mono text-label text-cobalt-500 no-underline hover:underline">
+            [ {copy.seeAll} ↓ ]
+          </a>
+        )}
       </figcaption>
     </figure>
 
@@ -157,7 +182,7 @@ const review = real
       // A number of weeks drawn as rising bars, one per week (decorative)
       const weeks = icon === "calendar" ? Math.min(Number(m.value) || 0, 24) : 0;
       return (
-        <div class:list={["flex min-h-44 flex-col justify-between gap-6 p-5 max-sm:col-span-2 lg:min-h-52 lg:p-6", factStyles[i]!.tile]}>
+        <div class:list={["flex min-h-44 flex-col justify-between gap-4 p-5 max-sm:col-span-2 lg:min-h-0 lg:p-6", factStyles[i]!.tile]}>
           <div class="flex items-start justify-between gap-3">
             <span class:list={["font-mono text-label uppercase", factStyles[i]!.label]}>{m.label}</span>
             <Icon name={icon} class={factStyles[i]!.label} />
@@ -168,7 +193,7 @@ const review = real
               {m.unit && <span class="text-data"> {m.unit}</span>}
             </span>
             {weeks > 0 && (
-              <span class="flex h-8 items-end gap-1" aria-hidden="true">
+              <span class="hero-bars flex h-6 items-end gap-1" aria-hidden="true">
                 {Array.from({ length: weeks }, (_, w) => (
                   <span class="flex-1 bg-white" style={`height: ${Math.round(((w + 1) / weeks) * 100)}%`} />
                 ))}
@@ -176,7 +201,7 @@ const review = real
             )}
             {more && (
               <>
-                <p class="text-small">{more.text}</p>
+                <p class="text-small lg:max-xl:hidden hero-fact-text">{more.text}</p>
                 <a href={localePath(lang, more.href)} class:list={["font-mono text-label no-underline hover:underline", factStyles[i]!.label]}>
                   {more.link}
                 </a>

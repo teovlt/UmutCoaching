@@ -266,7 +266,7 @@ const sheet = [
 ---
 
 <BaseLayout title={copy.title} description={copy.description}>
-  <PageHeader index="01" label={copy.label} title={copy.heading} lead={copy.lead}>
+  <PageHeader index="01" label={copy.label} title={copy.heading} lead={copy.lead} image={umut.projecteur.src} focus="60% 30%">
     <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
       <Button href={localePath(lang, "/reserver")} icon="arrow">
         {t.booking}
@@ -289,12 +289,12 @@ const sheet = [
         </div>
         <Specimen caption={copy.journeyPhoto} class="hidden sm:flex sm:max-w-sm lg:max-w-none">
           <Image
-            src={umut.seance.src}
-            alt={umut.seance.alt[lang]}
+            src={umut.souleve.src}
+            alt={umut.souleve.alt[lang]}
             widths={[400, 640, 900]}
             sizes="(min-width: 1024px) 40vw, 384px"
             loading="eager"
-            class="aspect-[4/5] w-full border border-line object-cover"
+            class="aspect-[4/5] w-full border border-line object-cover object-[60%_55%]"
           />
         </Specimen>
       </div>

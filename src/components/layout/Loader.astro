@@ -1,0 +1,24 @@
+---
+// docs/03-design-system.md § Écran de chargement (D37). First page of a visit
+// only (sessionStorage), never with reduced motion, never without JavaScript:
+// an inline script in BaseLayout adds `is-loading` to <html> before the first
+// paint, otherwise this stays hidden. The symbol draws itself (brackets, then
+// the cobalt curve), a 1 px cobalt bar fills, then the panel slides up.
+// Shown 0.9 s at least, 2.2 s at most.
+import { ui } from "@/i18n/ui";
+
+const { lang } = Astro.locals;
+const t = ui[lang];
+---
+
+<div class="loader" aria-hidden="true">
+  <div class="loader__inner">
+    <svg class="loader__symbol" viewBox="0 0 100 100" fill="none">
+      <path class="loader__brackets" d="M16 12H6V88H16M84 12H94V88H84" pathLength="1" />
+      <polyline class="loader__curve" points="22,72 38,56 52,62 74,30" pathLength="1" />
+    </svg>
+    <p class="loader__word">umut<span class="brand-dot">.</span></p>
+    <p class="loader__tagline">{t.hero.words.join(" ")}</p>
+    <span class="loader__bar"><span></span></span>
+  </div>
+</div>

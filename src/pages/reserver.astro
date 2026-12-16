@@ -2,6 +2,8 @@
 // /reserver — no online calendar for now (D16): steps and direct contacts on
 // the left, the contact form (POST /api/messages) on the right. When Umut sets
 // a booking link in /admin, it shows up as an extra link (no embed, D7).
+import { umut } from "@/data/umut";
+import SocialLinks from "@/components/ui/SocialLinks.astro";
 import PageHeader from "@/components/sections/PageHeader.astro";
 import Button from "@/components/ui/Button.astro";
 import Field from "@/components/ui/Field.astro";
@@ -158,7 +160,7 @@ const goals = copy.goals.map((label, i) => ({ value: frenchGoals[i] ?? label, la
 ---
 
 <BaseLayout title={copy.title} description={copy.description}>
-  <PageHeader index="04" label={copy.label} title={copy.heading} lead={copy.lead} />
+  <PageHeader index="04" label={copy.label} title={copy.heading} lead={copy.lead} image={umut.dos.src} focus="50% 35%" />
 
   <section class="section">
     <div class="container-site grid items-start gap-12 lg:grid-cols-12 lg:gap-8">
@@ -194,6 +196,7 @@ const goals = copy.goals.map((label, i) => ({ value: frenchGoals[i] ?? label, la
               </li>
             ))}
           </ul>
+          <SocialLinks socials={settings.socials} withLabel />
           <p class="font-mono text-label text-mesure">{settings.hours}</p>
           {settings.bookingUrl && (
             <div>

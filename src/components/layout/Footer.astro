@@ -4,6 +4,7 @@
 // visible [À CONFIRMER] placeholders, except the gym's street address, left
 // out until it is filled in; a social network without a URL is shown as
 // text, not as a dead link.
+import SocialLinks from "@/components/ui/SocialLinks.astro";
 import { getSettings } from "@/lib/api";
 import { isPlaceholder } from "@/data/site";
 import { bookingHref, legalNav, mainNav } from "@/data/navigation";
@@ -71,21 +72,12 @@ const whatsapp = whatsappHref(site.phone);
 
     <div class="flex flex-col gap-3">
       <h2 class="label-mono text-muted">{t.footer.socials}</h2>
-      <ul class="flex flex-col gap-1 text-small">
-        {site.socials.map((social) => (
-          <li>
-            {social.url ? (
-              <a href={social.url} rel="me noopener" target="_blank" class="inline-flex min-h-11 items-center lg:min-h-0">
-                {social.label}
-              </a>
-            ) : (
-              <span>
-                {social.label} <span class="font-mono text-label text-muted">[À CONFIRMER]</span>
-              </span>
-            )}
-          </li>
-        ))}
-      </ul>
+      <SocialLinks socials={site.socials} tone="dark" withLabel class="flex-col items-start" />
+      {site.socials.filter((social) => !social.url).map((social) => (
+        <span class="text-small">
+          {social.label} <span class="font-mono text-label text-muted">[À CONFIRMER]</span>
+        </span>
+      ))}
     </div>
   </div>
 

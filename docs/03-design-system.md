@@ -154,6 +154,18 @@ Grille « bento » de cases à angles droits, `gap-3`, 4 colonnes dès 1024 px :
 ### Icon `ui/Icon.astro` (D33)
 Icônes au trait dessinées pour le site : grille 24, trait 2 px, extrémités carrées et angles vifs (`stroke-linecap="square"`, `miter`), couleur `currentColor`, taille `size-6` par défaut. Toujours décoratives (`aria-hidden`) et à côté d'un texte qui dit la même chose. Jeu : `calendar`, `message`, `user`, `globe`, `chart`, `quote`. Dans le hero, l'icône d'un chiffre suit son unité (sem. → calendrier, h → message…), elle reste juste si Umut modifie ses chiffres.
 
+### SocialLinks `ui/SocialLinks.astro` (D37)
+Boutons carrés 44 px, filet 1 px graphite (ou `line-dark` sur graphite), pictogramme du réseau dessiné au trait 2 px, nom du réseau à côté (`withLabel`) ou en `aria-label`. Inversion au survol. Un réseau sans URL n'est pas affiché comme lien.
+
+### Carrousel des avis (D37)
+Défilement horizontal natif avec aimantation (`scroll-snap`), 85 % de largeur par carte sur mobile, 2 sur tablette, 3 sur ordinateur. Flèches carrées 44 px et compteur mono `02 / 04`, masqués quand tout tient. Pas de défilement automatique.
+
+### Bannière de page `PageHeader image` (D37)
+Photo en noir et blanc, voile graphite dégradé (plus dense à gauche et en bas, sous le texte), titre blanc, label en `cobalt-400`. Photo décorative (`alt=""`).
+
+### Écran de chargement `layout/Loader.astro` (D37)
+Fond `labo`, le symbole se dessine (crochets graphite puis courbe cobalt), mot-symbole, devise en mono, barre cobalt 1 px qui se remplit, puis le volet remonte. Première page de la visite seulement ; jamais avec `prefers-reduced-motion` ni sans JS.
+
 ### Stars `ui/Stars.astro` (D35)
 5 étoiles pleines 20 px : obtenues en `star` (#F5B400, token réservé aux étoiles), les autres en `line`. Décoratives : la note est aussi donnée en texte pour les lecteurs d'écran (« Note : 4 sur 5 »). Rien n'est affiché sans note : jamais de score par défaut.
 

@@ -46,10 +46,14 @@ const templates = {
 
 type Review = { name: string; context: string; quote: string; metric?: string; rating?: number | null; photo?: { url: string; alt: string } };
 const demo = import.meta.env.DEV && temoignages.length === 0;
-// The review shown in the hero (ticked in /admin, else the first) is not repeated here (D35)
-const inHero = temoignages.find((item) => item.hero) ?? temoignages[0];
-// Templates show 5 stars so the layout can be judged (dev only, never live)
-const reviews: Review[] = demo ? templates.items.map((item) => ({ ...item, rating: 5 })) : temoignages.filter((item) => item !== inHero);
+// Every review, the hero one included: « voir tous les avis » in the hero
+// scrolls here (D37). Templates show 5 stars (dev only, never live)
+const reviews: Review[] = demo ? templates.items.map((item) => ({ ...item, rating: 5 })) : temoignages;
+const nav = {
+  fr: { prev: "Avis précédent", next: "Avis suivant", list: "Avis clients, faites défiler" },
+  en: { prev: "Previous review", next: "Next review", list: "Client reviews, scroll" },
+  tr: { prev: "Önceki yorum", next: "Sonraki yorum", list: "Danışan yorumları, kaydırın" },
+}[lang];
 const initials = (name: string) =>
   name
     .split(/\s+/)
@@ -60,17 +64,25 @@ const initials = (name: string) =>
 ---
 
 {reviews.length > 0 && (
-  <section class="section border-y border-line bg-white" aria-labelledby="resultats-title">
+  <section id="avis" class="section border-y border-line bg-white" aria-labelledby="resultats-title" data-carousel>
     <div class="container-site flex flex-col gap-12">
-      <div class="flex flex-col gap-4">
-        <SectionLabel label={t.sectionLabels.resultats} />
-        <h2 id="resultats-title" class="text-h2">
-          {t.results.title}
-        </h2>
+      <div class="flex flex-wrap items-end justify-between gap-6">
+        <div class="flex flex-col gap-4">
+          <SectionLabel label={t.sectionLabels.resultats} />
+          <h2 id="resultats-title" class="text-h2">
+            {t.results.title}
+          </h2>
+        </div>
+        <!-- Light carousel (D37): native scroll with snap, the buttons only scroll it -->
+        <div class="flex items-center gap-3" data-carousel-nav hidden>
+          <span class="font-mono text-label text-mesure tabular-nums" aria-hidden="true" data-carousel-count></span>
+          <button type="button" class="carousel-btn" aria-label={nav.prev} data-carousel-prev>←</button>
+          <button type="button" class="carousel-btn" aria-label={nav.next} data-carousel-next>→</button>
+        </div>
       </div>
-      <ul data-stagger class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <ul class="carousel" aria-label={nav.list} tabindex="0" data-carousel-track>
         {reviews.map((item) => (
-          <li>
+          <li class="carousel__item">
             <figure class="review card flex h-full flex-col gap-6 p-6 lg:p-8">
               <div class="flex items-start justify-between gap-4">
                 <Stars rating={item.rating} />
@@ -109,3 +121,33 @@ const initials = (name: string) =>
     </div>
   </section>
 )}
+
+<script>
+  // Arrows and counter of the reviews carousel; scrolling itself stays native
+  // (swipe, trackpad, keyboard), so the list works without this script
+  for (const root of document.querySelectorAll<HTMLElement>("[data-carousel]")) {
+    const track = root.querySelector<HTMLElement>("[data-carousel-track]");
+    const navBox = root.querySelector<HTMLElement>("[data-carousel-nav]");
+    const prev = root.querySelector<HTMLButtonElement>("[data-carousel-prev]");
+    const next = root.querySelector<HTMLButtonElement>("[data-carousel-next]");
+    const count = root.querySelector<HTMLElement>("[data-carousel-count]");
+    if (!track || !navBox || !prev || !next || !count) continue;
+    const items = [...track.children] as HTMLElement[];
+    const pad = (n: number) => String(n).padStart(2, "0");
+    const step = () => (items[1] ? items[1].offsetLeft - items[0]!.offsetLeft : track.clientWidth);
+    const update = () => {
+      const overflow = track.scrollWidth > track.clientWidth + 1;
+      navBox.hidden = !overflow;
+      const first = Math.round(track.scrollLeft / step());
+      const visible = Math.max(1, Math.round(track.clientWidth / step()));
+      count.textContent = `${pad(Math.min(first + visible, items.length))} / ${pad(items.length)}`;
+      prev.disabled = track.scrollLeft <= 1;
+      next.disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 1;
+    };
+    prev.addEventListener("click", () => track.scrollBy({ left: -step(), behavior: "smooth" }));
+    next.addEventListener("click", () => track.scrollBy({ left: step(), behavior: "smooth" }));
+    track.addEventListener("scroll", () => requestAnimationFrame(update), { passive: true });
+    new ResizeObserver(update).observe(track);
+    update();
+  }
+</script>

@@ -1,0 +1,75 @@
+---
+// docs/03-design-system.md § SocialLinks (D37): the social networks set in
+// /admin › Infos du site, as square 44 px buttons with the network's glyph
+// (drawn in line, like Icon) and its name for screen readers. The network is
+// recognised from the label or the URL; an unknown one gets a globe. A network
+// without a URL is left out (no dead link). `tone="dark"` on graphite.
+interface Props {
+  socials: { label: string; url: string }[];
+  tone?: "light" | "dark";
+  /** Show the network's name next to the glyph */
+  withLabel?: boolean;
+  class?: string;
+}
+
+const { socials, tone = "light", withLabel = false, class: className } = Astro.props;
+
+type Network = "instagram" | "tiktok" | "youtube" | "facebook" | "linkedin" | "whatsapp" | "x" | "web";
+const detect = (label: string, url: string): Network => {
+  const text = `${label} ${url}`.toLowerCase();
+  if (text.includes("instagram")) return "instagram";
+  if (text.includes("tiktok")) return "tiktok";
+  if (text.includes("youtu")) return "youtube";
+  if (text.includes("facebook") || text.includes("fb.com")) return "facebook";
+  if (text.includes("linkedin")) return "linkedin";
+  if (text.includes("whatsapp") || text.includes("wa.me")) return "whatsapp";
+  if (/\btwitter\b|x\.com/.test(text)) return "x";
+  return "web";
+};
+
+// 24 × 24, stroke = currentColor, 2 px
+const glyphs: Record<Network, string> = {
+  instagram: '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/>',
+  tiktok: '<path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.4 2.6 2.4 4.6 5 5"/>',
+  youtube: '<rect x="2" y="5" width="20" height="14" rx="4"/><path d="m10 9 5 3-5 3z"/>',
+  facebook: '<path d="M15 3h-2a4 4 0 0 0-4 4v14"/><path d="M6 11h8"/>',
+  linkedin: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 10v7M8 7v.01M12 17v-7M12 13.5a2.5 2.5 0 0 1 5 0V17"/>',
+  whatsapp: '<path d="M4 20l1.3-3.9A8.5 8.5 0 1 1 8 18.8z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 .8a4 4 0 0 1-1.8-1.8l.8-1-1-2z"/>',
+  x: '<path d="M4 4l16 16M20 4 4 20"/>',
+  web: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/>',
+};
+
+const links = socials
+  .filter((social) => social.url?.trim())
+  .map((social) => ({ ...social, network: detect(social.label, social.url) }));
+---
+
+{links.length > 0 && (
+  <ul class:list={["flex flex-wrap gap-2", className]}>
+    {links.map((social) => (
+      <li>
+        <a
+          href={social.url}
+          target="_blank"
+          rel="me noopener"
+          class:list={["social-link", tone === "dark" && "social-link--dark", withLabel && "social-link--label"]}
+          aria-label={withLabel ? undefined : social.label}
+        >
+          <svg
+            class="size-5 shrink-0"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+            focusable="false"
+            set:html={glyphs[social.network]}
+          />
+          {withLabel && <span>{social.label}</span>}
+        </a>
+      </li>
+    ))}
+  </ul>
+)}

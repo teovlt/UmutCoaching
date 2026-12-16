@@ -13,7 +13,10 @@ import poseSalle from "@/assets/images/umut/hero-pose-salle.jpg";
 import portrait from "@/assets/images/umut/portrait.jpg";
 import poseProfil from "@/assets/images/umut/pose-profil.jpg";
 import poseProjecteur from "@/assets/images/umut/pose-projecteur.jpg";
+import miroirSalle from "@/assets/images/umut/miroir-salle.jpg";
 import seancePoulie from "@/assets/images/umut/seance-poulie.jpg";
+import selfieVoiture from "@/assets/images/umut/selfie-voiture.jpg";
+import souleveDeTerre from "@/assets/images/umut/souleve-de-terre.jpg";
 
 export type UmutPhoto = {
   src: ImageMetadata;
@@ -84,6 +87,31 @@ export const umut = {
       fr: "Umut de dos, sweat « XXXL Inc Bodybuilder », dans une grande salle d'entraînement",
       en: 'Umut from behind, "XXXL Inc Bodybuilder" hoodie, in a large training hall',
       tr: 'Umut arkadan, "XXXL Inc Bodybuilder" sweatshirt\'üyle büyük bir antrenman salonunda',
+    },
+  },
+  // Sent 16/12/2026
+  souleve: {
+    src: souleveDeTerre,
+    alt: {
+      fr: "Umut debout derrière une barre chargée au sol, prêt pour un soulevé de terre, dans une salle sombre",
+      en: "Umut standing behind a loaded bar on the floor, ready to deadlift, in a dark gym",
+      tr: "Umut karanlık bir salonda, yerdeki yüklü barın arkasında deadlift'e hazır duruyor",
+    },
+  },
+  miroir: {
+    src: miroirSalle,
+    alt: {
+      fr: "Umut en t-shirt violet et casque audio, photo dans le miroir de la salle, rangée d'haltères devant lui",
+      en: "Umut in a purple T-shirt and headphones, a gym mirror photo, a row of dumbbells in front of him",
+      tr: "Umut mor tişört ve kulaklıkla salon aynasında fotoğraf çekiyor, önünde bir sıra dambıl",
+    },
+  },
+  voiture: {
+    src: selfieVoiture,
+    alt: {
+      fr: "Umut souriant au volant de sa voiture, lunettes de soleil",
+      en: "Umut smiling at the wheel of his car, wearing sunglasses",
+      tr: "Umut güneş gözlüğüyle arabasının direksiyonunda gülümsüyor",
     },
   },
 } satisfies Record<string, UmutPhoto>;

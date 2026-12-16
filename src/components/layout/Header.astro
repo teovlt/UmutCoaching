@@ -1,6 +1,7 @@
 ---
 // docs/02-architecture.md § Header & navigation. Sticky, white, 1 px bottom
-// rule, no shadow. Desktop (≥ 1024): symbol + wordmark, numbered mono links,
+// rule, no shadow. Desktop (≥ 1024): symbol + wordmark on the left; on the
+// right the links (Space Grotesk, cobalt bar under the active one), the
 // language switcher, dark CTA with a cobalt dot (the solid cobalt is kept for
 // the page's main CTA). Below 1024: wordmark, language switcher and the square
 // menu button opening MobileMenu.
@@ -29,29 +30,28 @@ const t = ui[lang];
       </span>
     </a>
 
-    <nav aria-label={t.mainNavLabel} class="hidden lg:block">
-      <ul class="flex items-center gap-5 font-mono text-small xl:gap-8">
-        {mainNav.map((item) => {
-          const active = isActive(path, item.href);
-          return (
-            <li>
-              <a
-                href={localePath(lang, item.href)}
-                aria-current={active ? "page" : undefined}
-                class:list={[
-                  "inline-flex min-h-11 items-center whitespace-nowrap no-underline hover:underline",
-                  active ? "text-cobalt-500" : "text-graphite hover:text-graphite",
-                ]}
-              >
-                {t.nav[item.key]}
-              </a>
-            </li>
-          );
-        })}
-      </ul>
-    </nav>
-
-    <div class="flex items-center gap-2 lg:gap-4">
+    <!-- Links grouped on the right with the language and the CTA (D37): one
+         block of actions instead of words floating in the middle -->
+    <div class="flex items-center gap-2 lg:gap-6">
+      <nav aria-label={t.mainNavLabel} class="hidden lg:block">
+        <ul class="flex items-center gap-1 xl:gap-2">
+          {mainNav.map((item) => {
+            const active = isActive(path, item.href);
+            return (
+              <li>
+                <a
+                  href={localePath(lang, item.href)}
+                  aria-current={active ? "page" : undefined}
+                  class:list={["nav-link", active && "is-active"]}
+                >
+                  {t.nav[item.key]}
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+      <span class="hidden h-6 w-px bg-line lg:block" aria-hidden="true"></span>
       <LangSwitcher />
       <div class="hidden lg:block">
         <Button variant="dark" dot href={localePath(lang, bookingHref)} class="whitespace-nowrap">

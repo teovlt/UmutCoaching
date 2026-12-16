@@ -1,6 +1,10 @@
 ---
 // docs/02-architecture.md § Pages internes, gabarit commun: section label,
 // the page's only <h1>, a lead paragraph, then an optional slot (CTA, meta).
+// With `image` (D37): a dark banner, the photo in black and white under a
+// graphite veil, white text. The photo is decorative (alt="").
+import type { ImageMetadata } from "astro";
+import { Image } from "astro:assets";
 import SectionLabel from "@/components/ui/SectionLabel.astro";
 
 interface Props {
@@ -9,20 +13,49 @@ interface Props {
   label: string;
   title: string;
   lead?: string | undefined;
+  /** Background photo: turns the header into a dark banner */
+  image?: ImageMetadata | undefined;
+  /** CSS object-position of the photo, e.g. "50% 30%" */
+  focus?: string | undefined;
 }
 
-const { index, label, title, lead } = Astro.props;
+const { index, label, title, lead, image, focus = "50% 50%" } = Astro.props;
 ---
 
-<header class="border-b border-line bg-white">
-  <div class="container-site flex flex-col gap-6 py-12 lg:py-20">
-    <SectionLabel index={index} label={label} />
-    <h1 class="max-w-[20ch] text-h1">{title}</h1>
-    {lead && <p class="max-w-[58ch] text-lead text-mesure">{lead}</p>}
-    {Astro.slots.has("default") && (
-      <div class="pt-2">
-        <slot />
-      </div>
-    )}
-  </div>
-</header>
+{image ? (
+  <header class="page-banner on-dark relative isolate overflow-hidden border-b border-line-dark">
+    <Image
+      src={image}
+      alt=""
+      widths={[640, 1024, 1600, 2200]}
+      sizes="100vw"
+      loading="eager"
+      fetchpriority="high"
+      class="page-banner__photo absolute inset-0 -z-10 h-full w-full object-cover"
+      style={`object-position: ${focus}`}
+    />
+    <div class="container-site flex min-h-[26rem] flex-col justify-end gap-6 py-12 lg:min-h-[32rem] lg:py-20">
+      <SectionLabel index={index} label={label} />
+      <h1 class="max-w-[20ch] text-h1 text-white">{title}</h1>
+      {lead && <p class="max-w-[58ch] text-lead text-white/85">{lead}</p>}
+      {Astro.slots.has("default") && (
+        <div class="pt-2">
+          <slot />
+        </div>
+      )}
+    </div>
+  </header>
+) : (
+  <header class="border-b border-line bg-white">
+    <div class="container-site flex flex-col gap-6 py-12 lg:py-20">
+      <SectionLabel index={index} label={label} />
+      <h1 class="max-w-[20ch] text-h1">{title}</h1>
+      {lead && <p class="max-w-[58ch] text-lead text-mesure">{lead}</p>}
+      {Astro.slots.has("default") && (
+        <div class="pt-2">
+          <slot />
+        </div>
+      )}
+    </div>
+  </header>
+)}

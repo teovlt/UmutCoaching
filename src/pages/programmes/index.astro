@@ -1,6 +1,7 @@
 ---
 // /programmes — every visible programme from the API, then the FAQ entries
 // tagged "programmes" in /admin.
+import { umut } from "@/data/umut";
 import CtaBand from "@/components/sections/CtaBand.astro";
 import Faq from "@/components/sections/Faq.astro";
 import PageHeader from "@/components/sections/PageHeader.astro";
@@ -41,7 +42,7 @@ const t = ui[lang];
 ---
 
 <BaseLayout title={copy.title} description={copy.description}>
-  <PageHeader index="02" label={t.sectionLabels.programmes} title={copy.heading} lead={copy.lead} />
+  <PageHeader index="02" label={t.sectionLabels.programmes} title={copy.heading} lead={copy.lead} image={umut.miroir.src} focus="50% 40%" />
 
   <section class="section" aria-label={copy.offers}>
     <div class="container-site">
