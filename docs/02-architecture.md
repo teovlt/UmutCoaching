@@ -46,7 +46,8 @@ version `/de/`, espace client.
 ## Header & navigation
 
 - Desktop (≥ 1024) : barre 76 px, fond blanc, filet bas 1 px `line`. Logo symbole + wordmark à gauche.
-  Liens en Space Mono 14 px, sans numéro (D32), lien actif en `cobalt-500`.
+  Liens regroupés à droite avec la langue et le CTA, séparés par un filet (D37) : Space Grotesk 500, sans numéro (D32),
+  barre graphite 2 px au survol, lien actif en `cobalt-500` avec barre cobalt.
   CTA « Réserver une séance » **graphite** avec pastille ronde `cobalt-400` (pour laisser le cobalt plein au CTA du hero).
 - Mobile (< 1024) : barre 64 px, wordmark + bouton menu carré 44 px bordé.
   Menu ouvert = **plein écran graphite**, liens 26 px Bold (actif en `cobalt-400`),

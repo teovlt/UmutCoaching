@@ -52,7 +52,8 @@ Exception : un **bouton** cobalt-500 plein avec texte blanc reste valide sur fon
 | `text-small` | Grotesk 400 | 15 / 1.55 | Notes, légendes longues |
 | `text-label` + `font-mono uppercase` | Mono 400/700 | 12 | Labels de section, de champ, tags |
 | `text-micro` + `font-mono` | Mono 400 | 11 | Aide de champ, badges d'état, graduations de graphique |
-| `font-mono` 14 | Mono 400 | 14 | Navigation, liens tertiaires |
+| `font-mono` 14 | Mono 400 | 14 | Liens tertiaires |
+| `.nav-link` | Grotesk 500 | 17 | Navigation du header (D37) |
 | `text-data` + `font-mono font-bold` | Mono 700 | 24 → 30 | Valeurs : `120 kg × 5 reps` |
 | `text-data-xl` + `font-mono font-bold` | Mono 700 | 48 → 80 | Gros chiffres du bandeau |
 
