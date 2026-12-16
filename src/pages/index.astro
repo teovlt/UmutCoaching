@@ -2,7 +2,6 @@
 // Home page: docs/02-architecture.md § Accueil, texts from docs/04-contenu.md.
 // Content comes from the API at request time (edited in /admin); with the API
 // down, every section falls back to its placeholders or is left out.
-import AboutShort from "@/components/sections/AboutShort.astro";
 import CtaBand from "@/components/sections/CtaBand.astro";
 import Faq from "@/components/sections/Faq.astro";
 import Hero from "@/components/sections/Hero.astro";
@@ -97,7 +96,6 @@ const jsonLd = [
   <Programs programmes={programmes} settings={settings} />
   <PhotoStrip />
   <Results temoignages={temoignages} />
-  <AboutShort settings={settings} />
   <VideoReels videos={videos} profile={settings.socials.find((s) => s.label.toLowerCase() === "instagram")?.url} />
   <Faq faqs={faqs} />
   <CtaBand />

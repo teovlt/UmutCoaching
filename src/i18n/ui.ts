@@ -20,6 +20,8 @@ const fr = {
     socials: "Réseaux",
     legal: "Mentions légales",
     privacy: "Confidentialité",
+    madeBy: "Site web développé par",
+    newTab: "nouvel onglet",
   },
   sectionLabels: {
     methode: "méthode",
@@ -109,6 +111,8 @@ const en: Dict = {
     socials: "Social",
     legal: "Legal notice",
     privacy: "Privacy",
+    madeBy: "Website developed by",
+    newTab: "new tab",
   },
   sectionLabels: {
     methode: "method",
@@ -195,6 +199,8 @@ const tr: Dict = {
     socials: "Sosyal medya",
     legal: "Yasal bilgiler",
     privacy: "Gizlilik",
+    madeBy: "Web sitesini geliştiren:",
+    newTab: "yeni sekme",
   },
   sectionLabels: {
     methode: "yöntem",

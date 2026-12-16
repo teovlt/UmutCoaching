@@ -61,14 +61,14 @@ version `/de/`, espace client.
 
 | # | Section | Contenu | Fond |
 |---|---|---|---|
-| 00 | **Hero** (D33) | Grille « bento ». Case titre : label `Umut Paçal · coach musculation · FR / TR / EN`, H1 « Mesurer. Ajuster. Progresser. » (« Ajuster. » en cobalt), chapeau avec la zone, CTA cobalt + `[ voir les services ]`. À côté : grand portrait. Dessous : case **avis client** (1er témoignage réel de l'API ; en `pnpm dev` sans avis, un gabarit « exemple » ; en ligne sans avis, une phrase sur le coaching, jamais de faux avis) et **2 chiffres** avec icône (`/admin` › Infos du site, sinon 12 sem. et 24 h). | labo |
+| 00 | **Hero** (D33) | Grille « bento ». Case titre : label `Umut Paçal · coach musculation · FR / TR / EN`, H1 « Mesurer. Ajuster. Progresser. » (« Ajuster. » en cobalt), chapeau avec la zone, CTA cobalt + `[ voir les services ]`. À côté : grand portrait, avec le bouton « Qui suis-je ? » vers `/a-propos` en haut à droite, qui déborde du cadre (D38). Dessous : case **avis client** (1er témoignage réel de l'API ; en `pnpm dev` sans avis, un gabarit « exemple » ; en ligne sans avis, une phrase sur le coaching, jamais de faux avis) et **2 chiffres** avec icône (`/admin` › Infos du site, sinon 12 sem. et 24 h). | labo |
 | ~~01~~ | ~~Bandeau chiffres~~ | Intégré au bas du hero (D32). | — |
 | 02 | **Méthode** | 3 étapes numérotées 01 Mesurer / 02 Ajuster / 03 Progresser. | labo |
 | 03 | **Services** | Les `ProgramCard` (3), sans prix tant qu'aucun n'est saisi (D31), conditions. | labo |
-| 03c | **Bande photo** | Ses photos à la salle, de bord à bord, défilement lent (pause au survol / bouton, statique si mouvement réduit) (D32). | blanc |
+| 03c | **Bande photo** | Titre léger « galerie » (D38). Ses photos à la salle, de bord à bord, défilement lent (pause au survol / bouton, statique si mouvement réduit) (D32). | blanc |
 | 04 | **Avis** | Témoignages réels (consentement écrit), cartes blanches. Sans avis : section absente du site ; en `pnpm dev`, 3 gabarits marqués « exemple » (D32). | blanc |
 | ~~02b~~ | ~~Une semaine type~~ | Retirée (D32) : ne collait plus aux 3 services. | — |
-| 06 | **À propos (court)** | Photo + les 2 premiers paragraphes de son texte « Pourquoi suis-je devenu coach ? » + lien. | blanc |
+| ~~06~~ | ~~À propos (court)~~ | Retirée (D38) : remplacée par le bouton « Qui suis-je ? » du hero. | — |
 | 06b | **En vidéo** | Les 3 premières vidéos affichées de `/admin` › Vidéos, hébergées par l'API, en boucle sans le son tant qu'elles sont à l'écran, bouton pause ; carte « suivre sur Instagram » s'il en manque ; section absente sans vidéo (D30). | labo |
 | 07 | **FAQ** | 5–6 questions (`<details>`), depuis `src/content/faq`. | labo |
 | 08 | **CTA final** | Bandeau graphite : « Première séance : on mesure où vous en êtes. » + CTA cobalt (cobalt-500 sur graphite OK car c'est un aplat bouton avec texte blanc 6,6:1). | graphite |

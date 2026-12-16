@@ -644,6 +644,10 @@ body > header {
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
   padding-bottom: 0.25rem;
+  /* in a grid or flex parent, a min-width of auto lets the track grow to all
+     its cards and the page scroll sideways */
+  min-width: 0;
+  max-width: 100%;
 }
 .carousel::-webkit-scrollbar {
   display: none;
@@ -869,4 +873,44 @@ body > header {
     linear-gradient(to top, var(--color-graphite) 0%, transparent 70%),
     linear-gradient(to right, var(--color-graphite) 10%, color-mix(in srgb, var(--color-graphite) 55%, transparent) 60%, color-mix(in srgb, var(--color-graphite) 35%, transparent));
   content: "";
+}
+
+/* Hero (D38) : bouton « Qui suis-je ? » posé en haut à droite de la photo,
+   qui déborde du cadre vers la marge de la page */
+.hero-about {
+  position: absolute;
+  top: 1.5rem;
+  right: -0.75rem;
+  z-index: 1;
+  display: inline-flex;
+  min-height: var(--tap-min);
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1.25rem;
+  border: 1px solid var(--color-graphite);
+  background: var(--color-white);
+  color: var(--color-graphite);
+  font-weight: 700;
+  text-decoration: none;
+  transition:
+    background-color var(--duration-base) ease,
+    color var(--duration-base) ease,
+    transform var(--duration-base) var(--ease-labo);
+}
+.hero-about span:last-child {
+  font-family: var(--font-mono);
+  transition: transform var(--duration-base) var(--ease-labo);
+}
+.hero-about:hover {
+  background: var(--color-graphite);
+  color: var(--color-white);
+}
+.hero-about:hover span:last-child {
+  transform: translateX(4px);
+}
+@media (min-width: 64rem) {
+  .hero-about {
+    top: 2rem;
+    right: -1.25rem;
+  }
 }

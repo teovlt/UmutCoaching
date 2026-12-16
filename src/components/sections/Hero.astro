@@ -45,6 +45,7 @@ const iconFor = (unit = ""): IconName =>
 
 const copy = {
   fr: {
+    about: "Qui suis-je\u202f?",
     review: "avis client",
     seeAll: "voir tous les avis",
     example: "exemple",
@@ -60,6 +61,7 @@ const copy = {
     fallback: { label: "coaching", text: "En salle ou en ligne, je vous accompagne pas à pas, à votre rythme.", context: "Build with Purpose." },
   },
   en: {
+    about: "Who am I?",
     review: "client review",
     seeAll: "see all reviews",
     example: "example",
@@ -75,6 +77,7 @@ const copy = {
     fallback: { label: "coaching", text: "At the gym or online, I guide you step by step, at your own pace.", context: "Build with Purpose." },
   },
   tr: {
+    about: "Ben kimim?",
     review: "danışan yorumu",
     seeAll: "tüm yorumları gör",
     example: "örnek",
@@ -142,9 +145,17 @@ const initials = (name: string) =>
       </div>
     </div>
 
-    <!-- On desktop the photo fills the tile without setting its height: the title tile does -->
-    <div class="relative col-span-2 aspect-[4/3] overflow-hidden lg:row-span-2 lg:aspect-auto">
-      <UmutPicture uploaded={settings.photos.hero} fallback={umut.portrait} sizes="(min-width: 1024px) 50vw, 100vw" class="absolute inset-0 h-full object-[50%_25%]" priority />
+    <!-- On desktop the photo fills the tile without setting its height: the title tile does.
+         The « Qui suis-je ? » button sits at the top right of the photo and sticks out of its frame (D38):
+         the home page has no About section any more, this is the way to /a-propos -->
+    <div class="relative col-span-2 aspect-[4/3] lg:row-span-2 lg:aspect-auto">
+      <div class="absolute inset-0 overflow-hidden">
+        <UmutPicture uploaded={settings.photos.hero} fallback={umut.portrait} sizes="(min-width: 1024px) 50vw, 100vw" class="absolute inset-0 h-full object-[50%_25%]" priority />
+      </div>
+      <a href={localePath(lang, "/a-propos")} class="hero-about">
+        <span>{copy.about}</span>
+        <span aria-hidden="true">→</span>
+      </a>
     </div>
 
     <figure class="col-span-2 flex flex-col justify-between gap-4 border border-line bg-cobalt-50 p-6 lg:px-8 lg:py-6">

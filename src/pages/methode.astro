@@ -13,7 +13,10 @@ import Specimen from "@/components/ui/Specimen.astro";
 import SquareList from "@/components/ui/SquareList.astro";
 import Tag from "@/components/ui/Tag.astro";
 import { umut } from "@/data/umut";
-import { Image } from "astro:assets";
+import { getImage, Image } from "astro:assets";
+import sheetEn from "@/assets/images/suivi/fiche-suivi-en.png";
+import sheetFr from "@/assets/images/suivi/fiche-suivi-fr.png";
+import sheetTr from "@/assets/images/suivi/fiche-suivi-tr.png";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { localePath } from "@/i18n/config";
 import { ui } from "@/i18n/ui";
@@ -72,10 +75,8 @@ const copy = {
     sheetItems: ["Charges et répétitions de la semaine", "Poids et mensurations", "Récupération et ressenti"],
     sheetMeta: "→ échanges sur WhatsApp · réponse sous 24 h",
     sheetCaption: "exemple de fiche de suivi · valeurs fictives",
-    sheetRegion: "Exemple de fiche de suivi, valeurs fictives",
-    columns: ["Semaine", "Squat", "Développé couché", "Poids", "Tour de taille", "Ressenti"],
-    week: "S",
-    feel: "/5",
+    sheetAlt: "Exemple de fiche de suivi dans un tableur, valeurs fictives : douze semaines de charges au squat, au développé couché et au soulevé de terre, poids, tour de taille, sommeil, ressenti et note du coach, avec la courbe des charges.",
+    sheetZoom: "Voir la fiche en grand",
     deckLabel: "en clair",
     deckTitle: "Ce que je vous propose.",
     youGet: "Avec moi",
@@ -146,10 +147,8 @@ const copy = {
     sheetItems: ["The week's weights and reps", "Weight and measurements", "Recovery and how you feel"],
     sheetMeta: "→ chat on WhatsApp · reply within 24 h",
     sheetCaption: "tracking sheet example · made-up values",
-    sheetRegion: "Tracking sheet example, made-up values",
-    columns: ["Week", "Squat", "Bench press", "Weight", "Waist", "Feeling"],
-    week: "W",
-    feel: "/5",
+    sheetAlt: "Example tracking sheet in a spreadsheet, made-up values: twelve weeks of squat, bench press and deadlift weights, body weight, waist, sleep, how the week felt and the coach's note, with a chart of the weights.",
+    sheetZoom: "See the sheet full size",
     deckLabel: "in plain terms",
     deckTitle: "What I offer you.",
     youGet: "With me",
@@ -216,10 +215,8 @@ const copy = {
     sheetItems: ["Haftanın ağırlıkları ve tekrarları", "Kilo ve ölçüler", "Toparlanma ve hisler"],
     sheetMeta: "→ WhatsApp üzerinden iletişim · 24 saat içinde yanıt",
     sheetCaption: "takip tablosu örneği · uydurma değerler",
-    sheetRegion: "Takip tablosu örneği, uydurma değerler",
-    columns: ["Hafta", "Squat", "Bench press", "Kilo", "Bel çevresi", "His"],
-    week: "H",
-    feel: "/5",
+    sheetAlt: "Elektronik tabloda örnek takip dosyası, uydurma değerler: on iki hafta boyunca squat, bench press ve deadlift ağırlıkları, kilo, bel ölçüsü, uyku, his ve koçun notu, ağırlık grafiğiyle birlikte.",
+    sheetZoom: "Tabloyu büyük gör",
     deckLabel: "açıkça",
     deckTitle: "Size sunduklarım.",
     youGet: "Benimle",
@@ -243,26 +240,11 @@ const copy = {
 
 const steps = copy.steps.map((step, i) => ({ ...step, index: String(i + 1).padStart(2, "0") }));
 
-// Illustrative tracking sheet, captioned "valeurs fictives": the layout of the
-// Google Sheets Umut uses, not a client's results
-const decimal = (n: number) => n.toLocaleString(lang === "en" ? "en-GB" : lang === "tr" ? "tr-TR" : "fr-FR");
-const sheet = [
-  { squat: [60, 8], bench: [45, 8], weight: 78.4, waist: 88, feel: 3 },
-  { squat: [62.5, 8], bench: [47.5, 8], weight: 78.2, waist: 88, feel: 4 },
-  { squat: [62.5, 10], bench: [47.5, 9], weight: 78.3, waist: 87.5, feel: 3 },
-  { squat: [65, 8], bench: [50, 6], weight: 78.1, waist: 87.5, feel: 4 },
-].map((row, i) => ({
-  week: `${copy.week}${String(i + 1).padStart(2, "0")}`,
-  cells: [
-    `${decimal(row.squat[0] ?? 0)} × ${row.squat[1]}`,
-    `${decimal(row.bench[0] ?? 0)} × ${row.bench[1]}`,
-    `${decimal(row.weight)} kg`,
-    `${decimal(row.waist)} cm`,
-    `${row.feel}${copy.feel}`,
-  ],
-  /** Last week: the row the check-in is about */
-  current: i === 3,
-}));
+// Tracking sheet: a spreadsheet screenshot with made-up values, labelled as
+// such in the sheet, the caption and the alt text. It shows the kind of file
+// Umut shares, never a client's results (D39).
+const sheetImage = { fr: sheetFr, en: sheetEn, tr: sheetTr }[lang];
+const sheetFull = await getImage({ src: sheetImage, width: sheetImage.width, format: "webp", quality: 85 });
 ---
 
 <BaseLayout title={copy.title} description={copy.description}>
@@ -319,7 +301,7 @@ const sheet = [
   <!-- 02 · The tracking sheet, shown rather than described -->
   <section class="section border-y border-line bg-white" aria-labelledby="suivi-title">
     <div class="container-site grid items-start gap-12 lg:grid-cols-12 lg:gap-8">
-      <div class="flex flex-col gap-6 lg:col-span-4">
+      <div class="flex flex-col gap-6 lg:col-span-4 lg:sticky lg:top-28">
         <div class="flex flex-col gap-4">
           <SectionLabel label={copy.sheetLabel} />
           <h2 id="suivi-title" class="text-h2">
@@ -333,39 +315,22 @@ const sheet = [
         </div>
         <p class="font-mono text-label text-mesure">{copy.sheetMeta}</p>
       </div>
-      <figure class="flex min-w-0 flex-col gap-3 lg:col-span-7 lg:col-start-6">
-        <div class="overflow-x-auto border border-graphite" role="region" aria-label={copy.sheetRegion} tabindex="0">
-          <table class="w-full min-w-[36rem] border-collapse font-mono text-label">
-            <thead>
-              <tr class="bg-labo text-left">
-                {copy.columns.map((column) => (
-                  <th scope="col" class="border-b border-r border-line px-3 py-2.5 font-normal text-mesure uppercase last:border-r-0">
-                    {column}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {sheet.map((row) => (
-                <tr class:list={[row.current && "bg-cobalt-50"]}>
-                  <th
-                    scope="row"
-                    class:list={[
-                      "border-b border-r border-line px-3 py-3 text-left font-bold",
-                      row.current && "border-l-2 border-l-cobalt-500",
-                    ]}
-                  >
-                    {row.week}
-                  </th>
-                  {row.cells.map((cell) => (
-                    <td class="border-b border-r border-line px-3 py-3 whitespace-nowrap last:border-r-0">{cell}</td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <figcaption class="font-mono text-micro text-mesure uppercase">{copy.sheetCaption}</figcaption>
+      <figure class="flex min-w-0 flex-col gap-3 lg:col-span-8 lg:col-start-5">
+        <a href={sheetFull.src} target="_blank" rel="noopener" class="block overflow-hidden border border-graphite hover:border-cobalt-500">
+          <Image
+            src={sheetImage}
+            alt={copy.sheetAlt}
+            widths={[640, 960, 1360, 1800]}
+            sizes="(min-width: 1024px) 60vw, 100vw"
+            loading="lazy"
+            class="h-auto w-full"
+          />
+          <span class="sr-only">{copy.sheetZoom}</span>
+        </a>
+        <figcaption class="flex flex-wrap justify-between gap-x-4 gap-y-1 font-mono text-micro text-mesure uppercase">
+          <span>{copy.sheetCaption}</span>
+          <span aria-hidden="true">[ {copy.sheetZoom} ↗ ]</span>
+        </figcaption>
       </figure>
     </div>
   </section>

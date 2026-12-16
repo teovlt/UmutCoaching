@@ -145,8 +145,9 @@ const copy = {
 
 const digits = isPlaceholder(settings.phone) ? "" : settings.phone.replace(/[^\d+]/g, "");
 const whatsapp = whatsappHref(settings.phone);
+// WhatsApp sits with the networks, left of Instagram, not in the direct contacts
+const socials = whatsapp ? [{ label: "WhatsApp", url: whatsapp }, ...settings.socials] : settings.socials;
 const contacts = [
-  whatsapp && { label: "WhatsApp", value: settings.phone, href: whatsapp, external: true },
   digits && { label: copy.phone, value: settings.phone, href: `tel:${digits}`, external: false },
   !isPlaceholder(settings.email) && { label: copy.email, value: settings.email, href: `mailto:${settings.email}`, external: false },
 ].filter((c): c is { label: string; value: string; href: string; external: boolean } => Boolean(c));
@@ -196,7 +197,7 @@ const goals = copy.goals.map((label, i) => ({ value: frenchGoals[i] ?? label, la
               </li>
             ))}
           </ul>
-          <SocialLinks socials={settings.socials} withLabel />
+          <SocialLinks socials={socials} withLabel />
           <p class="font-mono text-label text-mesure">{settings.hours}</p>
           {settings.bookingUrl && (
             <div>
