@@ -28,44 +28,41 @@ const copy = {
     duration: "Durée",
     price: "Tarif",
     description: (title: string) => `${title} : coaching musculation umut., bilan de départ et programme ajusté chaque semaine.`,
-    all: "tous les programmes",
+    all: "tous les services",
     includedLabel: "inclus",
     included: "Ce qui est inclus.",
     stepsLabel: "déroulé",
     steps: "Déroulé.",
-    priceLabel: "tarif",
-    priceTitle: "Tarif.",
-    compare: "comparer les tarifs",
+    priceLabel: "conditions",
+    priceTitle: "Conditions.",
   },
   en: {
     audience: "Who it's for",
     format: "Format",
     duration: "Duration",
     price: "Price",
-    description: (title: string) => `${title}: umut. strength coaching, starting assessment and a programme adjusted every week.`,
-    all: "all programmes",
+    description: (title: string) => `${title}: umut. strength coaching, starting assessment and a programme written for you.`,
+    all: "all services",
     includedLabel: "included",
     included: "What's included.",
     stepsLabel: "how it works",
     steps: "How it works.",
-    priceLabel: "price",
-    priceTitle: "Price.",
-    compare: "compare prices",
+    priceLabel: "terms",
+    priceTitle: "Terms.",
   },
   tr: {
     audience: "Kimler için",
     format: "Format",
     duration: "Süre",
     price: "Fiyat",
-    description: (title: string) => `${title}: umut. fitness koçluğu, başlangıç değerlendirmesi ve her hafta güncellenen program.`,
-    all: "tüm programlar",
+    description: (title: string) => `${title}: umut. fitness koçluğu, başlangıç değerlendirmesi ve size özel yazılmış program.`,
+    all: "tüm hizmetler",
     includedLabel: "dahil",
     included: "Neler dahil.",
     stepsLabel: "süreç",
     steps: "Süreç.",
-    priceLabel: "fiyat",
-    priceTitle: "Fiyat.",
-    compare: "fiyatları karşılaştır",
+    priceLabel: "koşullar",
+    priceTitle: "Koşullar.",
   },
 }[lang];
 
@@ -160,19 +157,17 @@ const jsonLd = {
           {copy.priceTitle}
         </h2>
         <ul class="flex flex-col gap-2 font-mono text-label text-mesure">
-          {pricingConditions(settings, lang).map((condition) => (
+          {pricingConditions(settings).map((condition) => (
             <li>{condition}</li>
           ))}
         </ul>
-        <div>
-          <Button variant="ghost" href={localePath(lang, "/tarifs")}>
-            {copy.compare}
-          </Button>
+      </div>
+      {/* The price card only once Umut sets a price in /admin (D31) */}
+      {priceText(p, lang) && (
+        <div class="lg:col-span-6 lg:col-start-7">
+          <PricingCard programme={p} />
         </div>
-      </div>
-      <div class="lg:col-span-6 lg:col-start-7">
-        <PricingCard programme={p} />
-      </div>
+      )}
     </div>
   </section>
 

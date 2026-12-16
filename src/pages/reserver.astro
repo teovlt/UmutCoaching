@@ -20,24 +20,24 @@ const copy = {
     description:
       "Réservez votre première séance de coaching musculation avec umut. : formulaire, WhatsApp, téléphone ou e-mail, réponse sous 24 h.",
     label: "réserver",
-    heading: "Réserver une séance.",
-    lead: "Par WhatsApp, téléphone ou e-mail · réponse sous 24 h.",
+    heading: "On commence quand vous voulez.",
+    lead: "Écrivez-moi par WhatsApp, téléphone, e-mail ou avec le formulaire : je vous réponds sous 24 h.",
     phone: "Téléphone",
     email: "E-mail",
     steps: [
-      { title: "Prendre contact", text: "Par le formulaire, WhatsApp, téléphone ou e-mail. Réponse sous 24 h." },
+      { title: "Vous m'écrivez", text: "Par le formulaire, WhatsApp, téléphone ou e-mail, comme vous préférez. Je vous réponds sous 24 h." },
       {
-        title: "Première séance : le bilan",
-        text: "Mensurations détaillées, vos objectifs et votre historique. Le bilan est inclus dans les offres.",
+        title: "Première séance : on fait connaissance",
+        text: "On parle de vos objectifs et de votre parcours, et on prend quelques mesures. Ce bilan est inclus dans les offres.",
       },
-      { title: "Démarrage", text: "Un programme écrit pour vous, puis ajusté chaque semaine." },
+      { title: "C'est parti", text: "Je vous prépare votre programme, puis on l'ajuste ensemble chaque semaine." },
     ],
     goals: ["Perte de poids", "Prise de poids", "Prise de muscle", "Gain de force", "Posture", "Coaching en ligne", "Autre"],
     stepsLabel: "étapes",
     directLabel: "contact direct",
     agenda: "agenda en ligne",
     formLabel: "formulaire",
-    formTitle: "Écrivez-moi.",
+    formTitle: "Un petit mot pour commencer ?",
     required: "* champ obligatoire",
     name: "Nom",
     emailHelp: "→ réponse sous 24 h",
@@ -50,10 +50,10 @@ const copy = {
     privacyLink: "politique de confidentialité",
     send: "Envoyer ma demande",
     noscript: "Le formulaire a besoin de JavaScript. Écrivez directement par WhatsApp, téléphone ou e-mail.",
-    msgRequired: "Ce champ est nécessaire pour vous répondre.",
+    msgRequired: "J'ai besoin de cette information pour vous répondre.",
     msgEmail: "Format attendu : nom@exemple.fr",
     msgFailed: "L'envoi n'a pas abouti. Réessayez ou écrivez directement à umut.coachsportif@gmail.com.",
-    msgSent: "Reçu. Je vous réponds sous 24 h.",
+    msgSent: "Merci, c'est bien reçu ! Je vous réponds sous 24 h.",
     msgSending: "Envoi…",
     msgTooMany: "Trop de messages envoyés. Réessayez plus tard ou écrivez directement par e-mail.",
   },
@@ -61,15 +61,15 @@ const copy = {
     title: "Book a session",
     description: "Book your first strength coaching session with umut.: form, WhatsApp, phone or e-mail, reply within 24 h.",
     label: "book",
-    heading: "Book a session.",
-    lead: "By WhatsApp, phone or e-mail · reply within 24 h.",
+    heading: "Let's start whenever you're ready.",
+    lead: "Write to me by WhatsApp, phone, e-mail or with the form: I reply within 24 h.",
     phone: "Phone",
     email: "E-mail",
     steps: [
       { title: "Get in touch", text: "Through the form, WhatsApp, phone or e-mail. Reply within 24 h." },
       {
-        title: "First session: the assessment",
-        text: "Detailed measurements, your goals and your history. The assessment is included in every offer.",
+        title: "First session: getting to know each other",
+        text: "We talk about your goals and your background, and take a few measurements. This assessment is included in every offer.",
       },
       { title: "Getting started", text: "A programme written for you, then adjusted every week." },
     ],
@@ -158,7 +158,7 @@ const goals = copy.goals.map((label, i) => ({ value: frenchGoals[i] ?? label, la
 ---
 
 <BaseLayout title={copy.title} description={copy.description}>
-  <PageHeader index="05" label={copy.label} title={copy.heading} lead={copy.lead} />
+  <PageHeader index="04" label={copy.label} title={copy.heading} lead={copy.lead} />
 
   <section class="section">
     <div class="container-site grid items-start gap-12 lg:grid-cols-12 lg:gap-8">

@@ -1,7 +1,7 @@
 ---
 // docs/02-architecture.md § Accueil 06. Title, text, tags and photo are
-// edited in /admin (Infos du site, Photos). No qualification is shown until
-// Umut confirms one (Q13).
+// edited in /admin (Infos du site, Photos). Only the first two paragraphs
+// of his text are shown here.
 import Button from "@/components/ui/Button.astro";
 import SectionLabel from "@/components/ui/SectionLabel.astro";
 import Tag from "@/components/ui/Tag.astro";
@@ -21,7 +21,8 @@ const { about, photos } = settings;
 const { lang } = Astro.locals;
 const t = ui[lang];
 const title = about.title || t.about.defaultTitle;
-const text = about.text || t.about.defaultText;
+// The home page shows the start of his text, the rest is on /a-propos
+const text = (about.text || t.about.defaultText).split(/\n\s*\n/).slice(0, 2).join("\n\n");
 ---
 
 <section class="section border-y border-line bg-white" aria-labelledby="a-propos-title">

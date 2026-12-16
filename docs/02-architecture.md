@@ -12,7 +12,7 @@ mais chaque sujet important a **sa propre URL** :
 | Évolution | Ajouter un programme, un blog ou une 2ᵉ langue = ajouter des fichiers, pas refondre. |
 | Mesure | Analytics par page → on sait ce qui convertit. |
 
-La navigation du design (`01 Méthode · 02 Programmes · 03 Tarifs · 04 À propos` + CTA) pointe vers des **pages**.
+La navigation (`Méthode · Services · À propos` + CTA, sans numéros ni page Tarifs : D31, D32) pointe vers des **pages**.
 Sur l'accueil, chaque section reprend ces blocs en version courte avec un lien `[ voir le détail ]`.
 
 ## Plan du site (v1)
@@ -20,9 +20,9 @@ Sur l'accueil, chaque section reprend ces blocs en version courte avec un lien `
 ```
 /                              Accueil (landing longue)
 /methode                       La méthode « Mesurer. Ajuster. Progresser. »
-/programmes                    Vue d'ensemble des offres
+/programmes                    Les 3 services (menu « Services »)
 /programmes/[slug]             1 page par offre (générée depuis src/content/programmes)
-/tarifs                        Grille tarifaire + packs + FAQ paiement
+/tarifs                        Redirection 301 vers /programmes (aucun prix affiché, D31)
 /a-propos                      Umut : parcours, diplômes, palmarès, valeurs
 /reserver                      Prise de RDV (widget agenda) + formulaire de contact
 /mentions-legales
@@ -46,10 +46,10 @@ version `/de/`, espace client.
 ## Header & navigation
 
 - Desktop (≥ 1024) : barre 76 px, fond blanc, filet bas 1 px `line`. Logo symbole + wordmark à gauche.
-  Liens en Space Mono 14 px numérotés `01 …04`, lien actif en `cobalt-500`.
+  Liens en Space Mono 14 px, sans numéro (D32), lien actif en `cobalt-500`.
   CTA « Réserver une séance » **graphite** avec pastille ronde `cobalt-400` (pour laisser le cobalt plein au CTA du hero).
 - Mobile (< 1024) : barre 64 px, wordmark + bouton menu carré 44 px bordé.
-  Menu ouvert = **plein écran graphite**, liens 26 px Bold avec numéro mono à droite (actif en `cobalt-400`),
+  Menu ouvert = **plein écran graphite**, liens 26 px Bold (actif en `cobalt-400`),
   sélecteur de langue (3 drapeaux) puis CTA cobalt plein en bas. Échap ferme, focus piégé, `body` non scrollable.
   Le volet descend, les liens basculent en 3D l'un après l'autre, tout remonte à la fermeture (design system §8).
 - Sélecteur de langue (`layout/LangSwitcher.astro`) : à gauche du CTA (et du bouton menu sur mobile), petit drapeau +
@@ -60,14 +60,14 @@ version `/de/`, espace client.
 
 | # | Section | Contenu | Fond |
 |---|---|---|---|
-| 00 | **Hero** | Label `Coach sportif · en salle et en ligne · FR / TR / EN`, H1 « Mesurer. Ajuster. Progresser. », sous-titre, CTA cobalt « Réserver une séance » + secondaire `[ voir les programmes ]`. À droite : photo d'Umut **ou** carte « Metric » (graphique de progression animé, tracé du logo). | labo |
-| 01 | **Bandeau chiffres** | 3–4 `Metric` : années d'expérience, athlètes suivis, titres/compétitions, note moyenne. **Uniquement des chiffres fournis par Umut.** | blanc, filets |
-| 02 | **Méthode** | 3 étapes numérotées 01 Mesurer / 02 Ajuster / 03 Progresser (bilan initial → plan ajusté chaque semaine → suivi chiffré). | labo |
-| 03 | **Programmes** | Grille de `ProgramCard` (3–4), lien vers chaque page. | labo |
-| 04 | **Résultats** | Témoignages réels + éventuel avant/après (consentement). Si rien de fourni : **masquer la section**. | graphite `.on-dark` |
-| 02b | **Une semaine type** | Frise lun → dim (séances, WhatsApp, bilan du dimanche en cobalt-400), « exemple », lien vers /methode (D26). | graphite `.on-dark` |
-| 05 | ~~Tarifs (aperçu)~~ | Fusionné dans Programmes : prix sur les cartes + conditions + lien vers /tarifs (D26). | — |
-| 06 | **À propos (court)** | Photo + 3 lignes + diplômes en tags mono. | blanc |
+| 00 | **Hero** (D33) | Grille « bento ». Case titre : label `Umut Paçal · coach musculation · FR / TR / EN`, H1 « Mesurer. Ajuster. Progresser. » (« Ajuster. » en cobalt), chapeau avec la zone, CTA cobalt + `[ voir les services ]`. À côté : grand portrait. Dessous : case **avis client** (1er témoignage réel de l'API ; en `pnpm dev` sans avis, un gabarit « exemple » ; en ligne sans avis, une phrase sur le coaching, jamais de faux avis) et **2 chiffres** avec icône (`/admin` › Infos du site, sinon 12 sem. et 24 h). | labo |
+| ~~01~~ | ~~Bandeau chiffres~~ | Intégré au bas du hero (D32). | — |
+| 02 | **Méthode** | 3 étapes numérotées 01 Mesurer / 02 Ajuster / 03 Progresser. | labo |
+| 03 | **Services** | Les `ProgramCard` (3), sans prix tant qu'aucun n'est saisi (D31), conditions. | labo |
+| 03c | **Bande photo** | Ses photos à la salle, de bord à bord, défilement lent (pause au survol / bouton, statique si mouvement réduit) (D32). | blanc |
+| 04 | **Avis** | Témoignages réels (consentement écrit), cartes blanches. Sans avis : section absente du site ; en `pnpm dev`, 3 gabarits marqués « exemple » (D32). | blanc |
+| ~~02b~~ | ~~Une semaine type~~ | Retirée (D32) : ne collait plus aux 3 services. | — |
+| 06 | **À propos (court)** | Photo + les 2 premiers paragraphes de son texte « Pourquoi suis-je devenu coach ? » + lien. | blanc |
 | 06b | **En vidéo** | Les 3 premières vidéos affichées de `/admin` › Vidéos, hébergées par l'API, en boucle sans le son tant qu'elles sont à l'écran, bouton pause ; carte « suivre sur Instagram » s'il en manque ; section absente sans vidéo (D30). | labo |
 | 07 | **FAQ** | 5–6 questions (`<details>`), depuis `src/content/faq`. | labo |
 | 08 | **CTA final** | Bandeau graphite : « Première séance : on mesure où vous en êtes. » + CTA cobalt (cobalt-500 sur graphite OK car c'est un aplat bouton avec texte blanc 6,6:1). | graphite |
@@ -83,8 +83,7 @@ Hero (titre, pour qui, format, durée) → « Ce qui est inclus » (liste à puc
 → « Déroulé » (timeline numérotée semaine 01 → 12) → Tarif lié → FAQ spécifique → CTA.
 
 ### /tarifs
-Une `PricingCard` par offre (le tableau comparatif a été retiré : avec 2 offres il répétait les cartes, D26). Mettre **une seule** offre en avant
-(bordure `graphite` 1 px + tag `Recommandé` avec carré cobalt). Mentions : TVA, paiement, annulation `[À CONFIRMER]`.
+Retirée (D31) : redirection 301 vers `/programmes`. Si Umut saisit un jour un prix dans `/admin`, il s'affiche sur la carte et la page du service.
 
 ### /reserver
 Colonne gauche : étapes « 1. Choisir un créneau 2. Bilan offert/payant 3. Démarrage ».
@@ -126,13 +125,18 @@ Infos globales (nom, ville, adresse salle, téléphone, réseaux, horaires, chif
 document unique `settings` dans l'API ; `src/data/site.ts` en donne les valeurs par défaut.
 
 ## Admin `/admin` (noindex)
-Connexion (JWT) → écrans : Programmes & tarifs · FAQ · Témoignages (case consentement obligatoire) · Photos ·
-Infos du site · Messages reçus. Pages Astro + scripts vanilla, aux couleurs de la marque.
+Connexion (JWT) → écran d'accueil → rubriques : Messages · Services · Questions fréquentes · Avis clients (case
+consentement obligatoire) · Photos · Vidéos · Infos du site · Mentions légales. Pages Astro + scripts vanilla,
+avec un style propre à l'admin, simple et coloré, pensé pour Umut (D34, `docs/03-design-system.md` §10).
 
 Routes (statiques, `prerender = true` ; les données sont chargées dans le navigateur après connexion) :
-`/admin/connexion` · `/admin` (messages) · `/admin/programmes` · `/admin/faq` · `/admin/temoignages` · `/admin/photos` · `/admin/videos` · `/admin/infos`.
-Les champs des formulaires sont décrits une seule fois dans `src/lib/admin/schemas.ts` (rendu par `AdminForm.astro`,
-lus et remplis par `src/scripts/admin/form.ts`). Le jeton JWT est gardé dans `localStorage` (7 jours) ; un 401 renvoie à la connexion.
+`/admin/connexion` · `/admin` (accueil : bienvenue, cartes des rubriques, « Comment ça marche ? ») · `/admin/messages` ·
+`/admin/programmes` · `/admin/faq` · `/admin/temoignages` · `/admin/photos` · `/admin/videos` · `/admin/infos` · `/admin/mentions-legales`.
+Les rubriques (nom, explication, couleur, icône, où ça s'affiche) sont décrites une fois dans `src/lib/admin/sections.ts`
+(menu, cartes de l'accueil, bandeau de chaque page). Les champs des formulaires sont décrits une seule fois dans
+`src/lib/admin/schemas.ts` (`help` visible, `tip` dans la bulle « ? », `group` = carte, `lang` = traduction repliée ;
+rendu par `AdminForm.astro`, lus et remplis par `src/scripts/admin/form.ts`). Le jeton JWT est gardé dans
+`localStorage` (7 jours) ; un 401 renvoie à la connexion.
 
 ## SEO technique
 - `<title>` : `{Page} — umut. coach musculation [Ville]` ; description 140–160 car. par page.

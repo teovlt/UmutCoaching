@@ -82,6 +82,8 @@ export type Settings = SiteSettings & Pick<ApiSettings, "metrics" | "about" | "p
 
 const emptyImage = { url: "", alt: "" };
 const emptyLegal: Legal = { name: "", status: "", siret: "", address: "", vat: "", qualification: "", insurance: "", host: "" };
+// Confirmed by Umut on 16/12/2026 (D31): shown even if the API is down
+const defaultLegal: Partial<Legal> = { qualification: "Personal Trainer certifié EREPS niveau 4 · Coach plateau & small group" };
 
 /** Site details: the API's values, with site.ts placeholders for empty ones */
 export const getSettings = async (lang: Lang = defaultLang): Promise<Settings> => {
@@ -118,7 +120,7 @@ export const getSettings = async (lang: Lang = defaultLang): Promise<Settings> =
     pricingTerms: terms.length ? terms : texts.pricingTerms,
     // Every legal field Umut has not filled in shows as [À CONFIRMER]
     legal: Object.fromEntries(
-      (Object.keys(emptyLegal) as (keyof Legal)[]).map((key) => [key, pick(api.legal?.[key], PLACEHOLDER)]),
+      (Object.keys(emptyLegal) as (keyof Legal)[]).map((key) => [key, pick(api.legal?.[key], defaultLegal[key] ?? PLACEHOLDER)]),
     ) as Legal,
   };
 };

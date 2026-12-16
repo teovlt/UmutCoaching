@@ -1,0 +1,146 @@
+---
+// One field of an /admin form, from its definition in src/lib/admin/schemas.ts.
+// Values are filled in and read back by src/scripts/admin/form.ts through each
+// control's `name` (and the data-image / data-video hooks), so those stay put.
+import type { FieldDef } from "@/lib/admin/schemas";
+import AdminField from "./AdminField.astro";
+import AdminIcon from "./AdminIcon.astro";
+import Tip from "./Tip.astro";
+
+interface Props {
+  field: FieldDef;
+  id: string;
+}
+
+const { field, id } = Astro.props;
+const required = "required" in field ? field.required : false;
+---
+
+{
+  field.kind === "checkbox" ? (
+    <div class="admin-check" data-kind="checkbox">
+      <div class="admin-field__head">
+        <label for={id} class="admin-check__label">
+          <input
+            id={id}
+            type="checkbox"
+            name={field.name}
+            required={required}
+            class="admin-check__box"
+            aria-describedby={field.help ? `${id}-help` : undefined}
+          />
+          <span>
+            {field.label}
+            {required && <span class="admin-required">obligatoire</span>}
+          </span>
+        </label>
+        {field.tip && <Tip text={field.tip} about={field.label} id={`${id}-tip`} />}
+      </div>
+      {field.help && (
+        <p id={`${id}-help`} class="admin-help admin-check__help">
+          {field.help}
+        </p>
+      )}
+    </div>
+  ) : field.kind === "image" ? (
+    <fieldset class="admin-media" data-image={field.name}>
+      <legend class="admin-media__legend">
+        <span class="admin-label">{field.label}</span>
+        {field.tip && <Tip text={field.tip} about={field.label} id={`${id}-tip`} />}
+      </legend>
+      <input type="hidden" name={`${field.name}.url`} />
+      <div class="admin-media__row">
+        <div class="admin-media__preview">
+          <img data-image-preview alt="" class="hidden" width="160" height="160" />
+          <span data-image-empty class="admin-media__empty">
+            <AdminIcon name="image" class="admin-icon admin-icon--lg" />
+            Pas encore de photo
+          </span>
+        </div>
+        <div class="admin-media__actions">
+          <label class="admin-btn admin-btn--secondary admin-upload">
+            <AdminIcon name="upload" />
+            Choisir une photo
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/avif,image/heic,image/heif"
+              class="sr-only"
+              data-image-file
+            />
+          </label>
+          <button type="button" class="admin-btn admin-btn--ghost" data-image-remove>
+            <AdminIcon name="trash" />
+            Retirer la photo
+          </button>
+          <p class="admin-media__status" data-image-status role="status" />
+        </div>
+      </div>
+      <AdminField
+        label="Description de la photo"
+        name={`${field.name}.alt`}
+        id={`${id}-alt`}
+        help={field.help ?? "Ce que montre la photo, en quelques mots."}
+        placeholder="Ex. Umut montre un mouvement de squat en salle"
+        tip="Une courte phrase qui décrit la photo. Elle est lue à voix haute aux personnes malvoyantes et aide Google à comprendre l’image. Elle ne s’affiche pas sur le site."
+      />
+    </fieldset>
+  ) : field.kind === "video" ? (
+    <fieldset class="admin-media" data-video={field.name}>
+      <legend class="admin-media__legend">
+        <span class="admin-label">{field.label}</span>
+        {field.tip && <Tip text={field.tip} about={field.label} id={`${id}-tip`} />}
+      </legend>
+      <input type="hidden" name={`${field.name}.url`} />
+      <input type="hidden" name={`${field.name}.poster`} />
+      <input type="hidden" name={`${field.name}.width`} />
+      <input type="hidden" name={`${field.name}.height`} />
+      <div class="admin-media__row">
+        <div class="admin-media__preview admin-media__preview--tall">
+          <video data-video-preview class="hidden" muted loop playsinline controls preload="metadata" />
+          <span data-video-empty class="admin-media__empty">
+            <AdminIcon name="video" class="admin-icon admin-icon--lg" />
+            Pas encore de vidéo
+          </span>
+        </div>
+        <div class="admin-media__actions">
+          <label class="admin-btn admin-btn--secondary admin-upload">
+            <AdminIcon name="upload" />
+            Choisir une vidéo
+            <input type="file" accept="video/mp4,video/quicktime,video/webm,video/x-m4v,video/3gpp" class="sr-only" data-video-file />
+          </label>
+          <button type="button" class="admin-btn admin-btn--ghost" data-video-remove>
+            <AdminIcon name="trash" />
+            Retirer la vidéo
+          </button>
+          <p class="admin-media__status" data-video-status role="status" />
+        </div>
+      </div>
+      {field.help && <p class="admin-help">{field.help}</p>}
+    </fieldset>
+  ) : field.kind === "textarea" || field.kind === "lines" || field.kind === "rows" ? (
+    <AdminField
+      as="textarea"
+      label={field.label}
+      name={field.name}
+      id={id}
+      help={field.help}
+      tip={field.tip}
+      placeholder={field.placeholder}
+      required={field.kind === "textarea" ? required : false}
+      rows={field.rows ?? 4}
+    />
+  ) : field.kind === "select" ? (
+    <AdminField as="select" label={field.label} name={field.name} id={id} help={field.help} tip={field.tip} options={field.options} />
+  ) : (
+    <AdminField
+      label={field.label}
+      name={field.name}
+      id={id}
+      type={field.kind}
+      help={field.help}
+      tip={field.tip}
+      placeholder={field.placeholder}
+      required={required}
+    />
+  )
+}

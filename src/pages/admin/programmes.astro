@@ -5,11 +5,11 @@ import AdminLayout from "@/layouts/AdminLayout.astro";
 export const prerender = true;
 ---
 
-<AdminLayout title="Programmes & tarifs">
+<AdminLayout title="Services">
   <CollectionEditor
     collection="programmes"
-    title="Programmes & tarifs"
-    itemName="une offre"
-    intro="Vos offres et leurs prix, tels qu'ils apparaissent sur l'accueil, /programmes et /tarifs. Une offre masquée reste ici mais disparaît du site."
+    section="programmes"
+    itemName="un service"
+    emptyText="Aucun service pour l’instant. Cliquez sur « Ajouter un service » en haut de la page pour créer votre première offre."
   />
 </AdminLayout>

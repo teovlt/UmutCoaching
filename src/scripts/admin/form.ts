@@ -148,16 +148,16 @@ export const setupImages = (form: HTMLFormElement) => {
     file?.addEventListener("change", async () => {
       const chosen = file.files?.[0];
       if (!chosen) return;
-      say("Envoi en cours…");
+      say("Envoi de la photo en cours… patientez quelques secondes.");
       const data = new FormData();
       data.append("file", chosen);
       try {
         const { url } = await api<{ url: string }>("/uploads", { method: "POST", body: data });
         urlInput.value = url;
         showImage(form, name, url);
-        say("Photo prête. Pensez à enregistrer.");
+        say("Photo prête ✓ N’oubliez pas de cliquer sur «\u202fEnregistrer\u202f» en bas.");
       } catch (err) {
-        say(errorText(err));
+        say(`Oups, ça n’a pas marché\u202f: ${errorText(err)}`);
       } finally {
         file.value = "";
       }
@@ -166,7 +166,7 @@ export const setupImages = (form: HTMLFormElement) => {
     box.querySelector("[data-image-remove]")?.addEventListener("click", () => {
       urlInput.value = "";
       showImage(form, name, "");
-      say("Photo retirée. Pensez à enregistrer.");
+      say("Photo retirée. N’oubliez pas de cliquer sur «\u202fEnregistrer\u202f» en bas.");
     });
   }
 };
@@ -212,7 +212,7 @@ export const setupVideos = (form: HTMLFormElement) => {
       const chosen = file.files?.[0];
       if (!chosen) return;
       if (chosen.size > 300 * 1024 * 1024) {
-        say("Vidéo trop lourde (300 Mo max).");
+        say("Oups, cette vidéo est trop lourde (300 Mo maximum). Essayez une vidéo plus courte.");
         file.value = "";
         return;
       }
@@ -223,9 +223,9 @@ export const setupVideos = (form: HTMLFormElement) => {
       data.append("file", chosen);
       try {
         set(await api<VideoFile>("/uploads/video", { method: "POST", body: data }));
-        say("Vidéo prête. Pensez à enregistrer.");
+        say("Vidéo prête ✓ N’oubliez pas de cliquer sur «\u202fEnregistrer\u202f» en bas.");
       } catch (err) {
-        say(errorText(err));
+        say(`Oups, ça n’a pas marché\u202f: ${errorText(err)}`);
       } finally {
         file.value = "";
         if (submit) submit.disabled = false;
@@ -234,7 +234,7 @@ export const setupVideos = (form: HTMLFormElement) => {
 
     box.querySelector("[data-video-remove]")?.addEventListener("click", () => {
       set({});
-      say("Vidéo retirée. Pensez à enregistrer.");
+      say("Vidéo retirée. N’oubliez pas de cliquer sur «\u202fEnregistrer\u202f» en bas.");
     });
   }
 };

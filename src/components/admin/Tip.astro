@@ -1,0 +1,23 @@
+---
+// Round « ? » button with an explanation bubble. The bubble shows on hover,
+// on keyboard focus and on tap (touch screens); Escape hides it, a click
+// elsewhere too. The button points to the text with aria-describedby, so a
+// screen reader reads it as well. Behaviour: src/scripts/admin/tips.ts
+// (loaded once by AdminLayout).
+interface Props {
+  /** Explanation shown in the bubble */
+  text: string;
+  /** What it explains, for the button's accessible name: « Aide : Titre » */
+  about: string;
+  id: string;
+}
+
+const { text, about, id } = Astro.props;
+---
+
+<span class="admin-tip" data-tip>
+  <button type="button" class="admin-tip__btn" aria-label={`Aide : ${about}`} aria-describedby={id}>
+    <span aria-hidden="true">?</span>
+  </button>
+  <span role="tooltip" id={id} class="admin-tip__bubble">{text}</span>
+</span>

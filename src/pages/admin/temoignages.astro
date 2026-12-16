@@ -5,11 +5,11 @@ import AdminLayout from "@/layouts/AdminLayout.astro";
 export const prerender = true;
 ---
 
-<AdminLayout title="Témoignages">
+<AdminLayout title="Avis clients">
   <CollectionEditor
     collection="temoignages"
-    title="Témoignages"
-    itemName="un témoignage"
-    intro="Uniquement avec l'accord écrit du client (gardez-en une trace). La section Résultats apparaît sur l'accueil dès qu'un témoignage est affiché."
+    section="temoignages"
+    itemName="un avis"
+    emptyText="Aucun avis pour l’instant. Quand un client vous a donné son accord écrit, cliquez sur « Ajouter un avis » en haut de la page."
   />
 </AdminLayout>

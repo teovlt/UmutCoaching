@@ -1,0 +1,137 @@
+// The screens of /admin, in menu order. One list feeds the sidebar, the cards
+// of the welcome screen and the coloured header band of each screen, so the
+// wording stays the same everywhere. Plain French: Umut is not a developer.
+
+import type { AdminIconName } from "@/components/admin/icons";
+
+/** One colour for every section (D34, revised: one or two colours at most) */
+export type AdminColor = "primary";
+
+export type AdminSectionKey =
+  | "messages"
+  | "programmes"
+  | "faq"
+  | "temoignages"
+  | "photos"
+  | "videos"
+  | "infos"
+  | "legal";
+
+export interface AdminSection {
+  key: AdminSectionKey;
+  href: string;
+  label: string;
+  /** One line under the label in the menu and on the welcome cards */
+  hint: string;
+  icon: AdminIconName;
+  color: AdminColor;
+  /** Header band of the screen: what it changes on the public site */
+  intro: string;
+  /** Where it shows on the public site */
+  where: string;
+  /** Public page to open with « Voir sur le site » */
+  preview?: string;
+}
+
+export const adminSections: AdminSection[] = [
+  {
+    key: "messages",
+    href: "/admin/messages",
+    label: "Messages",
+    hint: "Les demandes reçues par le site",
+    icon: "inbox",
+    color: "primary",
+    intro:
+      "Quand quelqu’un remplit le formulaire « Réserver » du site, sa demande arrive ici. Répondez-lui par e-mail ou par téléphone en cliquant sur ses coordonnées.",
+    where: "Ces messages sont privés : personne d’autre que vous ne les voit.",
+  },
+  {
+    key: "programmes",
+    href: "/admin/programmes",
+    label: "Services",
+    hint: "Vos offres et ce qu’elles incluent",
+    icon: "dumbbell",
+    color: "primary",
+    intro:
+      "Vos offres de coaching : le titre, à qui elles s’adressent, ce qui est inclus et, si vous le souhaitez, un prix. Chaque service a aussi sa propre page sur le site.",
+    where: "Ils s’affichent sur la page d’accueil, sur la page « Services » et chacun sur sa page.",
+    preview: "/programmes",
+  },
+  {
+    key: "faq",
+    href: "/admin/faq",
+    label: "Questions fréquentes",
+    hint: "Les réponses aux questions qu’on vous pose",
+    icon: "help",
+    color: "primary",
+    intro:
+      "Les questions que vos futurs clients se posent souvent, avec votre réponse. Pour chaque question, vous choisissez sur quelles pages elle apparaît.",
+    where: "Elles s’affichent en bas de la page d’accueil, de la page « Services » ou de la page d’un service.",
+    preview: "/",
+  },
+  {
+    key: "temoignages",
+    href: "/admin/temoignages",
+    label: "Avis clients",
+    hint: "Ce que vos clients disent de vous",
+    icon: "star",
+    color: "primary",
+    intro:
+      "Les avis de vos clients. Seulement avec leur accord écrit (un message ou un e-mail suffit, gardez-le). Cochez « Afficher cet avis tout en haut de l’accueil » sur votre préféré pour le mettre en avant.",
+    where: "Ils s’affichent sur la page d’accueil, dans la section des avis.",
+    preview: "/",
+  },
+  {
+    key: "photos",
+    href: "/admin/photos",
+    label: "Photos",
+    hint: "Votre photo d’accueil et celle « À propos »",
+    icon: "image",
+    color: "primary",
+    intro:
+      "Vos deux photos principales. Envoyez la photo telle quelle depuis votre téléphone : elle est redimensionnée et allégée automatiquement.",
+    where:
+      "La photo d’accueil s’affiche en grand en haut du site, l’autre sur la page « À propos ». Les photos des services et des avis se changent dans leur rubrique.",
+    preview: "/",
+  },
+  {
+    key: "videos",
+    href: "/admin/videos",
+    label: "Vidéos",
+    hint: "Vos vidéos d’entraînement",
+    icon: "video",
+    color: "primary",
+    intro:
+      "Vos vidéos d’entraînement, envoyées depuis votre téléphone. Elles sont raccourcies (90 secondes max), allégées et passent sans le son.",
+    where:
+      "Les 3 premières vidéos affichées passent en boucle sur la page d’accueil, dans la section « En vidéo ». Sans vidéo, la section n’apparaît pas.",
+    preview: "/",
+  },
+  {
+    key: "infos",
+    href: "/admin/infos",
+    label: "Infos du site",
+    hint: "Contact, horaires, réseaux, texte « À propos »",
+    icon: "info",
+    color: "primary",
+    intro:
+      "Vos coordonnées, vos horaires, vos réseaux sociaux, vos chiffres clés et votre présentation. Un champ laissé vide affiche « [À CONFIRMER] » sur le site.",
+    where: "Ces infos s’affichent un peu partout : en bas de chaque page, sur l’accueil, « À propos » et « Réserver ».",
+    preview: "/a-propos",
+  },
+  {
+    key: "legal",
+    href: "/admin/mentions-legales",
+    label: "Mentions légales",
+    hint: "Les informations obligatoires",
+    icon: "scale",
+    color: "primary",
+    intro:
+      "Les informations que la loi impose sur tout site professionnel : votre nom, votre statut, votre adresse, l’hébergeur. À remplir une fois, puis à mettre à jour si quelque chose change.",
+    where: "Elles s’affichent sur la page « Mentions légales », accessible en bas de chaque page.",
+    preview: "/mentions-legales",
+  },
+];
+
+export const adminSection = (key: AdminSectionKey): AdminSection =>
+  adminSections.find((section) => section.key === key) as AdminSection;

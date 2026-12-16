@@ -6,12 +6,11 @@ import AboutShort from "@/components/sections/AboutShort.astro";
 import CtaBand from "@/components/sections/CtaBand.astro";
 import Faq from "@/components/sections/Faq.astro";
 import Hero from "@/components/sections/Hero.astro";
+import PhotoStrip from "@/components/sections/PhotoStrip.astro";
 import Method from "@/components/sections/Method.astro";
-import MetricsBand from "@/components/sections/MetricsBand.astro";
 import Programs from "@/components/sections/Programs.astro";
 import Results from "@/components/sections/Results.astro";
 import VideoReels from "@/components/sections/VideoReels.astro";
-import WeekBand from "@/components/sections/WeekBand.astro";
 import { isPlaceholder } from "@/data/site";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { getFaqs, getProgrammes, getSettings, getTemoignages, getVideos } from "@/lib/api";
@@ -28,9 +27,9 @@ const [settings, programmes, temoignages, faqs, videos] = await Promise.all([
 ]);
 
 const description = {
-  fr: "Coaching musculation en salle et en ligne : un bilan de départ, un programme ajusté chaque semaine, une progression suivie au kilo près.",
-  en: "Strength coaching at the gym and online: a starting assessment, a programme adjusted every week, progress tracked to the kilo.",
-  tr: "Salonda ve online fitness koçluğu: başlangıç değerlendirmesi, her hafta güncellenen bir program, kilosu kilosuna takip edilen ilerleme.",
+  fr: "Umut Paçal, coach musculation à Bellegarde-sur-Valserine, dans le Pays de Gex et à Genève\u202f: coaching one to one, programme de musculation et coaching complet, en salle et en ligne.",
+  en: "Umut Paçal, strength coach in Bellegarde-sur-Valserine, the Pays de Gex and Geneva: one-to-one coaching, training programmes and full coaching, at the gym and online.",
+  tr: "Umut Paçal, Bellegarde-sur-Valserine, Pays de Gex ve Cenevre'de fitness koçu: birebir koçluk, antrenman programı ve tam koçluk, salonda ve online.",
 }[lang];
 
 // schema.org: only confirmed values (no placeholder ends up in Google)
@@ -52,11 +51,14 @@ const jsonLd = [
       ?.replace(/[^\d+]/g, "")
       .replace(/^0/, "+33"),
     email: known(settings.email),
-    areaServed: known(settings.city),
+    // "Bellegarde-sur-Valserine · Pays de Gex · Genève" → three places
+    areaServed: known(settings.city)
+      ?.split(" · ")
+      .map((name) => ({ "@type": "Place", name })),
     address: known(settings.address) && {
       "@type": "PostalAddress",
       streetAddress: settings.address,
-      addressLocality: known(settings.city),
+      addressLocality: known(settings.city)?.split(" · ")[0],
       addressCountry: "FR",
     },
     sameAs: settings.socials.map((s) => s.url).filter(Boolean),
@@ -64,7 +66,7 @@ const jsonLd = [
     hasOfferCatalog: programmes.length
       ? {
           "@type": "OfferCatalog",
-          name: "Programmes",
+          name: "Services",
           itemListElement: programmes.map((p) => ({
             "@type": "Offer",
             itemOffered: { "@type": "Service", name: p.title, description: p.summary || undefined },
@@ -90,11 +92,10 @@ const jsonLd = [
 ---
 
 <BaseLayout title={settings.brand} description={description} jsonLd={jsonLd}>
-  <Hero settings={settings} />
-  <MetricsBand metrics={settings.metrics} />
+  <Hero settings={settings} temoignages={temoignages} />
   <Method />
-  <WeekBand />
   <Programs programmes={programmes} settings={settings} />
+  <PhotoStrip />
   <Results temoignages={temoignages} />
   <AboutShort settings={settings} />
   <VideoReels videos={videos} profile={settings.socials.find((s) => s.label.toLowerCase() === "instagram")?.url} />

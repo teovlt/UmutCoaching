@@ -1,0 +1,25 @@
+---
+// Line icon of /admin (see icons.ts). Decorative: the text next to it says
+// what it means.
+import { type AdminIconName, adminIcons } from "./icons";
+
+interface Props {
+  name: AdminIconName;
+  class?: string;
+}
+
+const { name, class: className = "admin-icon" } = Astro.props;
+---
+
+<svg
+  class={className}
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+  focusable="false"
+  set:html={adminIcons[name]}
+/>

@@ -5,11 +5,11 @@ import AdminLayout from "@/layouts/AdminLayout.astro";
 export const prerender = true;
 ---
 
-<AdminLayout title="FAQ">
+<AdminLayout title="Questions fréquentes">
   <CollectionEditor
     collection="faqs"
-    title="FAQ"
+    section="faq"
     itemName="une question"
-    intro="Les questions fréquentes. Choisissez sur quelles pages chacune apparaît."
+    emptyText="Aucune question pour l’instant. Cliquez sur « Ajouter une question » en haut de la page, écrivez la question et votre réponse, puis enregistrez."
   />
 </AdminLayout>

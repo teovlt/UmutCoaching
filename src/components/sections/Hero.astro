@@ -1,59 +1,190 @@
 ---
-// docs/02-architecture.md § Accueil 00 Hero, texts from docs/04-contenu.md.
-// Right column: Umut's photo (the one uploaded in /admin › Photos, else the
-// bundled default).
+// docs/02-architecture.md § Accueil 00 Hero (redesign D33): a "bento" grid.
+// The title tile sits next to a large portrait of Umut; below, a client
+// review and two key figures with icons (the ones set in /admin › Infos du
+// site, else the facts of his offers). The review is the first real testimonial
+// from the API; in `pnpm dev` with none, a template marked "exemple"; live
+// with none, a line about the coaching instead (never an invented review).
 import Button from "@/components/ui/Button.astro";
-import Specimen from "@/components/ui/Specimen.astro";
+import Icon, { type IconName } from "@/components/ui/Icon.astro";
+import Stars from "@/components/ui/Stars.astro";
 import UmutPicture from "@/components/ui/UmutPicture.astro";
+import { isPlaceholder } from "@/data/site";
 import { umut } from "@/data/umut";
 import type { Settings } from "@/lib/api";
+import type { Temoignage } from "@/lib/types";
 import { localePath } from "@/i18n/config";
 import { ui } from "@/i18n/ui";
 
 interface Props {
   settings: Settings;
+  temoignages: Temoignage[];
 }
 
-const { settings } = Astro.props;
+const { settings, temoignages } = Astro.props;
 const { lang } = Astro.locals;
 const t = ui[lang];
 // Each word tips in after the previous one (docs/03-design-system.md §8)
 const words = t.hero.words;
+const allFacts = (settings.metrics.length >= 2 ? settings.metrics : t.hero.facts).filter(
+  (m) => !isPlaceholder(String(m.value)),
+);
+// 4 facts → the 1st and 3rd (12 weeks, 24 h); else the first 2
+const facts = allFacts.length >= 4 ? [allFacts[0]!, allFacts[2]!] : allFacts.slice(0, 2);
+const factStyles = [
+  { tile: "on-dark bg-cobalt-500", label: "text-white" },
+  { tile: "on-dark bg-graphite", label: "text-cobalt-400" },
+];
+// The icon follows the unit, so it stays right when Umut edits the figures
+const iconFor = (unit = ""): IconName =>
+  /sem|wk|hafta/i.test(unit) ? "calendar"
+  : /^h$|heure|saat/i.test(unit.trim()) ? "message"
+  : /mois|month|ay/i.test(unit) ? "user"
+  : /lang|dil/i.test(unit) ? "globe"
+  : "chart";
+
+const copy = {
+  fr: {
+    review: "avis client",
+    example: "exemple",
+    template: {
+      quote: "Exemple d'avis : ce que le client venait chercher, comment se passaient les séances et ce qui a changé pour lui.",
+      name: "Prénom N.",
+      context: "Coaching one to one",
+    },
+    more: {
+      calendar: { text: "Un plan pensé pour vous, qu'on ajuste ensemble chaque semaine.", link: "[ voir les services ]", href: "/programmes" },
+      message: { text: "Une question entre deux séances\u202f? Écrivez-moi, je vous réponds avec plaisir.", link: "[ m'écrire ]", href: "/reserver#contact" },
+    },
+    fallback: { label: "coaching", text: "En salle ou en ligne, je vous accompagne pas à pas, à votre rythme.", context: "Build with Purpose." },
+  },
+  en: {
+    review: "client review",
+    example: "example",
+    template: {
+      quote: "Example review: what the client came for, how the sessions went and what changed for them.",
+      name: "First name L.",
+      context: "One-to-one coaching",
+    },
+    more: {
+      calendar: { text: "A plan designed for you, adjusted together every week.", link: "[ see the services ]", href: "/programmes" },
+      message: { text: "A question between two sessions? Write to me, I'm happy to help.", link: "[ write to me ]", href: "/reserver#contact" },
+    },
+    fallback: { label: "coaching", text: "At the gym or online, I guide you step by step, at your own pace.", context: "Build with Purpose." },
+  },
+  tr: {
+    review: "danışan yorumu",
+    example: "örnek",
+    template: {
+      quote: "Örnek yorum: danışanın ne aradığı, seansların nasıl geçtiği ve onun için neyin değiştiği.",
+      name: "Ad S.",
+      context: "Birebir koçluk",
+    },
+    more: {
+      calendar: { text: "Size özel yazılmış, seanslarınıza göre her hafta güncellenen bir plan.", link: "[ hizmetleri gör ]", href: "/programmes" },
+      message: { text: "İki seans arasında bir sorunuz mu var? Bana yazın, memnuniyetle yanıtlarım.", link: "[ bana yaz ]", href: "/reserver#contact" },
+    },
+    fallback: { label: "koçluk", text: "Salonda veya online, kendi temponuzda adım adım yanınızdayım.", context: "Build with Purpose." },
+  },
+}[lang];
+
+// The one Umut ticks "Afficher dans le hero" in /admin, else the first (D35)
+const real = temoignages.find((item) => item.hero) ?? temoignages[0];
+const demo = !real && import.meta.env.DEV;
+const review = real
+  ? { label: copy.review, quote: `« ${real.quote} »`, name: real.name, context: real.context, rating: real.rating, mark: true }
+  : demo
+    ? { label: `${copy.review} · ${copy.example}`, quote: copy.template.quote, name: copy.template.name, context: copy.template.context, rating: 5, mark: true }
+    : { label: copy.fallback.label, quote: copy.fallback.text, name: settings.name, context: copy.fallback.context, rating: null, mark: false };
 ---
 
-<section class="container-site grid items-center gap-12 py-12 lg:grid-cols-12 lg:gap-8 lg:py-20" aria-labelledby="hero-title">
-  <div class="flex flex-col gap-8 lg:col-span-7">
-    <p class="font-mono text-label text-mesure uppercase">{t.hero.kicker}</p>
-    <h1 id="hero-title" class="text-h1">
-      {words.map((word, i) => (
-        <>
-          <span class="hero-word" style={`--i: ${i}`}>
-            {word}
-          </span>{" "}
-        </>
-      ))}
-    </h1>
-    <p class="max-w-[52ch] text-lead text-mesure">
-      {t.hero.lead.before}
-      <span class="whitespace-nowrap">{settings.city}</span>
-      {t.hero.lead.after}
-    </p>
-    <div class="flex flex-col gap-3">
-      <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
-        <Button href={localePath(lang, "/reserver")} icon="arrow">
-          {t.booking}
-        </Button>
-        <Button variant="ghost" href={localePath(lang, "/programmes")}>
-          {t.hero.seePrograms}
-        </Button>
+<section class="border-b border-line" aria-labelledby="hero-title">
+  <div class="container-site grid grid-cols-2 gap-3 py-6 lg:grid-cols-4 lg:py-10">
+    <div class="col-span-2 flex flex-col justify-between gap-8 border border-line bg-white p-6 lg:row-span-2 lg:p-10">
+      <p class="font-mono text-label text-mesure uppercase">{t.hero.kicker}</p>
+      <div class="flex flex-col gap-6">
+        <h1 id="hero-title" class="text-display">
+          {words.map((word, i) => (
+            <>
+              <span class:list={["hero-word", i === 1 && "text-cobalt-500"]} style={`--i: ${i}`}>
+                {word}
+              </span>{" "}
+            </>
+          ))}
+        </h1>
+        <p class="max-w-[48ch] text-body text-mesure">
+          {t.hero.lead.before}
+          {settings.city}
+          {t.hero.lead.after}
+        </p>
       </div>
-      <p class="font-mono text-micro text-mesure">{t.hero.reply}</p>
+      <div class="flex flex-col gap-3">
+        <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
+          <Button href={localePath(lang, "/reserver")} icon="arrow">
+            {t.booking}
+          </Button>
+          <Button variant="ghost" href={localePath(lang, "/programmes")}>
+            {t.hero.seePrograms}
+          </Button>
+        </div>
+        <p class="font-mono text-micro text-mesure">{t.hero.reply}</p>
+      </div>
     </div>
-  </div>
 
-  <div class="lg:col-span-5">
-    <Specimen caption={t.hero.caption} tilt>
-      <UmutPicture uploaded={settings.photos.hero} fallback={umut.hero} priority class="border border-line" />
-    </Specimen>
+    <!-- On desktop the photo fills the tile without setting its height: the title tile does -->
+    <div class="relative col-span-2 aspect-[4/3] overflow-hidden lg:row-span-2 lg:aspect-auto">
+      <UmutPicture uploaded={settings.photos.hero} fallback={umut.portrait} sizes="(min-width: 1024px) 50vw, 100vw" class="absolute inset-0 h-full object-[50%_25%]" priority />
+    </div>
+
+    <figure class="col-span-2 flex min-h-64 flex-col justify-between gap-6 border border-line bg-cobalt-50 p-6 lg:p-8">
+      <div class="flex items-start justify-between gap-4">
+        <div class="flex flex-col gap-2">
+          <span class="font-mono text-label text-cobalt-500 uppercase">{review.label}</span>
+          <Stars rating={review.rating} />
+        </div>
+        <Icon name="quote" class="size-8 text-cobalt-500" />
+      </div>
+      <blockquote class="max-w-[40ch] text-h3 font-bold">{review.quote}</blockquote>
+      <figcaption class="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-t border-line pt-4">
+        <span class="font-bold">{review.name}</span>
+        <span class="font-mono text-micro text-mesure uppercase">{review.context}</span>
+      </figcaption>
+    </figure>
+
+    {facts.map((m, i) => {
+      const icon = iconFor(m.unit);
+      const more = icon === "calendar" || icon === "message" ? copy.more[icon] : undefined;
+      // A number of weeks drawn as rising bars, one per week (decorative)
+      const weeks = icon === "calendar" ? Math.min(Number(m.value) || 0, 24) : 0;
+      return (
+        <div class:list={["flex min-h-44 flex-col justify-between gap-6 p-5 max-sm:col-span-2 lg:min-h-52 lg:p-6", factStyles[i]!.tile]}>
+          <div class="flex items-start justify-between gap-3">
+            <span class:list={["font-mono text-label uppercase", factStyles[i]!.label]}>{m.label}</span>
+            <Icon name={icon} class={factStyles[i]!.label} />
+          </div>
+          <div class="flex flex-col gap-4">
+            <span class="font-mono text-data-xl font-bold whitespace-nowrap tabular-nums">
+              {m.value}
+              {m.unit && <span class="text-data"> {m.unit}</span>}
+            </span>
+            {weeks > 0 && (
+              <span class="flex h-8 items-end gap-1" aria-hidden="true">
+                {Array.from({ length: weeks }, (_, w) => (
+                  <span class="flex-1 bg-white" style={`height: ${Math.round(((w + 1) / weeks) * 100)}%`} />
+                ))}
+              </span>
+            )}
+            {more && (
+              <>
+                <p class="text-small">{more.text}</p>
+                <a href={localePath(lang, more.href)} class:list={["font-mono text-label no-underline hover:underline", factStyles[i]!.label]}>
+                  {more.link}
+                </a>
+              </>
+            )}
+          </div>
+        </div>
+      );
+    })}
   </div>
 </section>

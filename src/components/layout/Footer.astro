@@ -35,7 +35,7 @@ const whatsapp = whatsappHref(site.phone);
     <div class="flex flex-col gap-3">
       <h2 class="label-mono text-muted">{t.footer.contact}</h2>
       <address class="flex flex-col gap-1 text-small not-italic">
-        <span>{site.gym}</span>
+        <span>{site.city}</span>
         {!isPlaceholder(site.address) && <span>{site.address}</span>}
         {phoneHref ? <a href={phoneHref}>{site.phone}</a> : <span>{site.phone}</span>}
         {whatsapp && (
@@ -54,7 +54,6 @@ const whatsapp = whatsappHref(site.phone);
         {mainNav.map((item) => (
           <li>
             <a href={localePath(lang, item.href)} class="inline-flex min-h-11 items-center gap-2 no-underline hover:underline lg:min-h-0">
-              <span class="font-mono text-label text-muted">{item.index}</span>
               {t.nav[item.key]}
             </a>
           </li>

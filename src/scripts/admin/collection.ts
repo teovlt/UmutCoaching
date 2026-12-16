@@ -1,8 +1,10 @@
 // Behaviour of CollectionEditor.astro: loads every item (hidden ones too)
 // from /api/<collection>/admin and handles add, edit, show / hide, reorder and
 // delete. Text from the API is only ever set through textContent.
+import { type AdminIconName, adminIconSvg } from "@/components/admin/icons";
 import { type CollectionKey, collectionFields } from "@/lib/admin/schemas";
 import { api, errorText, requireLogin } from "./api";
+import { clearError, confirmAction, showError, toast } from "./feedback";
 import { fillForm, readForm, setupImages, setupVideos } from "./form";
 
 type Item = Record<string, unknown> & { id: string; visible?: boolean };
@@ -11,12 +13,12 @@ const formats: Record<string, string> = { salle: "en salle", "en-ligne": "en lig
 
 const price = (item: Item) => {
   if (item.priceLabel) return String(item.priceLabel);
-  if (item.priceFrom === undefined || item.priceFrom === null) return "prix [À CONFIRMER]";
+  if (item.priceFrom === undefined || item.priceFrom === null) return "sans prix affiché";
   const symbol = item.currency === "EUR" ? "€" : String(item.currency);
   return `dès ${item.priceFrom} ${symbol}${item.priceUnit ? ` ${item.priceUnit}` : ""}`;
 };
 
-// Title and mono meta line of each list row
+// Title and small labels of each list row
 const describe: Record<CollectionKey, (item: Item) => { title: string; meta: string[] }> = {
   programmes: (item) => ({
     title: String(item.title),
@@ -24,17 +26,19 @@ const describe: Record<CollectionKey, (item: Item) => { title: string; meta: str
   }),
   faqs: (item) => ({
     title: String(item.question),
-    meta: [`pages : ${(item.pages as string[] | undefined)?.join(", ") || "aucune"}`],
+    meta: [`pages\u202f: ${(item.pages as string[] | undefined)?.join(", ") || "aucune"}`],
   }),
   videos: (item) => ({
     title: String(item.title),
-    meta: [(item.file as { url?: string } | undefined)?.url ? "vidéo prête" : "aucun fichier", item.link ? "lien réseau" : ""],
+    meta: [(item.file as { url?: string } | undefined)?.url ? "vidéo prête" : "pas encore de fichier vidéo", item.link ? "lien Instagram / TikTok" : ""],
   }),
   temoignages: (item) => ({
     title: String(item.name),
     meta: [
+      item.hero ? "en haut de l’accueil" : "",
+      typeof item.rating === "number" ? `${"★".repeat(item.rating)} ${item.rating}/5` : "",
       String(item.context ?? ""),
-      item.consentDate ? `consentement du ${new Date(String(item.consentDate)).toLocaleDateString("fr-FR")}` : "",
+      item.consentDate ? `accord du ${new Date(String(item.consentDate)).toLocaleDateString("fr-FR")}` : "",
     ],
   }),
 };
@@ -56,24 +60,31 @@ const slugify = (text: string) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
 
-const iconButton = (label: string, path: string) => {
+const iconButton = (label: string, icon: AdminIconName) => {
   const button = document.createElement("button");
   button.type = "button";
-  button.className =
-    "flex size-11 items-center justify-center border border-line bg-white text-graphite hover:border-graphite disabled:cursor-not-allowed disabled:text-disabled disabled:hover:border-line";
+  button.className = "admin-icon-btn";
   button.setAttribute("aria-label", label);
-  button.innerHTML = `<svg class="size-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="${path}"/></svg>`;
+  button.title = label;
+  button.innerHTML = adminIconSvg(icon);
   return button;
 };
 
-const textButton = (label: string, accessibleName: string) => {
+const textButton = (label: string, accessibleName: string, icon: AdminIconName, variant = "secondary") => {
   const button = document.createElement("button");
   button.type = "button";
-  button.className =
-    "inline-flex min-h-11 items-center border border-line bg-white px-3 font-mono text-small text-graphite hover:border-graphite";
-  button.textContent = label;
+  button.className = `admin-btn admin-btn--${variant}`;
+  button.innerHTML = adminIconSvg(icon);
+  button.append(label);
   button.setAttribute("aria-label", accessibleName);
   return button;
+};
+
+const chip = (text: string, tone = "neutral") => {
+  const span = document.createElement("span");
+  span.className = `admin-chip admin-chip--${tone}`;
+  span.textContent = text;
+  return span;
 };
 
 export const mountCollection = (root: HTMLElement) => {
@@ -81,6 +92,7 @@ export const mountCollection = (root: HTMLElement) => {
 
   const key = root.dataset.collection as CollectionKey;
   const itemName = root.dataset.itemName ?? "un élément";
+  const emptyText = root.dataset.empty ?? `Rien pour l’instant. Cliquez sur «\u202fAjouter ${itemName}\u202f».`;
   const fields = collectionFields[key];
   const list = root.querySelector<HTMLOListElement>("[data-list]") as HTMLOListElement;
   const status = root.querySelector<HTMLElement>("[data-status]") as HTMLElement;
@@ -98,53 +110,65 @@ export const mountCollection = (root: HTMLElement) => {
     status.textContent = text;
   };
 
+  const count = () => {
+    const shown = items.filter((item) => item.visible !== false).length;
+    if (items.length === 0) say("Rien pour l’instant.");
+    else say(`${items.length} au total, dont ${shown} affiché${shown > 1 ? "s" : ""} sur le site.`);
+  };
+
   const render = () => {
     list.replaceChildren();
-    if (items.length === 0) say(`Aucun élément pour l'instant. Utilisez « Ajouter ${itemName} ».`);
+    if (items.length === 0) {
+      const empty = document.createElement("li");
+      empty.className = "admin-empty";
+      empty.innerHTML = adminIconSvg("sparkles", "admin-icon admin-icon--lg");
+      const text = document.createElement("p");
+      text.textContent = emptyText;
+      empty.append(text);
+      list.append(empty);
+    }
 
     items.forEach((item, index) => {
       const { title, meta } = describe[key](item);
+      const hidden = item.visible === false;
       const li = document.createElement("li");
       li.dataset.id = item.id;
-      li.className = "flex flex-col gap-4 border-b border-line py-5 lg:flex-row lg:items-center lg:justify-between";
+      li.className = `admin-row${hidden ? " admin-row--hidden" : ""}`;
+
+      const position = document.createElement("span");
+      position.className = "admin-row__position";
+      position.textContent = String(index + 1);
+      position.setAttribute("aria-hidden", "true");
 
       const text = document.createElement("div");
-      text.className = "flex min-w-0 flex-col gap-1.5";
+      text.className = "admin-row__text";
       const heading = document.createElement("p");
-      heading.className = "font-bold";
+      heading.className = "admin-row__title";
       heading.textContent = title;
       const metaLine = document.createElement("p");
-      metaLine.className = "flex flex-wrap gap-x-3 gap-y-1 font-mono text-label text-mesure uppercase";
-      for (const part of meta.filter(Boolean)) {
-        const span = document.createElement("span");
-        span.textContent = part;
-        metaLine.append(span);
-      }
-      if (item.visible === false) {
-        const hidden = document.createElement("span");
-        hidden.className = "border border-graphite px-1.5 text-graphite";
-        hidden.textContent = "masqué";
-        metaLine.prepend(hidden);
-      }
+      metaLine.className = "admin-row__meta";
+      metaLine.append(hidden ? chip("Masqué du site", "hidden") : chip("En ligne", "online"));
+      for (const part of meta.filter(Boolean)) metaLine.append(chip(part));
       text.append(heading, metaLine);
 
       const actions = document.createElement("div");
-      actions.className = "flex flex-wrap gap-2";
-      const up = iconButton(`Monter « ${title} »`, "M12 19V5M6 11l6-6 6 6");
-      const down = iconButton(`Descendre « ${title} »`, "M12 5v14M6 13l6 6 6-6");
+      actions.className = "admin-row__actions";
+      const up = iconButton(`Monter «\u202f${title}\u202f» d’une place`, "up");
+      const down = iconButton(`Descendre «\u202f${title}\u202f» d’une place`, "down");
       up.disabled = index === 0;
       down.disabled = index === items.length - 1;
       up.addEventListener("click", () => move(index, -1));
       down.addEventListener("click", () => move(index, 1));
 
       const toggle = textButton(
-        item.visible === false ? "Afficher" : "Masquer",
-        `${item.visible === false ? "Afficher" : "Masquer"} « ${title} »`,
+        hidden ? "Afficher" : "Masquer",
+        `${hidden ? "Afficher" : "Masquer"} «\u202f${title}\u202f» sur le site`,
+        hidden ? "eye" : "eyeOff",
       );
       toggle.addEventListener("click", () => toggleVisible(item));
-      const edit = textButton("Modifier", `Modifier « ${title} »`);
+      const edit = textButton("Modifier", `Modifier «\u202f${title}\u202f»`, "pencil", "primary");
       edit.addEventListener("click", () => openEditor(item, edit));
-      const remove = textButton("Supprimer", `Supprimer « ${title} »`);
+      const remove = textButton("Supprimer", `Supprimer «\u202f${title}\u202f»`, "trash", "danger-soft");
       remove.addEventListener("click", () => removeItem(item, title));
 
       up.dataset.action = "up";
@@ -152,10 +176,14 @@ export const mountCollection = (root: HTMLElement) => {
       toggle.dataset.action = "toggle";
       edit.dataset.action = "edit";
       remove.dataset.action = "remove";
-      actions.append(up, down, toggle, edit, remove);
-      li.append(text, actions);
+      const arrows = document.createElement("div");
+      arrows.className = "admin-row__arrows";
+      arrows.append(up, down);
+      actions.append(arrows, edit, toggle, remove);
+      li.append(position, text, actions);
       list.append(li);
     });
+    count();
   };
 
   // Every change redraws the list: put the keyboard back on the same button
@@ -171,10 +199,10 @@ export const mountCollection = (root: HTMLElement) => {
   const load = async () => {
     try {
       items = await api<Item[]>(`/${key}/admin`);
-      say(`${items.length} élément${items.length > 1 ? "s" : ""}.`);
       render();
     } catch (err) {
-      say(errorText(err));
+      say("");
+      toast("error", `Oups, la liste n’a pas pu être chargée\u202f: ${errorText(err)}`);
     }
   };
 
@@ -185,10 +213,10 @@ export const mountCollection = (root: HTMLElement) => {
     try {
       items = await api<Item[]>(`/${key}/reorder`, { method: "PUT", json: { ids: next.map((item) => item.id) } });
       render();
-      say("Ordre enregistré.");
       focusRow((moved as Item).id, delta < 0 ? "up" : "down");
+      toast("success", "Nouvel ordre enregistré ✓");
     } catch (err) {
-      say(errorText(err));
+      toast("error", `Oups, ça n’a pas marché\u202f: ${errorText(err)}`);
     }
   };
 
@@ -198,14 +226,19 @@ export const mountCollection = (root: HTMLElement) => {
       items = items.map((i) => (i.id === item.id ? updated : i));
       render();
       focusRow(item.id, "toggle");
-      say(updated.visible === false ? "Masqué sur le site." : "Affiché sur le site.");
+      toast("success", updated.visible === false ? "C’est masqué\u202f: on ne le voit plus sur le site ✓" : "C’est affiché sur le site ✓");
     } catch (err) {
-      say(errorText(err));
+      toast("error", `Oups, ça n’a pas marché\u202f: ${errorText(err)}`);
     }
   };
 
   const removeItem = async (item: Item, title: string) => {
-    if (!confirm(`Supprimer « ${title} » ? C'est définitif. Pour le retirer du site sans le perdre, utilisez « Masquer ».`)) return;
+    const sure = await confirmAction({
+      title: `Supprimer «\u202f${title}\u202f»\u202f?`,
+      text: "Il sera effacé pour de bon, impossible de le récupérer. Pour seulement le retirer du site sans le perdre, choisissez plutôt «\u202fMasquer\u202f».",
+      confirm: "Oui, supprimer",
+    });
+    if (!sure) return;
     try {
       await api(`/${key}/${item.id}`, { method: "DELETE" });
       const index = items.findIndex((i) => i.id === item.id);
@@ -215,9 +248,9 @@ export const mountCollection = (root: HTMLElement) => {
       const neighbour = items[Math.min(index, items.length - 1)];
       if (neighbour) focusRow(neighbour.id, "edit");
       else root.querySelector<HTMLElement>("[data-add]")?.focus();
-      say("Supprimé.");
+      toast("success", "C’est supprimé ✓");
     } catch (err) {
-      say(errorText(err));
+      toast("error", `Oups, ça n’a pas marché\u202f: ${errorText(err)}`);
     }
   };
 
@@ -225,7 +258,7 @@ export const mountCollection = (root: HTMLElement) => {
     editing = item;
     opener = from;
     form.reset();
-    formError.textContent = "";
+    clearError(formError);
     fillForm(form, fields, item ?? defaults[key]);
     editorTitle.textContent = item ? `Modifier ${describe[key](item).title}` : `Ajouter ${itemName}`;
     dialog.showModal();
@@ -244,7 +277,7 @@ export const mountCollection = (root: HTMLElement) => {
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
-    formError.textContent = "";
+    clearError(formError);
     // Native checks (required fields, e-mail…), shown by the browser
     if (!form.reportValidity()) return;
     const data = readForm(form, fields);
@@ -266,9 +299,9 @@ export const mountCollection = (root: HTMLElement) => {
       closeEditor();
       render();
       focusRow(saved.id, "edit");
-      say("Enregistré. Le site est à jour.");
+      toast("success", "C’est enregistré, c’est en ligne ✓");
     } catch (err) {
-      formError.textContent = errorText(err);
+      showError(formError, errorText(err));
     } finally {
       if (submit) submit.disabled = false;
     }

@@ -37,14 +37,13 @@ import type { Lang } from "@/i18n/config";
 export const site: SiteSettings = {
   name: "Umut",
   brand: "umut.",
-  descriptor: "coach / bodybuilding / data",
+  descriptor: "coach sportif · musculation",
   tagline: "Mesurer. Ajuster. Progresser.",
-  // Confirmed by Umut on 23/11/2026 (docs/05-decisions.md); city and gym are
-  // still open (Q14)
-  city: `${PLACEHOLDER} ville`,
+  // Area confirmed on 16/12/2026; the gym is not to be named (D31)
+  city: "Bellegarde-sur-Valserine · Pays de Gex · Genève",
   country: "France",
   currency: "EUR",
-  gym: `${PLACEHOLDER} salle`,
+  gym: "",
   address: `${PLACEHOLDER} adresse salle`,
   phone: "06 31 76 49 99",
   email: "umut.coachsportif@gmail.com",
@@ -70,7 +69,7 @@ export const site: SiteSettings = {
 export const siteTexts: Record<Lang, Pick<SiteSettings, "descriptor" | "tagline" | "hours" | "formats" | "languages" | "pricingTerms">> = {
   fr: site,
   en: {
-    descriptor: "coach / bodybuilding / data",
+    descriptor: "personal trainer · strength",
     tagline: "Measure. Adjust. Progress.",
     hours: "Mon–Fri 09:00–18:00 · Sat 09:00–15:00",
     formats: "at the gym · online",
@@ -82,7 +81,7 @@ export const siteTexts: Record<Lang, Pick<SiteSettings, "descriptor" | "tagline"
     ],
   },
   tr: {
-    descriptor: "koç / vücut geliştirme / veri",
+    descriptor: "fitness koçu · vücut geliştirme",
     tagline: "Ölç. Ayarla. İlerle.",
     hours: "Pzt–Cum 09:00–18:00 · Cmt 09:00–15:00",
     formats: "salonda · online",

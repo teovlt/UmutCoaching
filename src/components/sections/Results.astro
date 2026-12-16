@@ -1,8 +1,11 @@
 ---
-// docs/02-architecture.md § Accueil 04: real testimonials only. The API only
-// stores them with the client's written consent (D8); with none, the whole
-// section is left out.
+// docs/02-architecture.md § Accueil 04: client reviews (redesign D32). Real
+// testimonials only: the API stores them with the client's written consent
+// (D8). With none, the section is left out of the live site; in development
+// (`pnpm dev`) three templates marked "exemple" show the layout so it can be
+// designed before Umut's first reviews arrive (target: 3).
 import SectionLabel from "@/components/ui/SectionLabel.astro";
+import Stars from "@/components/ui/Stars.astro";
 import type { Temoignage } from "@/lib/types";
 import { ui } from "@/i18n/ui";
 
@@ -11,11 +14,53 @@ interface Props {
 }
 
 const { temoignages } = Astro.props;
-const t = ui[Astro.locals.lang];
+const { lang } = Astro.locals;
+const t = ui[lang];
+
+const templates = {
+  fr: {
+    example: "exemple",
+    items: [
+      { name: "Prénom N.", context: "Coaching one to one", quote: "Exemple d'avis : ce que le client venait chercher, comment se passaient les séances et ce qui a changé pour lui." },
+      { name: "Prénom N.", context: "Coaching complet · 12 sem.", quote: "Exemple d'avis : le suivi chaque semaine, les échanges par message, la séance du mois en présentiel." },
+      { name: "Prénom N.", context: "Programme de musculation", quote: "Exemple d'avis : un programme clair, adapté à son matériel, qu'il a suivi en autonomie." },
+    ],
+  },
+  en: {
+    example: "example",
+    items: [
+      { name: "First name L.", context: "One-to-one coaching", quote: "Example review: what the client came for, how the sessions went and what changed for them." },
+      { name: "First name L.", context: "Full coaching · 12 wks", quote: "Example review: the weekly follow-up, the messages, the monthly in-person session." },
+      { name: "First name L.", context: "Training programme", quote: "Example review: a clear programme, suited to their equipment, followed on their own." },
+    ],
+  },
+  tr: {
+    example: "örnek",
+    items: [
+      { name: "Ad S.", context: "Birebir koçluk", quote: "Örnek yorum: danışanın ne aradığı, seansların nasıl geçtiği ve onun için neyin değiştiği." },
+      { name: "Ad S.", context: "Tam koçluk · 12 hafta", quote: "Örnek yorum: haftalık takip, mesajlaşma, aylık yüz yüze seans." },
+      { name: "Ad S.", context: "Ağırlık antrenmanı programı", quote: "Örnek yorum: ekipmanına uygun, kendi başına uyguladığı net bir program." },
+    ],
+  },
+}[lang];
+
+type Review = { name: string; context: string; quote: string; metric?: string; rating?: number | null; photo?: { url: string; alt: string } };
+const demo = import.meta.env.DEV && temoignages.length === 0;
+// The review shown in the hero (ticked in /admin, else the first) is not repeated here (D35)
+const inHero = temoignages.find((item) => item.hero) ?? temoignages[0];
+// Templates show 5 stars so the layout can be judged (dev only, never live)
+const reviews: Review[] = demo ? templates.items.map((item) => ({ ...item, rating: 5 })) : temoignages.filter((item) => item !== inHero);
+const initials = (name: string) =>
+  name
+    .split(/\s+/)
+    .map((part) => part[0] ?? "")
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
 ---
 
-{temoignages.length > 0 && (
-  <section class="on-dark section" aria-labelledby="resultats-title">
+{reviews.length > 0 && (
+  <section class="section border-y border-line bg-white" aria-labelledby="resultats-title">
     <div class="container-site flex flex-col gap-12">
       <div class="flex flex-col gap-4">
         <SectionLabel label={t.sectionLabels.resultats} />
@@ -23,26 +68,39 @@ const t = ui[Astro.locals.lang];
           {t.results.title}
         </h2>
       </div>
-      <ul data-stagger class="grid gap-10 md:grid-cols-2 lg:grid-cols-3 lg:gap-8">
-        {temoignages.map((item) => (
+      <ul data-stagger class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        {reviews.map((item) => (
           <li>
-            <figure class="flex h-full flex-col gap-5 border-t border-line-dark pt-6">
-              {item.photo.url && (
-                <img
-                  src={item.photo.url}
-                  alt={item.photo.alt || t.results.photoOf(item.name)}
-                  width="600"
-                  height="400"
-                  loading="lazy"
-                  decoding="async"
-                  class="aspect-[3/2] w-full object-cover"
-                />
-              )}
-              {item.metric && <p class="font-mono text-data font-bold text-cobalt-400">{item.metric}</p>}
-              <blockquote class="text-h3 font-normal tracking-normal">«&nbsp;{item.quote}&nbsp;»</blockquote>
-              <figcaption class="mt-auto label-mono text-muted">
-                {item.name}
-                {item.context && ` · ${item.context}`}
+            <figure class="review card flex h-full flex-col gap-6 p-6 lg:p-8">
+              <div class="flex items-start justify-between gap-4">
+                <Stars rating={item.rating} />
+                <span class="review-mark" aria-hidden="true">
+                  «
+                </span>
+              </div>
+              {item.metric && <p class="font-mono text-data font-bold text-cobalt-500">{item.metric}</p>}
+              <blockquote class="text-lead">{item.quote}</blockquote>
+              <figcaption class="mt-auto flex items-center gap-4 border-t border-line pt-5">
+                {item.photo?.url ? (
+                  <img
+                    src={item.photo.url}
+                    alt={item.photo.alt || t.results.photoOf(item.name)}
+                    width="96"
+                    height="96"
+                    loading="lazy"
+                    decoding="async"
+                    class="size-12 object-cover"
+                  />
+                ) : (
+                  <span class="grid size-12 shrink-0 place-items-center bg-graphite font-mono text-label font-bold text-white" aria-hidden="true">
+                    {initials(item.name)}
+                  </span>
+                )}
+                <span class="flex flex-col">
+                  <span class="font-bold">{item.name}</span>
+                  {item.context && <span class="font-mono text-micro text-mesure uppercase">{item.context}</span>}
+                </span>
+                {demo && <span class="ml-auto self-start border border-line px-2 py-1 font-mono text-micro text-mesure uppercase">{templates.example}</span>}
               </figcaption>
             </figure>
           </li>

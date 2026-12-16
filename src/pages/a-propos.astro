@@ -35,7 +35,7 @@ const copy = {
     place: "Lieu",
     formats: "Formats",
     languages: "Langues de coaching",
-    qualification: "Diplôme et carte pro",
+    qualification: "Diplôme",
     methodText: "Un bilan chiffré à la première séance, un programme revu chaque semaine, des séances notées et comparées.",
   },
   en: {
@@ -53,7 +53,7 @@ const copy = {
     place: "Location",
     formats: "Formats",
     languages: "Coaching languages",
-    qualification: "Diploma and professional card",
+    qualification: "Qualification",
     methodText: "A measured assessment at the first session, a programme reviewed every week, sessions logged and compared.",
   },
   tr: {
@@ -71,7 +71,7 @@ const copy = {
     place: "Yer",
     formats: "Formatlar",
     languages: "Koçluk dilleri",
-    qualification: "Diploma ve profesyonel kart",
+    qualification: "Diploma",
     methodText: "İlk seansta ölçülen bir değerlendirme, her hafta gözden geçirilen bir program, kaydedilip karşılaştırılan seanslar.",
   },
 }[lang];
@@ -80,7 +80,7 @@ const text = about.text || copy.defaultText;
 
 // Formats and languages: src/data/site.ts (confirmed Q3, Q8)
 const facts = [
-  { label: copy.place, value: `${settings.city} · ${settings.gym}` },
+  { label: copy.place, value: settings.city },
   { label: copy.formats, value: settings.formats },
   { label: copy.languages, value: settings.languages },
   { label: copy.qualification, value: legal.qualification },
@@ -88,7 +88,7 @@ const facts = [
 ---
 
 <BaseLayout title={copy.title} description={copy.description}>
-  <PageHeader index="04" label={t.sectionLabels.aPropos} title={title} />
+  <PageHeader index="03" label={t.sectionLabels.aPropos} title={title} />
 
   <section class="section" aria-labelledby="parcours-title">
     <div class="container-site grid items-start gap-10 lg:grid-cols-12 lg:gap-8">

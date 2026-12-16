@@ -1,8 +1,14 @@
 ---
 // docs/03-design-system.md §6 Faq: native <details>, rules between items,
 // "+" icon turning 45° when open. Entries come from the API (page "accueil").
+import Button from "@/components/ui/Button.astro";
 import SectionLabel from "@/components/ui/SectionLabel.astro";
+import UmutPicture from "@/components/ui/UmutPicture.astro";
+import { umut } from "@/data/umut";
+import { getSettings } from "@/lib/api";
+import { whatsappHref } from "@/lib/format";
 import type { Faq } from "@/lib/types";
+import { localePath } from "@/i18n/config";
 import { ui } from "@/i18n/ui";
 
 interface Props {
@@ -10,17 +16,47 @@ interface Props {
 }
 
 const { faqs } = Astro.props;
-const t = ui[Astro.locals.lang];
+const { lang } = Astro.locals;
+const t = ui[lang];
+// Left column on desktop: a small card to ask Umut directly
+const settings = await getSettings(lang);
+const whatsapp = whatsappHref(settings.phone);
+const copy = {
+  fr: { title: "Vous ne trouvez pas votre réponse\u202f?", text: "Écrivez-moi, je vous réponds sous 24\u00a0h, avec plaisir.", write: "M'écrire", whatsapp: "WhatsApp" },
+  en: { title: "Can't find your answer?", text: "Write to me, I'll gladly reply within 24\u00a0h.", write: "Write to me", whatsapp: "WhatsApp" },
+  tr: { title: "Cevabınızı bulamadınız mı?", text: "Bana yazın, 24 saat içinde memnuniyetle yanıtlarım.", write: "Bana yazın", whatsapp: "WhatsApp" },
+}[lang];
 ---
 
 {faqs.length > 0 && (
   <section class="section" aria-labelledby="faq-title">
     <div class="container-site grid gap-10 lg:grid-cols-12 lg:gap-8">
-      <div class="flex flex-col gap-4 lg:col-span-4">
-        <SectionLabel label={t.sectionLabels.questions} />
-        <h2 id="faq-title" class="text-h2">
-          {t.faq.title}
-        </h2>
+      <div class="flex flex-col gap-8 lg:col-span-4">
+        <div class="flex flex-col gap-4">
+          <SectionLabel label={t.sectionLabels.questions} />
+          <h2 id="faq-title" class="text-h2">
+            {t.faq.title}
+          </h2>
+        </div>
+        <aside class="flex flex-col gap-5 border border-line bg-white p-6 lg:sticky lg:top-24">
+          <div class="flex items-center gap-4">
+            <div class="size-16 shrink-0 overflow-hidden border border-line">
+              <UmutPicture fallback={umut.portrait} sizes="4rem" class="h-full" />
+            </div>
+            <p class="text-h3 font-bold">{copy.title}</p>
+          </div>
+          <p class="text-mesure">{copy.text}</p>
+          <div class="flex flex-wrap gap-3">
+            <Button variant="dark" href={localePath(lang, "/reserver#contact")} icon="arrow">
+              {copy.write}
+            </Button>
+            {whatsapp && (
+              <Button variant="secondary" href={whatsapp} attrs={{ target: "_blank", rel: "noopener" }}>
+                {copy.whatsapp}
+              </Button>
+            )}
+          </div>
+        </aside>
       </div>
       <div class="border-t border-graphite lg:col-span-8">
         {faqs.map((faq) => (

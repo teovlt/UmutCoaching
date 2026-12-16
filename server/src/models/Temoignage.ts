@@ -18,10 +18,22 @@ const temoignageSchema = new Schema(
     },
     consentDate: { type: Date, required: true },
     photo: imageField,
+    // The client's own rating, 1 to 5 stars (D35); empty = no stars shown,
+    // never a default score
+    rating: { type: Number, min: 1, max: 5, default: null },
+    // Shown in the home page hero (D35); with none checked, the first one is
+    hero: { type: Boolean, default: false },
     ...displayFields,
   },
   { timestamps: true, toJSON },
 );
+
+// One review in the hero at a time: ticking one unticks the others
+const keepOneHero = async function (doc: { _id: unknown; hero?: boolean } | null) {
+  if (doc?.hero) await Temoignage.updateMany({ _id: { $ne: doc._id }, hero: true }, { $set: { hero: false } });
+};
+temoignageSchema.post("save", keepOneHero);
+temoignageSchema.post("findOneAndUpdate", keepOneHero);
 
 export type TemoignageDocument = InferSchemaType<typeof temoignageSchema>;
 

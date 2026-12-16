@@ -20,6 +20,7 @@ const { programme: p, class: className } = Astro.props;
 const { lang } = Astro.locals;
 const t = ui[lang];
 const href = localePath(lang, `/programmes/${p.slug}`);
+const price = priceText(p, lang);
 ---
 
 <article class:list={["card flex h-full flex-col overflow-hidden hover:border-graphite", className]}>
@@ -36,7 +37,7 @@ const href = localePath(lang, `/programmes/${p.slug}`);
     </div>
     <p class="font-mono text-label text-mesure uppercase">{programmeMeta(p, lang)}</p>
     <div class="mt-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-line pt-4">
-      <p class="font-mono font-bold">{priceText(p, lang)}</p>
+      {price && <p class="font-mono font-bold">{price}</p>}
       <Button variant="ghost" href={href} attrs={{ "aria-label": t.card.seeDetailOf(p.title) }}>
         {t.card.seeDetail}
       </Button>

@@ -27,7 +27,7 @@ const copy = {
     activityTitle: "Activité",
     activity: "Activité",
     activityValue: "Coaching sportif : musculation et bodybuilding",
-    qualification: "Diplôme et carte professionnelle",
+    qualification: "Diplôme",
     insurance: "Assurance RC professionnelle",
     vat: "TVA",
     hosting: "Hébergement",
@@ -55,7 +55,7 @@ const copy = {
     activityTitle: "Activity",
     activity: "Activity",
     activityValue: "Sports coaching: strength training and bodybuilding",
-    qualification: "Diploma and professional card",
+    qualification: "Qualification",
     insurance: "Professional liability insurance",
     vat: "VAT",
     hosting: "Hosting",
@@ -83,7 +83,7 @@ const copy = {
     activityTitle: "Faaliyet",
     activity: "Faaliyet",
     activityValue: "Spor koçluğu: fitness ve vücut geliştirme",
-    qualification: "Diploma ve profesyonel kart",
+    qualification: "Diploma",
     insurance: "Mesleki sorumluluk sigortası",
     vat: "KDV",
     hosting: "Barındırma",
@@ -98,6 +98,8 @@ const copy = {
   },
 }[lang];
 const { legal } = settings;
+/** Legal lines Umut has not filled in yet are left out instead of showing [À CONFIRMER] */
+const known = <T extends { value: string }>(items: T[]) => items.filter((item) => !isPlaceholder(item.value));
 const emailHref = isPlaceholder(settings.email) ? undefined : `mailto:${settings.email}`;
 const phoneHref = isPlaceholder(settings.phone) ? undefined : `tel:${settings.phone.replace(/[^+\d]/g, "")}`;
 ---
@@ -113,9 +115,12 @@ const phoneHref = isPlaceholder(settings.phone) ? undefined : `tel:${settings.ph
         title={copy.publisher}
         items={[
           { label: copy.name, value: legal.name },
-          { label: copy.status, value: legal.status },
-          { label: "SIRET", value: legal.siret, mono: true },
-          { label: copy.address, value: legal.address },
+          // Not shown until set in /admin: Swiss business to be created (D31)
+          ...known([
+            { label: copy.status, value: legal.status },
+            { label: "SIRET", value: legal.siret, mono: true },
+            { label: copy.address, value: legal.address },
+          ]),
           { label: copy.email, value: settings.email, href: emailHref, mono: true },
           { label: copy.phone, value: settings.phone, href: phoneHref, mono: true },
           { label: copy.director, value: legal.name },
@@ -127,9 +132,11 @@ const phoneHref = isPlaceholder(settings.phone) ? undefined : `tel:${settings.ph
         title={copy.activityTitle}
         items={[
           { label: copy.activity, value: copy.activityValue },
-          { label: copy.qualification, value: legal.qualification },
-          { label: copy.insurance, value: legal.insurance },
-          { label: copy.vat, value: legal.vat },
+          ...known([
+            { label: copy.qualification, value: legal.qualification },
+            { label: copy.insurance, value: legal.insurance },
+            { label: copy.vat, value: legal.vat },
+          ]),
         ]}
       />
       <LegalSection index="03" id="hebergeur" title={copy.hosting} items={[{ label: copy.host, value: legal.host }]} />

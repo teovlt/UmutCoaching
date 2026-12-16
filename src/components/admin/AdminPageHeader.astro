@@ -1,0 +1,37 @@
+---
+// Coloured band at the top of each /admin screen: icon, title (the page's
+// only <h1>), what this screen changes on the site and where it shows.
+// The default slot holds the screen's main action (e.g. « Ajouter »).
+import { type AdminSectionKey, adminSection } from "@/lib/admin/sections";
+import AdminIcon from "./AdminIcon.astro";
+
+interface Props {
+  section: AdminSectionKey;
+}
+
+const s = adminSection(Astro.props.section);
+---
+
+<header class={`admin-hero admin-tone--${s.color}`}>
+  <span class={`admin-bubble admin-bubble--xl admin-bubble--${s.color}`}>
+    <AdminIcon name={s.icon} class="admin-icon admin-icon--lg" />
+  </span>
+  <div class="admin-hero__text">
+    <h1 class="admin-hero__title">{s.label}</h1>
+    <p class="admin-hero__intro">{s.intro}</p>
+    <p class="admin-hero__where">
+      <AdminIcon name="lightbulb" />
+      <span>{s.where}</span>
+    </p>
+  </div>
+  <div class="admin-hero__actions">
+    <slot />
+    {s.preview && (
+      <a class="admin-btn admin-btn--secondary" href={s.preview} target="_blank" rel="noopener">
+        <AdminIcon name="external" />
+        Voir sur le site
+        <span class="sr-only">(s’ouvre dans un nouvel onglet)</span>
+      </a>
+    )}
+  </div>
+</header>

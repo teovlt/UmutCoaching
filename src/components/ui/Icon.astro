@@ -1,0 +1,36 @@
+---
+// docs/03-design-system.md §6 Icon: line icons drawn for the site, 24 × 24
+// grid, 2 px stroke, square caps and mitred joins (square corners, like the
+// rest of the brand). Decorative: always next to a text that says the same.
+export type IconName = "calendar" | "message" | "user" | "globe" | "chart" | "quote";
+
+interface Props {
+  name: IconName;
+  class?: string | undefined;
+}
+
+const { name, class: className } = Astro.props;
+
+const paths: Record<IconName, string> = {
+  calendar: "M3 5h18v16H3zM3 10h18M8 3v4M16 3v4M7 14h3v3H7z",
+  message: "M3 4h18v13H8l-5 4zM7 9h10M7 13h6",
+  user: "M8 7a4 4 0 1 0 8 0a4 4 0 1 0-8 0M4 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2",
+  globe: "M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18",
+  chart: "M3 21h18M6 17v-5M11 17V8M16 17v-8M21 4l-5 5-5-3-5 6",
+  quote: "M4 11h6v8H4zM4 11c0-4 2-6 5-6M14 11h6v8h-6zM14 11c0-4 2-6 5-6",
+};
+---
+
+<svg
+  class:list={["size-6 shrink-0", className]}
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="square"
+  stroke-linejoin="miter"
+  aria-hidden="true"
+  focusable="false"
+>
+  <path d={paths[name]} />
+</svg>

@@ -1,0 +1,78 @@
+---
+// Text field of /admin: big label, optional « ? » bubble, a roomy rounded
+// control and a help line linked through aria-describedby. The admin look
+// (D34), not the public ui/Field.astro.
+import Tip from "./Tip.astro";
+
+interface Option {
+  value: string;
+  label: string;
+}
+
+interface Props {
+  label: string;
+  name: string;
+  id?: string | undefined;
+  as?: "input" | "textarea" | "select" | undefined;
+  type?: "text" | "email" | "tel" | "url" | "number" | "password" | "date" | undefined;
+  help?: string | undefined;
+  tip?: string | undefined;
+  placeholder?: string | undefined;
+  required?: boolean | undefined;
+  autocomplete?: string | undefined;
+  options?: Option[] | undefined;
+  rows?: number | undefined;
+}
+
+const {
+  label,
+  name,
+  id = `field-${name}`,
+  as = "input",
+  type = "text",
+  help,
+  tip,
+  placeholder,
+  required = false,
+  autocomplete,
+  options = [],
+  rows = 4,
+} = Astro.props;
+
+const helpId = help ? `${id}-help` : undefined;
+const shared = { id, name, required, "aria-describedby": helpId };
+---
+
+<div class="admin-field">
+  <div class="admin-field__head">
+    <label for={id} class="admin-label">
+      {label}
+      {required && <span class="admin-required">obligatoire</span>}
+    </label>
+    {tip && <Tip text={tip} about={label} id={`${id}-tip`} />}
+  </div>
+  {as === "textarea" ? (
+    <textarea class="admin-input admin-input--area" rows={rows} placeholder={placeholder} {...shared}></textarea>
+  ) : as === "select" ? (
+    <select class="admin-input admin-input--select" {...shared}>
+      {options.map((option) => (
+        <option value={option.value}>{option.label}</option>
+      ))}
+    </select>
+  ) : (
+    <input
+      class="admin-input"
+      type={type}
+      placeholder={placeholder}
+      autocomplete={autocomplete}
+      inputmode={type === "number" ? "decimal" : undefined}
+      step={type === "number" ? "any" : undefined}
+      {...shared}
+    />
+  )}
+  {help && (
+    <p id={helpId} class="admin-help">
+      {help}
+    </p>
+  )}
+</div>

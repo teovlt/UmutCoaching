@@ -145,8 +145,23 @@ Liste à puces carrées 7 px : `tone="cobalt"` pour « Ce qui est inclus » d'un
 ### PageHeader `sections/PageHeader.astro`
 En-tête des pages internes, fond blanc + filet bas : SectionLabel (numéro de la navigation, absent sur les pages légales), H1 `text-h1`, chapeau `text-lead text-mesure`, slot (méta, CTA).
 
-### Testimonial (sur `.on-dark`)
-Citation Grotesk 400 22 px blanc, nom mono 12 MAJ `muted`, métrique éventuelle `cobalt-400` mono (`−8 kg · 16 sem.`).
+### Avis `sections/Results.astro` (D32)
+Carte blanche `.card`, grand guillemet « en `line`, citation `text-lead`, filet puis initiales sur carré graphite (ou photo 48 px), nom 700 et contexte mono MAJ `mesure`. Métrique éventuelle `cobalt-500` mono (`−8 kg · 16 sem.`). Gabarits « exemple » en dev uniquement.
+
+### Hero `sections/Hero.astro` (D33)
+Grille « bento » de cases à angles droits, `gap-3`, 4 colonnes dès 1024 px : case titre blanche bordée (`line`) et grand portrait (2 colonnes chacun) ; dessous, case « avis client » `cobalt-50` bordée (label `cobalt-500`, icône guillemets, citation `text-h3`, filet au-dessus du nom) et 2 cases chiffres avec icône (cobalt-500 texte blanc · graphite label `cobalt-400`). Le portrait remplit sa case sans en fixer la hauteur : c'est la case titre qui la donne. Exception assumée à « jamais de grand aplat cobalt » : une case chiffre cobalt de la taille d'une vignette (demande du client, plus de couleur).
+
+### Icon `ui/Icon.astro` (D33)
+Icônes au trait dessinées pour le site : grille 24, trait 2 px, extrémités carrées et angles vifs (`stroke-linecap="square"`, `miter`), couleur `currentColor`, taille `size-6` par défaut. Toujours décoratives (`aria-hidden`) et à côté d'un texte qui dit la même chose. Jeu : `calendar`, `message`, `user`, `globe`, `chart`, `quote`. Dans le hero, l'icône d'un chiffre suit son unité (sem. → calendrier, h → message…), elle reste juste si Umut modifie ses chiffres.
+
+### Stars `ui/Stars.astro` (D35)
+5 étoiles pleines 20 px : obtenues en `star` (#F5B400, token réservé aux étoiles), les autres en `line`. Décoratives : la note est aussi donnée en texte pour les lecteurs d'écran (« Note : 4 sur 5 »). Rien n'est affiché sans note : jamais de score par défaut.
+
+### FAQ : carte contact (D35)
+Colonne de gauche de la FAQ : carte blanche bordée, collante sur ordinateur (`lg:sticky`), photo 64 px, titre `text-h3`, bouton `dark` « M'écrire » + `secondary` WhatsApp (le cobalt reste au bouton principal de l'écran).
+
+### Bande photo `sections/PhotoStrip.astro` (D32)
+Bande photo : hauteur fluide 14 → 22 rem, défilement `transform` 70 s, pause au survol, au focus et par le bouton carré (WCAG 2.2.2), défilement manuel si mouvement réduit.
 
 ### Faq
 `<details>` natif, filets entre items, question Grotesk 700 19, icône `+` qui pivote à 45°, réponse `text-body text-mesure`.
@@ -210,3 +225,55 @@ Code : `src/styles/global.css` (fin du fichier), `src/lib/motion.ts`, tokens « 
 ## 9. Accessibilité (rappel)
 Contrastes ci-dessus · focus visible partout · cibles ≥ 44 px · labels explicites (pas de placeholder seul) ·
 ordre de lecture = ordre visuel · menus/accordéons natifs ou ARIA corrects · `lang="fr"`.
+
+## 10. Admin `/admin` (D34) — volontairement hors marque
+L'admin est le back-office privé d'Umut, qui n'est pas à l'aise avec l'informatique. Il a **son propre style**,
+gai et rassurant, comme un logiciel grand public : couleurs vives, **coins arrondis et ombres douces autorisés
+ici seulement**, Space Grotesk partout (pas de mono obligatoire). Les règles « cobalt rare / angles droits / pas
+d'ombre » des §1–8 valent pour le site public et ne s'appliquent pas à l'admin ; à l'inverse, **aucun token
+`admin` ne doit apparaître sur le site public**.
+
+**Fichiers** : tokens dans `src/styles/tokens.css` (bloc `@theme static` « Admin »), styles dans
+`src/styles/admin.css` (classes `admin-*`, importé uniquement par `src/layouts/AdminLayout.astro`),
+composants dans `src/components/admin/`, rubriques (nom, explication, couleur, icône, où ça s'affiche) dans
+`src/lib/admin/sections.ts`, champs dans `src/lib/admin/schemas.ts`.
+
+**Palette** (contrastes mesurés)
+| Token | Valeur | Usage |
+|---|---|---|
+| `admin-bg` / `admin-surface` | #F6F7FB / #FFFFFF | fond de page / cartes, champs |
+| `admin-text` / `admin-soft` | #1F2433 / #525A6E | texte (14,4 :1) / texte secondaire (6,4 :1 sur fond) |
+| `admin-border` / `admin-field` | #E3E6EF / #8B93A7 | bordure décorative / bordure de champ (3,1 :1, WCAG 1.4.11) |
+| `admin-primary` (+ `-hover`, `-tint`, `-ink`) | #4F46E5 | boutons principaux, texte blanc dessus 6,3 :1 |
+| `admin-success` / `admin-danger` (+ `-tint`, `-ink`) | #15803D / #B91C1C | « Enregistrer », messages de réussite / suppression, erreurs |
+
+Règle des tons : la couleur **vive** n'est qu'un aplat décoratif avec du **texte foncé** (`admin-text`) dessus
+(≥ 5,6 :1) ; `-tint` sert de fond clair ; `-ink` est la couleur de texte lisible sur `-tint` et sur blanc (≥ 6,3 :1).
+Jamais de texte blanc sur une couleur vive. Rayons `--radius-admin-sm|md|lg` (0,5 / 0,875 / 1,25 rem),
+ombres `--shadow-admin-sm|md|lg`.
+
+**Couleurs** (révisé à la demande du client : « une ou deux couleurs max ») : l'indigo `primary` pour tout le décor et les actions, dans toutes les rubriques. Le vert `success` et le rouge `danger` ne servent qu'aux états (enregistré, erreur, messages non lus, suppression).
+
+**Accueil de l'admin** : 4 chiffres (messages du mois, avis en ligne, services affichés, vidéos), « Votre site est-il prêt ? » (8 points calculés depuis l'API : photos, contact, réseaux, mentions légales, avis, avis en haut, vidéo ; ce qui manque en premier, coche verte quand c'est fait), et les 3 derniers messages. Rien n'est inventé : tout vient de la base.
+
+**Composants**
+- **Mise en page** : barre latérale fixe ≥ 1024 px (icône dans une pastille + nom + explication d'une ligne,
+  badge rouge du nombre de messages non lus) ; en dessous, barre du haut avec bouton « Menu » (`aria-expanded`,
+  Échap ferme, focus piégé). « Voir mon site » (nouvel onglet) et « Se déconnecter » en bas du menu.
+- **Bandeau de rubrique** `AdminPageHeader` : fond `-tint`, filet haut vif, pastille d'icône, le `<h1>`, une phrase
+  sur ce que la rubrique change, une ligne « où ça s'affiche » et « Voir sur le site ».
+- **Boutons** `.admin-btn` + `--primary` (action principale), `--success` (Enregistrer), `--secondary`, `--ghost`,
+  `--danger` (confirmer une suppression), `--danger-soft` (bouton « Supprimer » d'une liste) ; `--lg`, `--block`.
+  Hauteur ≥ 44 px, icône + texte.
+- **Formulaires** : une carte `.admin-form-card` par `group` de `schemas.ts` ; libellé en gras, pastille
+  « obligatoire », aide visible sous le champ (`help`) ; traductions EN / TR dans un `<details>` replié
+  « Traductions (facultatif) ».
+- **Bulle d'aide** `Tip.astro` : bouton rond « ? » (cible 44 px) relié à la bulle par `aria-describedby`. Elle
+  s'affiche au survol, au focus clavier et au toucher (clic = épingler), se ferme avec Échap ou un clic ailleurs,
+  et reste affichée quand on la survole (WCAG 1.4.13). Ancrée sur la ligne du libellé, elle prend la largeur du
+  champ. Texte du champ `tip` de `schemas.ts` : ce que c'est, un exemple, où ça s'affiche.
+- **Retours** (`src/scripts/admin/feedback.ts`) : toast vert « C'est enregistré, c'est en ligne ✓ » (disparaît
+  après 6 s), rouge « Oups, ça n'a pas marché : … » (reste jusqu'à fermeture) ; encadré d'erreur dans les
+  formulaires ; fenêtre de confirmation native `<dialog>` pour les suppressions (« Non, garder » a le focus).
+- **États vides** : encadré en pointillés qui dit quoi faire (« Cliquez sur « Ajouter un avis »… »).
+

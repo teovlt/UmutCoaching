@@ -1,80 +1,71 @@
 ---
-// One /admin screen for a collection of the API: list (order, show / hide,
-// edit, delete) and an editing form in a native <dialog> (focus stays inside,
-// Escape closes it). Behaviour: src/scripts/admin/collection.ts.
-import AdminForm from "@/components/admin/AdminForm.astro";
-import Button from "@/components/ui/Button.astro";
+// One /admin screen for a collection of the API: coloured header, list
+// (order, show / hide, edit, delete) and an editing form in a native
+// <dialog> (focus stays inside, Escape closes it).
+// Behaviour: src/scripts/admin/collection.ts.
 import { type CollectionKey, collectionFields } from "@/lib/admin/schemas";
+import type { AdminSectionKey } from "@/lib/admin/sections";
+import AdminForm from "./AdminForm.astro";
+import AdminIcon from "./AdminIcon.astro";
+import AdminPageHeader from "./AdminPageHeader.astro";
 
 interface Props {
   collection: CollectionKey;
-  title: string;
-  intro: string;
-  /** Singular, for buttons and the dialog title: "une offre" */
+  section: AdminSectionKey;
+  /** Singular, for buttons and the window title: "une offre" */
   itemName: string;
+  /** Text of the list when it is empty */
+  emptyText: string;
 }
 
-const { collection, title, intro, itemName } = Astro.props;
+const { collection, section, itemName, emptyText } = Astro.props;
 ---
 
-<section data-collection={collection} data-item-name={itemName} class="flex flex-col gap-8">
-  <div class="flex flex-wrap items-end justify-between gap-4">
-    <div class="flex max-w-[62ch] flex-col gap-2">
-      <h1 class="text-h2">{title}</h1>
-      <p class="text-mesure">{intro}</p>
+<div data-collection={collection} data-item-name={itemName} data-empty={emptyText} class="admin-stack">
+  <AdminPageHeader section={section}>
+    <button type="button" class="admin-btn admin-btn--primary admin-btn--lg" data-add>
+      <AdminIcon name="plus" />
+      Ajouter {itemName}
+    </button>
+  </AdminPageHeader>
+
+  <section class="admin-stack admin-stack--sm" aria-labelledby={`${collection}-list-title`}>
+    <div class="admin-list-head">
+      <h2 id={`${collection}-list-title`} class="admin-section-title">Ce qui est en ligne</h2>
+      <p data-status role="status" class="admin-list-head__status">Chargement…</p>
     </div>
-    <Button attrs={{ "data-add": "" }}>Ajouter {itemName}</Button>
-  </div>
+    <p class="admin-help admin-list-head__help">
+      L’ordre de la liste est l’ordre sur le site. Utilisez les flèches pour le changer. « Masquer » retire du site sans
+      rien supprimer.
+    </p>
+    <ol data-list class="admin-list"></ol>
+  </section>
 
-  <p data-status role="status" class="font-mono text-small text-mesure">
-    Chargement…
-  </p>
-  <ol data-list class="flex flex-col border-t border-line"></ol>
-
-  <dialog
-    data-editor
-    aria-labelledby={`${collection}-editor-title`}
-    class="m-auto max-h-[90dvh] w-[min(42rem,calc(100%-2rem))] border border-graphite bg-labo p-0 backdrop:bg-graphite/70"
-  >
-    <form data-form novalidate class="flex flex-col">
-      <div class="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-line bg-white px-6 py-4">
-        <h2 id={`${collection}-editor-title`} class="text-h3" data-editor-title>
-          Modifier
-        </h2>
-        <button
-          type="button"
-          data-close
-          class="flex size-11 items-center justify-center border border-line bg-white text-graphite hover:border-graphite"
-          aria-label="Fermer sans enregistrer"
-        >
-          <svg
-            class="size-5"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="square"
-            aria-hidden="true"
-          >
-            <path d="M6 6l12 12M18 6L6 18"></path>
-          </svg>
+  <dialog data-editor aria-labelledby={`${collection}-editor-title`} class="admin-dialog">
+    <form data-form novalidate class="admin-dialog__form">
+      <div class="admin-dialog__head">
+        <h2 id={`${collection}-editor-title`} class="admin-dialog__title" data-editor-title>Modifier</h2>
+        <button type="button" data-close class="admin-icon-btn" aria-label="Fermer sans enregistrer" title="Fermer sans enregistrer">
+          <AdminIcon name="close" />
         </button>
       </div>
-      <div class="px-6 py-6">
-        <AdminForm fields={collectionFields[collection]} idPrefix={collection} />
+      <div class="admin-dialog__body">
+        <AdminForm fields={collectionFields[collection]} idPrefix={collection} headingLevel={3} />
       </div>
-      <div class="sticky bottom-0 flex flex-col gap-3 border-t border-line bg-white px-6 py-4">
-        <p data-form-error role="alert" class="font-mono text-small text-danger empty:hidden"></p>
-        <div class="flex flex-wrap gap-3">
-          <Button type="submit">Enregistrer</Button>
-          <Button variant="secondary" attrs={{ "data-close": "" }}>
-            Annuler
-          </Button>
+      <div class="admin-dialog__foot">
+        <div data-form-error role="alert" class="admin-alert admin-alert--error empty:hidden"></div>
+        <div class="admin-dialog__buttons">
+          <button type="submit" class="admin-btn admin-btn--success admin-btn--lg">
+            <AdminIcon name="check" />
+            Enregistrer
+          </button>
+          <button type="button" class="admin-btn admin-btn--secondary admin-btn--lg" data-close>Annuler</button>
         </div>
+        <p class="admin-help">Dès que vous enregistrez, c’est en ligne sur le site.</p>
       </div>
     </form>
   </dialog>
-</section>
+</div>
 
 <script>
   import { mountCollection } from "@/scripts/admin/collection";

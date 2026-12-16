@@ -19,7 +19,7 @@ interface Props {
 const { programmes, settings } = Astro.props;
 const { lang } = Astro.locals;
 const t = ui[lang];
-const conditions = pricingConditions(settings, lang);
+const conditions = pricingConditions(settings);
 ---
 
 <section class="section border-t border-line" aria-labelledby="programmes-title">
@@ -49,8 +49,8 @@ const conditions = pricingConditions(settings, lang);
           ))}
         </ul>
         <div class="shrink-0">
-          <Button variant="ghost" href={localePath(lang, "/tarifs")}>
-            {t.pricing.all}
+          <Button variant="ghost" href={localePath(lang, "/programmes")}>
+            {t.programs.all}
           </Button>
         </div>
       </div>

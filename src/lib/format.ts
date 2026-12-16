@@ -25,19 +25,19 @@ export const priceParts = (p: Pick<Programme, "priceFrom" | "priceUnit" | "price
   };
 };
 
-/** "dès 90 € séance", "sur devis" or "dès [À CONFIRMER]", with non-breaking spaces */
+/** "dès 90 € séance", "sur devis", or "" when no price is set (prices are optional, D31) */
 export const priceText = (p: Pick<Programme, "priceFrom" | "priceUnit" | "priceLabel" | "currency">, lang: Lang): string => {
   const parts = priceParts(p, lang);
-  const { from, unknown } = ui[lang].price;
+  const { from } = ui[lang].price;
   if (parts.kind === "label") return parts.text;
-  if (parts.kind === "unknown") return `${from}${NBSP}${unknown}`;
+  if (parts.kind === "unknown") return "";
   return `${from}${NBSP}${parts.amount}${NBSP}${parts.currency}${parts.unit ? `${NBSP}${parts.unit}` : ""}`;
 };
 
-/** Conditions under the prices, VAT last: "TVA : [À CONFIRMER]" until the legal status is known (Q16) */
-export const pricingConditions = (s: { pricingTerms: string[]; legal: Pick<Legal, "vat"> }, lang: Lang): string[] => [
+/** Conditions of the offers, then the VAT mention once it is set in /admin */
+export const pricingConditions = (s: { pricingTerms: string[]; legal: Pick<Legal, "vat"> }): string[] => [
   ...s.pricingTerms,
-  isPlaceholder(s.legal.vat) ? `${ui[lang].price.vat}${lang === "fr" ? NBSP : ""}: [À CONFIRMER]` : s.legal.vat,
+  ...(isPlaceholder(s.legal.vat) ? [] : [s.legal.vat]),
 ];
 
 /** WhatsApp link for a French phone number ("06 31…" → "https://wa.me/33631…"), or undefined */

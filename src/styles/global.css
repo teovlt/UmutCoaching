@@ -272,6 +272,57 @@
     transform: translate3d(var(--specimen-offset), var(--specimen-offset), var(--specimen-depth));
   }
 
+  /* -- Avis (Results.astro) : grand guillemet graphite en tête de carte -- */
+  .review-mark {
+    font-size: var(--text-display);
+    line-height: 0.5;
+    font-weight: 700;
+    color: var(--color-line);
+  }
+
+  /* -- Bande photo de l'accueil (PhotoStrip.astro) : défile seule avec
+     .motion, s'arrête au survol, au focus ou avec le bouton ; sinon bande
+     que l'on fait défiler à la main. -- */
+  .photo-strip-viewport {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .photo-strip-track {
+    display: flex;
+    gap: 1rem;
+    width: max-content;
+    padding-inline: var(--gutter);
+  }
+  .photo-strip-img {
+    height: clamp(14rem, 10rem + 14vw, 22rem);
+    width: auto;
+    aspect-ratio: auto;
+    object-fit: cover;
+  }
+  .motion .photo-strip-viewport {
+    overflow: hidden;
+  }
+  .motion .photo-strip-track {
+    /* Une marge droite égale au gap : -50 % tombe pile sur la 2e série */
+    padding-inline: 0 1rem;
+    animation: strip 70s linear infinite;
+  }
+  .motion .photo-strip:hover .photo-strip-track,
+  .motion .photo-strip:focus-within .photo-strip-track,
+  .motion .photo-strip[data-paused] .photo-strip-track {
+    animation-play-state: paused;
+  }
+  .photo-strip-toggle {
+    position: absolute;
+    right: var(--gutter);
+    bottom: 2.5rem;
+  }
+  @keyframes strip {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
   /* -- Vidéos de l'accueil (VideoReels.astro) : bouton lecture / pause
      carré posé sur la vidéo, en bas à droite. -- */
   .video-toggle {

@@ -1,142 +1,347 @@
 ---
+// Welcome screen of /admin: greeting, key figures, « Votre site est-il prêt ? »,
+// last messages, a big card per section
+// and « Comment ça marche ? ». The messages list itself is /admin/messages.
+import AdminIcon from "@/components/admin/AdminIcon.astro";
 import AdminLayout from "@/layouts/AdminLayout.astro";
+import { adminSections } from "@/lib/admin/sections";
 
 export const prerender = true;
+
+const cards = adminSections.filter((section) => section.key !== "messages");
+const stats = [
+  { key: "messages", label: "messages reçus ce mois-ci", icon: "inbox", href: "/admin/messages" },
+  { key: "temoignages", label: "avis en ligne", icon: "star", href: "/admin/temoignages" },
+  { key: "programmes", label: "services affichés", icon: "dumbbell", href: "/admin/programmes" },
+  { key: "videos", label: "vidéos en ligne", icon: "video", href: "/admin/videos" },
+] as const;
+const steps = [
+  { title: "Choisissez une rubrique", text: "Dans le menu ou ci-dessus, par exemple « Services » ou « Photos »." },
+  { title: "Modifiez", text: "Changez un texte, ajoutez une photo… Les « ? » à côté des champs expliquent chaque case." },
+  { title: "Cliquez sur « Enregistrer »", text: "C’est en ligne tout de suite. Rien d’autre à faire !" },
+];
 ---
 
-<AdminLayout title="Messages">
-  <section class="flex flex-col gap-8">
-    <div class="flex max-w-[62ch] flex-col gap-2">
-      <h1 class="text-h2">Messages</h1>
-      <p class="text-mesure">Les demandes envoyées depuis le formulaire du site, les plus récentes en haut.</p>
+<AdminLayout title="Accueil">
+  <div class="admin-stack admin-stack--lg">
+    <header class="admin-welcome">
+      <div class="admin-welcome__text">
+        <p class="admin-welcome__kicker">Votre espace privé</p>
+        <h1 class="admin-welcome__title">Bonjour Umut <span aria-hidden="true">👋</span></h1>
+        <p class="admin-welcome__lead">
+          Bienvenue dans les coulisses de votre site. D’ici, vous changez vous-même vos textes, vos photos, vos vidéos et vos
+          services, sans rien installer et sans rien casser.
+        </p>
+      </div>
+      <a href="/admin/messages" class="admin-welcome__messages" data-welcome-messages>
+        <span class="admin-bubble admin-bubble--xl admin-bubble--primary">
+          <AdminIcon name="inbox" class="admin-icon admin-icon--lg" />
+        </span>
+        <span class="admin-welcome__messages-text">
+          <span class="admin-welcome__messages-title" data-welcome-unread>Vos messages</span>
+          <span class="admin-welcome__messages-hint">Les demandes envoyées depuis votre site</span>
+        </span>
+        <AdminIcon name="arrowRight" class="admin-icon admin-welcome__arrow" />
+      </a>
+    </header>
+
+    <!-- Key figures, filled by the script below from the API -->
+    <section aria-labelledby="stats-title" class="admin-stack">
+      <h2 id="stats-title" class="admin-section-title">Votre site en un coup d’œil</h2>
+      <ul class="admin-stats">
+        {stats.map((stat) => (
+          <li>
+            <a href={stat.href} class="admin-stat">
+              <span class="admin-bubble admin-bubble--primary">
+                <AdminIcon name={stat.icon} class="admin-icon" />
+              </span>
+              <span class="admin-stat__value" data-stat={stat.key}>…</span>
+              <span class="admin-stat__label">{stat.label}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <div class="admin-dash-grid">
+      <section class="admin-panel" aria-labelledby="ready-title">
+        <div class="admin-panel__head">
+          <h2 id="ready-title" class="admin-section-title">
+            <AdminIcon name="check" />
+            Votre site est-il prêt ?
+          </h2>
+          <span class="admin-progress-label" data-ready-count>…</span>
+        </div>
+        <div class="admin-progress" aria-hidden="true"><span data-ready-bar></span></div>
+        <p class="admin-panel__hint">Tout ce qui manque encore sur votre site. Cliquez sur une ligne pour la compléter.</p>
+        <ul class="admin-checklist" data-ready-list>
+          <li class="admin-checklist__loading">Je vérifie votre site…</li>
+        </ul>
+      </section>
+
+      <section class="admin-panel" aria-labelledby="last-title">
+        <div class="admin-panel__head">
+          <h2 id="last-title" class="admin-section-title">
+            <AdminIcon name="inbox" />
+            Derniers messages
+          </h2>
+          <a href="/admin/messages" class="admin-panel__link">Voir tout</a>
+        </div>
+        <ul class="admin-last" data-last-list>
+          <li class="admin-checklist__loading">Chargement…</li>
+        </ul>
+      </section>
     </div>
-    <p data-status role="status" class="font-mono text-small text-mesure">
-      Chargement…
-    </p>
-    <ol data-messages class="flex flex-col border-t border-line"></ol>
-  </section>
+
+    <section class="admin-stack" aria-labelledby="todo-title">
+      <h2 id="todo-title" class="admin-section-title">Que voulez-vous faire ?</h2>
+      <ul class="admin-cards">
+        {cards.map((card) => (
+          <li>
+            <a href={card.href} class={`admin-card-link admin-tone--${card.color}`}>
+              <span class={`admin-bubble admin-bubble--xl admin-bubble--${card.color}`}>
+                <AdminIcon name={card.icon} class="admin-icon admin-icon--lg" />
+              </span>
+              <span class="admin-card-link__title">{card.label}</span>
+              <span class="admin-card-link__hint">{card.hint}</span>
+              <span class="admin-card-link__go">
+                Ouvrir
+                <AdminIcon name="arrowRight" class="admin-icon admin-card-link__arrow" />
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <div class="admin-help-grid">
+      <section class="admin-howto" aria-labelledby="howto-title">
+        <h2 id="howto-title" class="admin-section-title">
+          <AdminIcon name="lightbulb" />
+          Comment ça marche ?
+        </h2>
+        <ol class="admin-steps">
+          {steps.map((step, index) => (
+            <li class="admin-step">
+              <span class="admin-step__number" aria-hidden="true">{index + 1}</span>
+              <span class="admin-step__text">
+                <strong>{step.title}</strong>
+                <span>{step.text}</span>
+              </span>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section class="admin-tips-box" aria-labelledby="tips-title">
+        <h2 id="tips-title" class="admin-section-title">
+          <AdminIcon name="sparkles" />
+          Bon à savoir
+        </h2>
+        <ul class="admin-tips-list">
+          <li>
+            <strong>Pas de panique.</strong> Pour retirer quelque chose du site sans le perdre, utilisez « Masquer » : vous pourrez
+            le remettre plus tard.
+          </li>
+          <li>
+            <strong>Photos et vidéos :</strong> envoyez-les directement depuis votre téléphone, elles sont allégées toutes seules.
+          </li>
+          <li>
+            <strong>Traductions :</strong> les cases en anglais et en turc sont facultatives. Vides, le texte français s’affiche.
+          </li>
+          <li>
+            <strong>Un doute ?</strong> Le bouton « Voir mon site » ouvre votre site dans un nouvel onglet pour vérifier.
+          </li>
+        </ul>
+      </section>
+    </div>
+  </div>
 </AdminLayout>
 
 <script>
+  import { adminIconSvg } from "@/components/admin/icons";
   import { api, errorText, requireLogin } from "@/scripts/admin/api";
 
   requireLogin();
 
-  type Message = {
-    id: string;
-    name: string;
-    email: string;
-    phone: string;
-    goal: string;
-    message: string;
-    read: boolean;
-    createdAt: string;
+  type Item = { visible?: boolean; consent?: boolean; hero?: boolean; file?: { url?: string } };
+  type Message = { id: string; name: string; goal?: string; message?: string; read: boolean; createdAt: string };
+  type Settings = {
+    phone?: string;
+    email?: string;
+    socials?: { url?: string }[];
+    photos?: { hero?: { url?: string }; about?: { url?: string } };
+    legal?: Record<string, string | undefined>;
   };
 
-  const list = document.querySelector<HTMLOListElement>("[data-messages]") as HTMLOListElement;
-  const status = document.querySelector<HTMLElement>("[data-status]") as HTMLElement;
-  let messages: Message[] = [];
-
-  const summary = () => {
-    const unread = messages.filter((m) => !m.read).length;
-    status.textContent = messages.length
-      ? `${messages.length} message${messages.length > 1 ? "s" : ""}, dont ${unread} non lu${unread > 1 ? "s" : ""}.`
-      : "Aucun message pour l'instant.";
+  const setText = (selector: string, text: string) => {
+    const el = document.querySelector<HTMLElement>(selector);
+    if (el) el.textContent = text;
   };
+  const online = (items: Item[]) => items.filter((item) => item.visible !== false);
 
-  const el = <K extends keyof HTMLElementTagNameMap>(tag: K, className: string, text?: string) => {
-    const node = document.createElement(tag);
-    node.className = className;
-    if (text !== undefined) node.textContent = text;
-    return node;
-  };
-
-  const button = (label: string, accessibleName: string) => {
-    const b = el(
-      "button",
-      "inline-flex min-h-11 items-center border border-line bg-white px-3 font-mono text-small text-graphite hover:border-graphite",
-      label,
+  // Each line of « Votre site est-il prêt ? »: done or not, where to fix it
+  type Check = { label: string; detail?: string | undefined; done: boolean; href: string };
+  const renderChecks = (checks: Check[]) => {
+    const list = document.querySelector<HTMLElement>("[data-ready-list]");
+    if (!list) return;
+    const done = checks.filter((c) => c.done).length;
+    setText("[data-ready-count]", `${done} sur ${checks.length}`);
+    const bar = document.querySelector<HTMLElement>("[data-ready-bar]");
+    if (bar) bar.style.width = `${Math.round((done / checks.length) * 100)}%`;
+    // What is left first, what is done after
+    const sorted = [...checks].sort((a, b) => Number(a.done) - Number(b.done));
+    list.replaceChildren(
+      ...sorted.map((check) => {
+        const li = document.createElement("li");
+        const a = document.createElement("a");
+        a.href = check.href;
+        a.className = `admin-todo${check.done ? " is-done" : ""}`;
+        const box = document.createElement("span");
+        box.className = "admin-todo__box";
+        box.setAttribute("aria-hidden", "true");
+        box.innerHTML = check.done ? adminIconSvg("check") : "";
+        const text = document.createElement("span");
+        text.className = "admin-todo__text";
+        const label = document.createElement("span");
+        label.className = "admin-todo__label";
+        label.textContent = check.label;
+        const state = document.createElement("span");
+        state.className = "sr-only";
+        state.textContent = check.done ? " (fait)" : " (à faire)";
+        text.append(label, state);
+        if (check.detail && !check.done) {
+          const detail = document.createElement("span");
+          detail.className = "admin-todo__detail";
+          detail.textContent = check.detail;
+          text.append(detail);
+        }
+        a.append(box, text);
+        if (!check.done) {
+          const go = document.createElement("span");
+          go.className = "admin-todo__go";
+          go.textContent = "Compléter";
+          a.append(go);
+        }
+        li.append(a);
+        return li;
+      }),
     );
-    b.type = "button";
-    b.setAttribute("aria-label", accessibleName);
-    return b;
   };
 
-  // The list is redrawn after each change: put the keyboard back on the
-  // message's "Marquer lu" button, or on the status line if it is gone
-  const focusMessage = (id: string | undefined) => {
-    const target = id ? list.querySelector<HTMLElement>(`li[data-id="${CSS.escape(id)}"] [data-action="toggle"]`) : null;
-    if (target) target.focus();
-    else {
-      status.tabIndex = -1;
-      status.focus();
+  const renderLast = (messages: Message[]) => {
+    const list = document.querySelector<HTMLElement>("[data-last-list]");
+    if (!list) return;
+    if (messages.length === 0) {
+      const li = document.createElement("li");
+      li.className = "admin-checklist__loading";
+      li.textContent = "Pas encore de message. Ils arriveront ici quand quelqu’un remplira le formulaire « Réserver ».";
+      list.replaceChildren(li);
+      return;
     }
+    list.replaceChildren(
+      ...messages.slice(0, 3).map((m) => {
+        const li = document.createElement("li");
+        const a = document.createElement("a");
+        a.href = "/admin/messages";
+        a.className = `admin-last__item${m.read ? "" : " is-new"}`;
+        const initial = document.createElement("span");
+        initial.className = "admin-last__avatar";
+        initial.setAttribute("aria-hidden", "true");
+        initial.textContent = m.name.trim().charAt(0).toUpperCase();
+        const body = document.createElement("span");
+        body.className = "admin-last__body";
+        const top = document.createElement("span");
+        top.className = "admin-last__top";
+        const name = document.createElement("span");
+        name.className = "admin-last__name";
+        name.textContent = m.name;
+        const date = document.createElement("span");
+        date.className = "admin-last__date";
+        date.textContent = new Date(m.createdAt).toLocaleDateString("fr-FR", { day: "numeric", month: "long" });
+        top.append(name);
+        if (!m.read) {
+          const chip = document.createElement("span");
+          chip.className = "admin-chip admin-chip--new";
+          chip.textContent = "Nouveau";
+          top.append(chip);
+        }
+        top.append(date);
+        const excerpt = document.createElement("span");
+        excerpt.className = "admin-last__excerpt";
+        excerpt.textContent = [m.goal, m.message].filter(Boolean).join(" · ");
+        body.append(top, excerpt);
+        li.append(a);
+        a.append(initial, body);
+        return li;
+      }),
+    );
   };
 
-  const render = () => {
-    list.replaceChildren();
-    for (const m of messages) {
-      const li = el("li", "flex flex-col gap-3 border-b border-line py-6");
-      li.dataset.id = m.id;
-      const date = new Date(m.createdAt).toLocaleString("fr-FR", { dateStyle: "medium", timeStyle: "short" });
+  const load = async () => {
+    const [settings, messages, avis, services, videos] = await Promise.all([
+      api<Settings>("/settings"),
+      api<Message[]>("/messages"),
+      api<Item[]>("/temoignages/admin"),
+      api<Item[]>("/programmes/admin"),
+      api<Item[]>("/videos/admin"),
+    ]);
 
-      const head = el("div", "flex flex-wrap items-center gap-x-4 gap-y-1");
-      if (!m.read) head.append(el("span", "font-mono text-micro text-white uppercase bg-graphite px-2 py-0.5", "nouveau"));
-      head.append(el("p", "font-bold", m.name), el("p", "font-mono text-label text-mesure", date));
-
-      const contact = el("p", "flex flex-wrap gap-x-4 font-mono text-small");
-      const mail = el("a", "text-graphite", m.email);
-      mail.href = `mailto:${m.email}`;
-      contact.append(mail);
-      if (m.phone) {
-        const tel = el("a", "text-graphite", m.phone);
-        tel.href = `tel:${m.phone.replace(/[^+\d]/g, "")}`;
-        contact.append(tel);
-      }
-      if (m.goal) contact.append(el("span", "text-mesure", `objectif : ${m.goal}`));
-
-      const body = el("p", "max-w-[72ch] whitespace-pre-line", m.message);
-
-      const actions = el("div", "flex flex-wrap gap-2");
-      const toggle = button(m.read ? "Marquer non lu" : "Marquer lu", `${m.read ? "Marquer non lu" : "Marquer lu"} : message de ${m.name}`);
-      toggle.addEventListener("click", async () => {
-        try {
-          const updated = await api<Message>(`/messages/${m.id}`, { method: "PATCH", json: { read: !m.read } });
-          messages = messages.map((x) => (x.id === m.id ? updated : x));
-          render();
-          focusMessage(m.id);
-        } catch (err) {
-          status.textContent = errorText(err);
-        }
-      });
-      const remove = button("Supprimer", `Supprimer le message de ${m.name}`);
-      remove.addEventListener("click", async () => {
-        if (!confirm(`Supprimer le message de ${m.name} ? C'est définitif.`)) return;
-        try {
-          await api(`/messages/${m.id}`, { method: "DELETE" });
-          const index = messages.findIndex((x) => x.id === m.id);
-          messages = messages.filter((x) => x.id !== m.id);
-          render();
-          focusMessage(messages[Math.min(index, messages.length - 1)]?.id);
-        } catch (err) {
-          status.textContent = errorText(err);
-        }
-      });
-      toggle.dataset.action = "toggle";
-      actions.append(toggle, remove);
-
-      li.append(head, contact, body, actions);
-      list.append(li);
-    }
-    summary();
-  };
-
-  api<Message[]>("/messages")
-    .then((data) => {
-      messages = data;
-      render();
-    })
-    .catch((err) => {
-      status.textContent = errorText(err);
+    const now = new Date();
+    const thisMonth = messages.filter((m) => {
+      const d = new Date(m.createdAt);
+      return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
     });
+    const avisOnline = online(avis).filter((item) => item.consent);
+    setText('[data-stat="messages"]', String(thisMonth.length));
+    setText('[data-stat="temoignages"]', String(avisOnline.length));
+    setText('[data-stat="programmes"]', String(online(services).length));
+    setText('[data-stat="videos"]', String(online(videos).filter((v) => v.file?.url).length));
+
+    const legal = settings.legal ?? {};
+    const legalNeeded = { name: "nom", status: "statut", siret: "SIRET", address: "adresse", insurance: "assurance", host: "hébergeur" };
+    const legalMissing = Object.entries(legalNeeded)
+      .filter(([key]) => !legal[key]?.trim())
+      .map(([, label]) => label);
+
+    renderChecks([
+      { label: "Votre photo d’accueil", detail: "La grande photo en haut du site.", done: Boolean(settings.photos?.hero?.url), href: "/admin/photos" },
+      { label: "Votre photo « À propos »", detail: "Celle de la page qui vous présente.", done: Boolean(settings.photos?.about?.url), href: "/admin/photos" },
+      { label: "Votre téléphone ou e-mail", detail: "Pour que vos clients puissent vous joindre.", done: Boolean(settings.phone?.trim() || settings.email?.trim()), href: "/admin/infos" },
+      { label: "Vos réseaux sociaux", detail: "Instagram, TikTok… affichés en bas du site.", done: (settings.socials ?? []).some((s) => s.url?.trim()), href: "/admin/infos" },
+      {
+        label: "Les mentions légales",
+        detail: legalMissing.length ? `Il manque\u202f: ${legalMissing.join(", ")}.` : undefined,
+        done: legalMissing.length === 0,
+        href: "/admin/mentions-legales",
+      },
+      { label: "Au moins un avis client", detail: "Avec l’accord écrit du client.", done: avisOnline.length > 0, href: "/admin/temoignages" },
+      { label: "Un avis en haut de l’accueil", detail: "Cochez votre avis préféré dans « Avis clients ».", done: avisOnline.some((item) => item.hero), href: "/admin/temoignages" },
+      { label: "Au moins une vidéo", detail: "Une courte vidéo d’entraînement.", done: online(videos).some((v) => v.file?.url), href: "/admin/videos" },
+    ]);
+    renderLast(messages);
+  };
+
+  load().catch((err) => {
+    setText("[data-ready-count]", "");
+    const list = document.querySelector<HTMLElement>("[data-ready-list]");
+    if (list) list.innerHTML = "";
+    const li = document.createElement("li");
+    li.className = "admin-checklist__loading";
+    li.textContent = errorText(err);
+    list?.append(li);
+  });
+
+  // The layout counts the unread messages for the menu badge and shares it
+  document.addEventListener("admin:unread-loaded", (event) => {
+    const count = (event as CustomEvent<number>).detail;
+    const title = document.querySelector<HTMLElement>("[data-welcome-unread]");
+    const card = document.querySelector<HTMLElement>("[data-welcome-messages]");
+    if (!title || !card) return;
+    title.textContent =
+      count === 0
+        ? "Aucun nouveau message"
+        : `Vous avez ${count} nouveau${count > 1 ? "x" : ""} message${count > 1 ? "s" : ""} !`;
+    card.classList.toggle("has-unread", count > 0);
+  });
 </script>

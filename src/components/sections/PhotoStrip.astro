@@ -1,0 +1,65 @@
+---
+// Home (D32): a slow band of Umut's photos at the gym, edge to edge. It
+// scrolls on its own (CSS only, transform), stops on hover or focus and with
+// the pause button (WCAG 2.2.2); with reduced motion it is a plain strip the
+// visitor scrolls sideways.
+import { Image } from "astro:assets";
+import { umut } from "@/data/umut";
+
+const { lang } = Astro.locals;
+const copy = {
+  fr: { label: "Umut à la salle, en photos", pause: "Mettre en pause le défilement", play: "Reprendre le défilement" },
+  en: { label: "Umut at the gym, in photos", pause: "Pause the scrolling", play: "Resume the scrolling" },
+  tr: { label: "Umut salonda, fotoğraflarla", pause: "Kaydırmayı duraklat", play: "Kaydırmaya devam et" },
+}[lang];
+
+const photos = [umut.poseSalle, umut.seance, umut.dos, umut.bilan, umut.profil, umut.portrait];
+---
+
+<section class="photo-strip relative border-y border-line bg-white py-6" aria-label={copy.label} data-strip>
+  <div class="photo-strip-viewport">
+    <ul class="photo-strip-track">
+      {[0, 1].map((round) =>
+        photos.map((photo) => (
+          <li aria-hidden={round === 1 ? "true" : undefined}>
+            <Image
+              src={photo.src}
+              alt={round === 0 ? photo.alt[lang] : ""}
+              widths={[320, 640]}
+              sizes="20rem"
+              loading="lazy"
+              class="photo-strip-img"
+            />
+          </li>
+        )),
+      )}
+    </ul>
+  </div>
+  <button
+    type="button"
+    class="video-toggle photo-strip-toggle hidden"
+    aria-label={copy.pause}
+    data-strip-toggle
+    data-label-pause={copy.pause}
+    data-label-play={copy.play}
+  >
+    <svg data-icon="pause" class="size-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z" /></svg>
+    <svg data-icon="play" class="size-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z" /></svg>
+  </button>
+</section>
+
+<script>
+  // The button only exists with JavaScript and without reduced motion: the
+  // band scrolls only then (.motion, see BaseLayout).
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    document.querySelectorAll<HTMLElement>("[data-strip]").forEach((strip) => {
+      const toggle = strip.querySelector<HTMLButtonElement>("[data-strip-toggle]");
+      if (!toggle) return;
+      toggle.classList.remove("hidden");
+      toggle.addEventListener("click", () => {
+        const paused = strip.toggleAttribute("data-paused");
+        toggle.setAttribute("aria-label", (paused ? toggle.dataset.labelPlay : toggle.dataset.labelPause) ?? "");
+      });
+    });
+  }
+</script>

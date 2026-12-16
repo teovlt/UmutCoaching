@@ -52,6 +52,10 @@ export type Temoignage = {
   quote: string;
   metric: string;
   photo: Image;
+  /** The client's rating, 1 to 5 (D35); null = no stars */
+  rating?: number | null;
+  /** Shown in the home page hero (D35) */
+  hero?: boolean;
   order: number;
 };
 

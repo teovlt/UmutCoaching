@@ -1,40 +1,43 @@
 ---
 // /admin screen editing part of the single settings document (Infos du site,
-// Photos). Only the fields of this screen are sent, the others are kept.
-import AdminForm from "@/components/admin/AdminForm.astro";
-import Button from "@/components/ui/Button.astro";
+// Photos, Mentions légales). Only the fields of this screen are sent, the
+// others are kept.
 import { type SettingsSection, settingsFields } from "@/lib/admin/schemas";
+import type { AdminSectionKey } from "@/lib/admin/sections";
+import AdminForm from "./AdminForm.astro";
+import AdminIcon from "./AdminIcon.astro";
+import AdminPageHeader from "./AdminPageHeader.astro";
 
 interface Props {
-  section: SettingsSection;
-  title: string;
-  intro: string;
+  settings: SettingsSection;
+  section: AdminSectionKey;
 }
 
-const { section, title, intro } = Astro.props;
-const fields = settingsFields[section];
+const { settings, section } = Astro.props;
+const fields = settingsFields[settings];
 ---
 
-<section data-settings={section} class="flex max-w-2xl flex-col gap-8">
-  <div class="flex flex-col gap-2">
-    <h1 class="text-h2">{title}</h1>
-    <p class="text-mesure">{intro}</p>
-  </div>
-  <form data-form novalidate class="card flex flex-col gap-6 p-6">
-    <AdminForm fields={fields} idPrefix={section} />
-    <p data-form-error role="alert" class="font-mono text-small text-danger empty:hidden"></p>
-    <div class="flex flex-wrap items-center gap-4">
-      <Button type="submit">Enregistrer</Button>
-      <p data-status role="status" class="font-mono text-small text-mesure">
-        Chargement…
-      </p>
+<div data-settings={settings} class="admin-stack">
+  <AdminPageHeader section={section} />
+  <form data-form novalidate class="admin-stack admin-settings-form">
+    <AdminForm fields={fields} idPrefix={settings} />
+    <div class="admin-savebar">
+      <div data-form-error role="alert" class="admin-alert admin-alert--error empty:hidden"></div>
+      <div class="admin-savebar__row">
+        <button type="submit" class="admin-btn admin-btn--success admin-btn--lg">
+          <AdminIcon name="check" />
+          Enregistrer
+        </button>
+        <p data-status role="status" class="admin-savebar__status">Chargement…</p>
+      </div>
     </div>
   </form>
-</section>
+</div>
 
 <script>
   import { type SettingsSection, settingsFields } from "@/lib/admin/schemas";
   import { api, errorText, requireLogin } from "@/scripts/admin/api";
+  import { clearError, showError, toast } from "@/scripts/admin/feedback";
   import { fillForm, readForm, setupImages } from "@/scripts/admin/form";
 
   requireLogin();
@@ -44,29 +47,36 @@ const fields = settingsFields[section];
     const form = root.querySelector<HTMLFormElement>("[data-form]") as HTMLFormElement;
     const status = root.querySelector<HTMLElement>("[data-status]") as HTMLElement;
     const error = root.querySelector<HTMLElement>("[data-form-error]") as HTMLElement;
+    const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]');
     setupImages(form);
 
     api<Record<string, unknown>>("/settings")
       .then((settings) => {
         fillForm(form, fields, settings);
-        status.textContent = "";
+        status.textContent = "Modifiez ce que vous voulez, puis cliquez sur « Enregistrer ».";
       })
       .catch((err) => {
-        status.textContent = errorText(err);
+        status.textContent = "";
+        showError(error, `impossible de charger vos informations. ${errorText(err)}`);
       });
 
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
-      error.textContent = "";
+      clearError(error);
       if (!form.reportValidity()) return;
-      status.textContent = "Enregistrement…";
+      status.textContent = "Enregistrement en cours…";
+      if (submit) submit.disabled = true;
       try {
         const settings = await api<Record<string, unknown>>("/settings", { method: "PUT", json: readForm(form, fields) });
         fillForm(form, fields, settings);
-        status.textContent = "Enregistré. Le site est à jour.";
+        status.textContent = "C’est enregistré, c’est en ligne ✓";
+        toast("success", "C’est enregistré, c’est en ligne ✓");
       } catch (err) {
         status.textContent = "";
-        error.textContent = errorText(err);
+        showError(error, errorText(err));
+        error.scrollIntoView({ block: "center" });
+      } finally {
+        if (submit) submit.disabled = false;
       }
     });
   }

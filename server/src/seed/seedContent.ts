@@ -5,14 +5,13 @@ import { Programme } from "../models/Programme.js";
 import { getSettings } from "../models/Settings.js";
 
 // Starting content, written to look finished so the site can go online:
-// Umut reviews and corrects it in /admin. Facts he confirmed (23/11/2026,
-// docs/05-decisions.md) are used as is; the rest (prices within the 80–110
-// range he gave, wording, city and gym) is a coherent first draft, listed in
-// docs/05-decisions.md D24.
+// Umut reviews and corrects it in /admin. Facts he confirmed (23/11/2026 and
+// 16/12/2026, docs/05-decisions.md D31) are used as is; the wording of the
+// offers is a first draft for him to check.
 // Never invented, because they would mislead visitors or break the law: no
 // testimonials (need a client's written consent), no result figures, no
-// diploma or professional card (Q13), no SIRET, legal name or insurance (Q16):
-// those stay [À CONFIRMER] until he gives them.
+// prices (he does not want them shown), no professional card, SIRET or
+// insurance (not yet: Swiss business to be created).
 //
 // Safe to run again: existing programmes (by slug), FAQ entries (by question)
 // and settings fields already filled are left untouched, so edits made in
@@ -23,17 +22,16 @@ import { getSettings } from "../models/Settings.js";
 
 const overwrite = process.argv.includes("--overwrite");
 
+// The three services Umut confirmed on 16/12/2026 (D31), without prices.
+// Nutrition and pre / postnatal are not offered (not to be mentioned).
 const programmes = [
   {
     slug: "coaching-individuel",
-    title: "Coaching individuel",
-    summary: "Séances 1:1 en salle : technique, charges et progression suivies de près.",
+    title: "Coaching one to one",
+    summary: "Séances individuelles : technique, charges et progression suivies de près.",
     audience: "Perte ou prise de poids, prise de muscle, gain de force, posture. Débutants comme sportifs confirmés.",
     format: "salle",
     duration: "45–75 min",
-    priceFrom: 80,
-    priceUnit: "séance",
-    currency: "EUR",
     includes: [
       "Première séance : bilan complet, mensurations et objectifs",
       "Programme écrit pour vous, ajusté chaque semaine",
@@ -50,53 +48,61 @@ const programmes = [
     featured: true,
     order: 0,
   },
+  // Services 2 and 3: Umut's offer sheet "Build with Purpose" (16/12/2026),
+  // without its prices
   {
-    slug: "coaching-en-ligne",
-    title: "Coaching en ligne",
-    summary: "Programme personnalisé, bilan chaque dimanche, ajustements à distance.",
-    audience: "Débutants et sportifs amateurs qui s'entraînent seuls et veulent un cadre et un suivi.",
-    format: "hybride",
-    duration: "bilan hebdo",
-    priceFrom: 110,
-    priceUnit: "mois",
-    currency: "EUR",
+    slug: "programme-musculation",
+    title: "Programme de musculation",
+    summary: "Un programme personnalisé sur 12 semaines, avec planification du cardio, pour vous entraîner en autonomie.",
+    audience: "Sportifs autonomes qui souhaitent une structure claire et adaptée à leurs objectifs. Sans suivi régulier : pas de check-in hebdomadaire, de messagerie continue ni de séance en présentiel.",
+    format: "en-ligne",
+    duration: "12 semaines",
     includes: [
-      "Bilan de départ en visio ou en salle",
-      "Programme personnalisé dans un Google Sheets",
-      "Bilan chaque dimanche : charges, mensurations, ressenti",
-      "Programme ajusté chaque semaine",
-      "Échanges sur WhatsApp, réponse sous 24 h",
+      "Questionnaire de départ : objectifs, expérience, disponibilités, matériel et éventuelles limitations",
+      "Programme de musculation personnalisé et répartition des séances dans la semaine",
+      "Exercices, séries, répétitions, temps de repos et repères d'intensité (RIR / RPE)",
+      "Progression structurée sur 12 semaines, avec consignes d'exécution",
+      "Planification du cardio adaptée à vos objectifs et à vos capacités",
+      "Guide général d'information sur les compléments alimentaires",
+      "Programme remis au format numérique",
     ],
     steps: [
-      { label: "Bilan", text: "Un échange pour faire le point : niveau, matériel disponible, objectifs, contraintes." },
-      { label: "Programme", text: "Vous recevez votre programme détaillé, exercice par exercice, avec les charges cibles." },
-      { label: "Dimanche", text: "Vous envoyez votre bilan de la semaine : séances réalisées, chiffres, photos si vous le souhaitez." },
-      { label: "Ajustements", text: "Le programme de la semaine suivante est mis à jour à partir de votre bilan." },
+      { label: "Démarrage", text: "Questionnaire de départ : objectifs, expérience, disponibilités, matériel." },
+      { label: "Programme", text: "Vous recevez votre programme personnalisé au format numérique, avec les consignes d'exécution." },
+      { label: "12 semaines", text: "Vous suivez la progression prévue, semaine après semaine, en autonomie." },
     ],
     order: 1,
   },
   {
-    slug: "nutrition",
-    title: "Nutrition",
-    summary: "Accompagnement alimentaire avec Manon, nutritionniste, en complément de l'entraînement.",
-    audience: "Personnes qui s'entraînent sans savoir comment adapter leur alimentation à leur objectif.",
-    format: "en-ligne",
-    includes: ["Bilan alimentaire", "Recommandations adaptées à votre objectif", "Suivi à distance"],
-    order: 2,
-    // Hidden until Manon's qualification and the offer are confirmed (Q15)
-    visible: false,
-  },
-  {
-    slug: "pre-post-natal",
-    title: "Pré / post-natal",
-    summary: "Renforcement adapté pendant et après la grossesse, avec l'accord de votre médecin ou sage-femme.",
-    audience: "Futures et jeunes mamans souhaitant garder ou reprendre une activité encadrée.",
+    slug: "coaching-complet",
+    title: "Coaching complet",
+    summary: "Un accompagnement personnalisé sur 12 semaines : programme, suivi chaque semaine et une séance en présentiel par mois.",
+    audience: "Vous voulez progresser avec une programmation, un suivi et des échanges réguliers, débutant comme confirmé.",
     format: "hybride",
-    order: 3,
-    // Health-sensitive: hidden until the qualification and format are confirmed (Q18)
-    visible: false,
+    duration: "12 semaines",
+    includes: [
+      "Programme de musculation personnalisé, adapté à vos objectifs et à votre niveau",
+      "Planification du cardio individualisée",
+      "Guide général d'information sur les compléments alimentaires",
+      "Check-in chaque semaine : poids, ressenti, régularité et progression",
+      "Suivi des photos et des mensurations, si vous souhaitez les partager",
+      "Programme ajusté quand vos données de suivi le justifient",
+      "Échanges par message pendant tout le coaching, réponse sous 24 h",
+      "Une séance individuelle en présentiel par mois (3 sur 12 semaines), avec analyse de la technique",
+    ],
+    steps: [
+      { label: "Semaine 0", text: "Démarrage : questionnaire, objectifs, historique d'entraînement, photos et mesures facultatives, mise en place du programme." },
+      { label: "Chaque semaine", text: "Check-in : performances, récupération, régularité et difficultés rencontrées." },
+      { label: "Chaque mois", text: "Séance en présentiel : revue des mouvements et bilan intermédiaire." },
+      { label: "Semaine 12", text: "Bilan final et discussion des prochaines étapes." },
+    ],
+    order: 2,
   },
 ];
+
+// Offers seeded before 16/12/2026 that are no longer offered: hidden, and
+// deleted with --overwrite
+const retiredSlugs = ["coaching-en-ligne", "nutrition", "pre-post-natal"];
 
 const faqs = [
   {
@@ -114,14 +120,14 @@ const faqs = [
       "Mensurations détaillées, échange sur vos objectifs et votre historique, photo de départ si vous le souhaitez, puis une première prise en main en salle.",
   },
   {
-    question: "Comment se passe le coaching en ligne ?",
+    question: "Programme de musculation ou coaching complet ?",
     answer:
-      "Votre programme est dans un Google Sheets, on échange sur WhatsApp, vous faites votre bilan chaque dimanche et je réponds sous 24 h.",
+      "Le programme de musculation vous donne un plan personnalisé sur 12 semaines, que vous suivez en autonomie. Le coaching complet ajoute le suivi : check-in chaque semaine, programme ajusté selon vos données, échanges par message et une séance en présentiel par mois.",
   },
   {
-    question: "Faut-il un abonnement à une salle ?",
+    question: "Comment se passe le coaching complet ?",
     answer:
-      "Pour le coaching individuel, oui : les séances ont lieu en salle et l'accès reste à votre charge. Pour le coaching en ligne, le programme s'adapte au matériel dont vous disposez.",
+      "Votre programme est dans un Google Sheets, on échange sur WhatsApp, vous faites votre bilan chaque dimanche et je réponds sous 24 h.",
   },
   {
     question: "En combien de temps verrai-je des résultats ?",
@@ -143,14 +149,23 @@ const faqs = [
 ];
 
 // D18: no "years of experience", he is a new coach
-const metrics = [{ value: "24", unit: "h", label: "délai de réponse" }];
+// FAQ entries seeded before 16/12/2026 that no longer apply (gym membership is
+// not to be mentioned; "coaching en ligne" is now "coaching complet")
+const retiredQuestions = ["Faut-il un abonnement à une salle ?", "Comment se passe le coaching en ligne ?"];
 
-// Contact details confirmed by Umut on 23/11/2026; city and gym from his
-// answers to Q1/Q14 ("Bellegarde", "peut-être Profit Valserhône"), to check
+// Facts from his offers (D31), no result figure
+const metrics = [
+  { value: "12", unit: "sem.", label: "programme personnalisé" },
+  { value: "1", unit: "/ mois", label: "séance en présentiel" },
+  { value: "24", unit: "h", label: "délai de réponse" },
+  { value: "3", unit: "langues", label: "français · english · türkçe" },
+];
+
+// Contact details confirmed by Umut on 23/11/2026; area confirmed on
+// 16/12/2026. The gym is not to be named (D31).
 const siteSettings = {
-  city: "Bellegarde-sur-Valserine",
+  city: "Bellegarde-sur-Valserine · Pays de Gex · Genève",
   country: "France",
-  gym: "Profit Valserhône",
   phone: "06 31 76 49 99",
   email: "umut.coachsportif@gmail.com",
   hours: "lun–ven 09:00–18:00 · sam 09:00–15:00",
@@ -161,15 +176,23 @@ const socials = [
   { label: "TikTok", url: "https://www.tiktok.com/@umut.coachsportif" },
 ];
 
+// His own text, sent on 16/12/2026 in French and English (D31)
 const about = {
-  title: "Umut, coach musculation.",
+  title: "Pourquoi suis-je devenu coach\u202f?",
   text: [
-    "Je m'entraîne en musculation depuis plus de quatre ans. Ce qui m'a fait progresser, ce n'est pas la motivation du moment : c'est de noter mes séances, de mesurer et d'ajuster.",
-    "C'est cette méthode que je vous propose : un point de départ chiffré, un programme écrit pour vous et revu chaque semaine, et un suivi au kilo près.",
-    "Je coache en salle à Bellegarde-sur-Valserine et en ligne, en français, en turc ou en anglais. Débutant ou confirmé, on part de votre niveau réel.",
+    "Mon parcours dans le bodybuilding m'a appris que construire un meilleur physique ne se résume pas à soulever des poids. C'est aussi une question de discipline, de patience, de régularité et de volonté de devenir une meilleure version de soi-même.",
+    "Je suis devenu coach parce que je souhaite accompagner les autres dans ce parcours, en leur apportant les conseils, la structure et le soutien dont ils ont besoin.",
+    "Je crois que chaque personne est différente, avec ses propres objectifs, besoins et limites. C'est pourquoi je privilégie un accompagnement personnalisé plutôt que des solutions toutes faites.",
+    "Mon objectif n'est pas simplement d'aider les personnes à transformer leur physique, mais aussi à développer des habitudes durables, gagner en confiance, comprendre leur entraînement et obtenir des résultats sur le long terme.",
+    "Pas de raccourcis. Pas de promesses irréalistes. Juste un objectif clair, de la régularité et des progrès durables.",
+    "Build with Purpose.",
   ].join("\n\n"),
   tags: ["force", "prise-de-masse", "sèche"],
 };
+
+// Confirmed on 16/12/2026. No professional card, SIRET or insurance yet (his
+// Swiss business is to be created): left empty, those lines are not shown.
+const qualification = "Personal Trainer certifié EREPS niveau 4 · Coach plateau & small group";
 
 // Confirmed on 23/11/2026; VAT depends on his legal status (Q16), shown on the
 // site as [À CONFIRMER] until set in /admin › Mentions légales
@@ -186,10 +209,9 @@ const programmeTranslations: Record<string, { en: object; tr: object }> = {
   "coaching-individuel": {
     en: {
       title: "One-to-one coaching",
-      summary: "One-to-one sessions at the gym: technique, loads and progress closely tracked.",
+      summary: "One-to-one sessions: technique, loads and progress closely tracked.",
       audience: "Weight loss or gain, muscle gain, strength gain, posture. Beginners and experienced lifters alike.",
       duration: "45–75 min",
-      priceUnit: "session",
       includes: [
         "First session: full assessment, measurements and goals",
         "A programme written for you, adjusted every week",
@@ -206,10 +228,9 @@ const programmeTranslations: Record<string, { en: object; tr: object }> = {
     },
     tr: {
       title: "Birebir koçluk",
-      summary: "Salonda birebir seanslar: teknik, ağırlıklar ve ilerleme yakından takip edilir.",
+      summary: "Birebir seanslar: teknik, ağırlıklar ve ilerleme yakından takip edilir.",
       audience: "Kilo verme veya alma, kas kazanımı, kuvvet artışı, duruş. Yeni başlayanlar da deneyimli sporcular da.",
       duration: "45–75 dk",
-      priceUnit: "seans",
       includes: [
         "İlk seans: kapsamlı değerlendirme, ölçüler ve hedefler",
         "Size özel yazılan, her hafta güncellenen bir program",
@@ -225,72 +246,92 @@ const programmeTranslations: Record<string, { en: object; tr: object }> = {
       ],
     },
   },
-  "coaching-en-ligne": {
+  "programme-musculation": {
     en: {
-      title: "Online coaching",
-      summary: "A personalised programme, a check-in every Sunday, adjustments from a distance.",
-      audience: "Beginners and amateur athletes who train on their own and want structure and follow-up.",
-      duration: "weekly check-in",
-      priceUnit: "month",
+      title: "Strength training programme",
+      summary: "A personalised 12-week programme, with cardio planning, to train on your own.",
+      audience: "Self-reliant athletes who want a clear structure suited to their goals. No regular follow-up: no weekly check-in, ongoing messaging or in-person session.",
+      duration: "12 weeks",
       includes: [
-        "Starting assessment by video call or at the gym",
-        "A personalised programme in a Google Sheet",
-        "Check-in every Sunday: loads, measurements, how you feel",
-        "Programme adjusted every week",
-        "Chat on WhatsApp, reply within 24 h",
+        "Starting questionnaire: goals, experience, availability, equipment and any limitations",
+        "A personalised strength programme and your weekly session split",
+        "Exercises, sets, reps, rest times and intensity cues (RIR / RPE)",
+        "Structured progression over 12 weeks, with execution cues",
+        "Cardio planning suited to your goals and abilities",
+        "General information guide on supplements",
+        "Programme delivered in digital format",
       ],
       steps: [
-        { label: "Assessment", text: "A call to take stock: level, equipment available, goals, constraints." },
-        { label: "Programme", text: "You receive your detailed programme, exercise by exercise, with target loads." },
-        { label: "Sunday", text: "You send your weekly check-in: sessions done, numbers, photos if you wish." },
-        { label: "Adjustments", text: "Next week's programme is updated from your check-in." },
+        { label: "Start", text: "Starting questionnaire: goals, experience, availability, equipment." },
+        { label: "Programme", text: "You receive your personalised programme in digital format, with execution cues." },
+        { label: "12 weeks", text: "You follow the planned progression, week after week, on your own." },
       ],
     },
     tr: {
-      title: "Online koçluk",
-      summary: "Kişiye özel program, her pazar haftalık değerlendirme, uzaktan ayarlamalar.",
-      audience: "Tek başına antrenman yapan, bir çerçeve ve takip isteyen yeni başlayanlar ve amatör sporcular.",
-      duration: "haftalık değerlendirme",
-      priceUnit: "ay",
+      title: "Ağırlık antrenmanı programı",
+      summary: "Kendi başınıza antrenman yapmanız için, kardiyo planlamalı, 12 haftalık kişiye özel program.",
+      audience: "Hedeflerine uygun net bir yapı isteyen, kendi başına çalışabilen sporcular. Düzenli takip yok: haftalık değerlendirme, sürekli mesajlaşma veya yüz yüze seans içermez.",
+      duration: "12 hafta",
       includes: [
-        "Görüntülü görüşmeyle veya salonda başlangıç değerlendirmesi",
-        "Google Sheets'te kişiye özel program",
-        "Her pazar değerlendirme: ağırlıklar, ölçüler, hisler",
-        "Her hafta güncellenen program",
-        "WhatsApp üzerinden iletişim, 24 saat içinde yanıt",
+        "Başlangıç anketi: hedefler, deneyim, uygunluk, ekipman ve olası kısıtlamalar",
+        "Kişiye özel ağırlık programı ve seansların haftalık dağılımı",
+        "Egzersizler, setler, tekrarlar, dinlenme süreleri ve yoğunluk göstergeleri (RIR / RPE)",
+        "Uygulama talimatlarıyla 12 haftalık yapılandırılmış ilerleme",
+        "Hedeflerinize ve kapasitenize uygun kardiyo planlaması",
+        "Takviyeler hakkında genel bilgilendirme rehberi",
+        "Dijital formatta teslim edilen program",
       ],
       steps: [
-        { label: "Değerlendirme", text: "Durum tespiti için bir görüşme: seviye, mevcut ekipman, hedefler, kısıtlar." },
-        { label: "Program", text: "Hedef ağırlıklarla, egzersiz egzersiz detaylı programınızı alırsınız." },
-        { label: "Pazar", text: "Haftalık değerlendirmenizi gönderirsiniz: yapılan seanslar, rakamlar, isterseniz fotoğraflar." },
-        { label: "Ayarlamalar", text: "Sonraki haftanın programı değerlendirmenize göre güncellenir." },
+        { label: "Başlangıç", text: "Başlangıç anketi: hedefler, deneyim, uygunluk, ekipman." },
+        { label: "Program", text: "Uygulama talimatlarıyla birlikte kişiye özel programınızı dijital formatta alırsınız." },
+        { label: "12 hafta", text: "Planlanan ilerlemeyi hafta hafta, kendi başınıza uygularsınız." },
       ],
     },
   },
-  nutrition: {
+  "coaching-complet": {
     en: {
-      title: "Nutrition",
-      summary: "Nutrition support with Manon, nutritionist, alongside your training.",
-      audience: "People who train without knowing how to adapt their diet to their goal.",
-      includes: ["Diet assessment", "Recommendations suited to your goal", "Remote follow-up"],
+      title: "Full coaching",
+      summary: "Personalised 12-week coaching: programme, weekly follow-up and one in-person session a month.",
+      audience: "You want to progress with programming, follow-up and regular contact, whether beginner or experienced.",
+      duration: "12 weeks",
+      includes: [
+        "A personalised strength programme suited to your goals and level",
+        "Individual cardio planning",
+        "General information guide on supplements",
+        "Weekly check-in: weight, how you feel, consistency and progress",
+        "Photo and measurement tracking, if you wish to share them",
+        "Programme adjusted when your tracking data calls for it",
+        "Messaging throughout the coaching, reply within 24 h",
+        "One in-person session a month (3 over 12 weeks), with technique analysis",
+      ],
+      steps: [
+        { label: "Week 0", text: "Start: questionnaire, goals, training history, optional photos and measurements, programme set up." },
+        { label: "Every week", text: "Check-in: performance, recovery, consistency and difficulties." },
+        { label: "Every month", text: "In-person session: movement review and mid-point assessment." },
+        { label: "Week 12", text: "Final assessment and discussion of next steps." },
+      ],
     },
     tr: {
-      title: "Beslenme",
-      summary: "Antrenmanınıza ek olarak diyetisyen Manon ile beslenme desteği.",
-      audience: "Antrenman yapan ama beslenmesini hedefine göre nasıl ayarlayacağını bilmeyenler.",
-      includes: ["Beslenme değerlendirmesi", "Hedefinize uygun öneriler", "Uzaktan takip"],
-    },
-  },
-  "pre-post-natal": {
-    en: {
-      title: "Pre / postnatal",
-      summary: "Adapted strength training during and after pregnancy, with your doctor's or midwife's approval.",
-      audience: "Expecting and new mothers who want to keep up or resume a supervised activity.",
-    },
-    tr: {
-      title: "Doğum öncesi / sonrası",
-      summary: "Doktorunuzun veya ebenizin onayıyla, hamilelik sırasında ve sonrasında uyarlanmış kuvvet antrenmanı.",
-      audience: "Gözetimli bir aktiviteyi sürdürmek veya yeniden başlamak isteyen anne adayları ve yeni anneler.",
+      title: "Tam koçluk",
+      summary: "12 haftalık kişiye özel koçluk: program, haftalık takip ve ayda bir yüz yüze seans.",
+      audience: "Yeni başlayan veya deneyimli; programlama, takip ve düzenli iletişimle ilerlemek istiyorsunuz.",
+      duration: "12 hafta",
+      includes: [
+        "Hedeflerinize ve seviyenize uygun kişiye özel ağırlık programı",
+        "Kişiye özel kardiyo planlaması",
+        "Takviyeler hakkında genel bilgilendirme rehberi",
+        "Haftalık değerlendirme: kilo, hisler, düzenlilik ve ilerleme",
+        "Paylaşmak isterseniz fotoğraf ve ölçü takibi",
+        "Takip verileriniz gerektirdiğinde güncellenen program",
+        "Koçluk boyunca mesajlaşma, 24 saat içinde yanıt",
+        "Ayda bir birebir yüz yüze seans (12 haftada 3), teknik analiziyle",
+      ],
+      steps: [
+        { label: "Hafta 0", text: "Başlangıç: anket, hedefler, antrenman geçmişi, isteğe bağlı fotoğraf ve ölçüler, programın kurulması." },
+        { label: "Her hafta", text: "Değerlendirme: performans, toparlanma, düzenlilik ve yaşanan zorluklar." },
+        { label: "Her ay", text: "Yüz yüze seans: hareketlerin gözden geçirilmesi ve ara değerlendirme." },
+        { label: "Hafta 12", text: "Final değerlendirmesi ve sonraki adımların konuşulması." },
+      ],
     },
   },
 };
@@ -329,27 +370,28 @@ const faqTranslations: Record<string, { en: object; tr: object }> = {
         "Detaylı ölçüler, hedefleriniz ve geçmişiniz üzerine bir konuşma, isterseniz başlangıç fotoğrafı, ardından salonda ilk uygulama.",
     },
   },
-  "Comment se passe le coaching en ligne ?": {
+  "Programme de musculation ou coaching complet ?": {
     en: {
-      question: "How does online coaching work?",
-      answer: "Your programme is in a Google Sheet, we chat on WhatsApp, you send your check-in every Sunday and I reply within 24 h.",
+      question: "Training programme or full coaching?",
+      answer:
+        "The training programme gives you a personalised 12-week plan that you follow on your own. Full coaching adds the follow-up: a weekly check-in, a programme adjusted to your data, messaging and one in-person session a month.",
     },
     tr: {
-      question: "Online koçluk nasıl işliyor?",
+      question: "Antrenman programı mı, tam koçluk mu?",
       answer:
-        "Programınız bir Google Sheets dosyasında, WhatsApp'tan yazışırız, her pazar değerlendirmenizi gönderirsiniz ve 24 saat içinde yanıt veririm.",
+        "Antrenman programı, kendi başınıza uyguladığınız 12 haftalık kişiye özel bir plan sunar. Tam koçluk buna takibi ekler: haftalık değerlendirme, verilerinize göre güncellenen program, mesajlaşma ve ayda bir yüz yüze seans.",
     },
   },
-  "Faut-il un abonnement à une salle ?": {
+  "Comment se passe le coaching complet ?": {
     en: {
-      question: "Do I need a gym membership?",
+      question: "How does full coaching work?",
       answer:
-        "For one-to-one coaching, yes: sessions take place at the gym and access is at your expense. For online coaching, the programme adapts to the equipment you have.",
+        "Over 12 weeks: a start (questionnaire, goals, programme), a check-in every week, an in-person session every month and a final assessment. We keep in touch by message and I reply within 24 h.",
     },
     tr: {
-      question: "Salon üyeliği gerekiyor mu?",
+      question: "Tam koçluk nasıl işliyor?",
       answer:
-        "Birebir koçluk için evet: seanslar salonda yapılır ve salon erişimi size aittir. Online koçlukta program, elinizdeki ekipmana göre uyarlanır.",
+        "12 hafta boyunca: bir başlangıç (anket, hedefler, program), her hafta bir değerlendirme, her ay yüz yüze bir seans ve bir final değerlendirmesi. Mesajla iletişimde kalırız, 24 saat içinde yanıt veririm.",
     },
   },
   "En combien de temps verrai-je des résultats ?": {
@@ -381,11 +423,14 @@ const faqTranslations: Record<string, { en: object; tr: object }> = {
 const settingsTranslations = {
   en: {
     hours: "Mon–Fri 09:00–18:00 · Sat 09:00–15:00",
-    aboutTitle: "Umut, strength coach.",
+    aboutTitle: "Why I became a coach",
     aboutText: [
-      "I have been strength training for more than four years. What made me progress was not the motivation of the moment: it was logging my sessions, measuring and adjusting.",
-      "That is the method I offer you: a measured starting point, a programme written for you and reviewed every week, and progress tracked to the kilo.",
-      "I coach at the gym in Bellegarde-sur-Valserine and online, in French, Turkish or English. Beginner or experienced, we start from your real level.",
+      "My journey in bodybuilding has taught me that building a better physique is about much more than lifting weights. It's about discipline, patience, consistency, and learning to become a better version of yourself.",
+      "I became a coach because I want to help others experience that journey with the right guidance, structure, and support.",
+      "I believe that every individual has different goals, needs, and limitations. That's why I focus on personalized coaching rather than one-size-fits-all solutions.",
+      "My goal isn't simply to help people change their bodies. It's to help them build sustainable habits, develop confidence, understand their training, and achieve progress they can maintain for life.",
+      "No shortcuts. No unrealistic promises. Just a clear purpose, consistent effort, and long-term progress.",
+      "Build with Purpose.",
     ].join("\n\n"),
     aboutTags: ["strength", "muscle-gain", "cutting"],
     pricingTerms: [
@@ -394,15 +439,24 @@ const settingsTranslations = {
       "Free cancellation up to 24 h before, otherwise the session is due",
       "Payment in cash or by bank transfer",
     ],
-    metrics: [{ value: "24", unit: "h", label: "reply time" }],
+    metrics: [
+      { value: "12", unit: "wks", label: "personalised programme" },
+      { value: "1", unit: "/ month", label: "in-person session" },
+      { value: "24", unit: "h", label: "reply time" },
+      { value: "3", unit: "languages", label: "français · english · türkçe" },
+    ],
   },
   tr: {
     hours: "Pzt–Cum 09:00–18:00 · Cmt 09:00–15:00",
-    aboutTitle: "Umut, fitness koçu.",
+    // Translated by the developer from his French and English text: to check with him
+    aboutTitle: "Neden koç oldum?",
     aboutText: [
-      "Dört yılı aşkın süredir ağırlık antrenmanı yapıyorum. Beni ilerleten anlık motivasyon değil; seanslarımı kaydetmek, ölçmek ve ayarlamaktı.",
-      "Size sunduğum yöntem de bu: ölçülmüş bir başlangıç noktası, size özel yazılan ve her hafta gözden geçirilen bir program, kilosu kilosuna takip edilen bir ilerleme.",
-      "Bellegarde-sur-Valserine'de salonda ve online olarak, Fransızca, Türkçe veya İngilizce koçluk yapıyorum. Yeni başlayan ya da deneyimli, gerçek seviyenizden başlıyoruz.",
+      "Vücut geliştirmedeki yolculuğum bana daha iyi bir fiziğe sahip olmanın ağırlık kaldırmaktan çok daha fazlası olduğunu öğretti. Bu aynı zamanda disiplin, sabır, düzenlilik ve kendinin daha iyi bir versiyonu olma isteğiyle ilgili.",
+      "Koç oldum çünkü başkalarına bu yolculukta ihtiyaç duydukları rehberliği, yapıyı ve desteği sunarak eşlik etmek istiyorum.",
+      "Her insanın kendi hedefleri, ihtiyaçları ve sınırları olduğuna inanıyorum. Bu yüzden herkese uyan hazır çözümler yerine kişiye özel bir koçluğu tercih ediyorum.",
+      "Amacım yalnızca insanların vücutlarını dönüştürmelerine yardım etmek değil; aynı zamanda kalıcı alışkanlıklar edinmelerine, özgüven kazanmalarına, antrenmanlarını anlamalarına ve uzun vadeli sonuçlar elde etmelerine yardımcı olmak.",
+      "Kestirme yol yok. Gerçekçi olmayan vaatler yok. Sadece net bir hedef, düzenlilik ve kalıcı ilerleme.",
+      "Build with Purpose.",
     ].join("\n\n"),
     aboutTags: ["kuvvet", "kas-kazanımı", "definasyon"],
     pricingTerms: [
@@ -411,7 +465,12 @@ const settingsTranslations = {
       "24 saat öncesine kadar ücretsiz iptal, sonrasında seans ücreti alınır",
       "Nakit veya banka havalesiyle ödeme",
     ],
-    metrics: [{ value: "24", unit: "sa", label: "yanıt süresi" }],
+    metrics: [
+      { value: "12", unit: "hafta", label: "kişiye özel program" },
+      { value: "1", unit: "/ ay", label: "yüz yüze seans" },
+      { value: "24", unit: "sa", label: "yanıt süresi" },
+      { value: "3", unit: "dil", label: "français · english · türkçe" },
+    ],
   },
 };
 
@@ -439,6 +498,18 @@ const run = async () => {
       translated += filled.modifiedCount;
     }
   }
+  const retired = overwrite
+    ? await Programme.deleteMany({ slug: { $in: retiredSlugs } })
+    : await Programme.updateMany({ slug: { $in: retiredSlugs } }, { $set: { visible: false } });
+  const retiredCount = "deletedCount" in retired ? retired.deletedCount : retired.modifiedCount;
+  // The first seed's one-to-one offer, still untouched: new title, no price
+  // (Umut shows no prices, D31). An offer he renamed or priced is left alone.
+  const oldOneToOne = await Programme.updateOne(
+    { slug: "coaching-individuel", title: "Coaching individuel", priceFrom: 80 },
+    { $set: { title: "Coaching one to one" }, $unset: { priceFrom: "" } },
+  );
+  if (oldOneToOne.modifiedCount) console.log("Programmes: first-seed one-to-one offer renamed, price removed");
+  if (retiredCount) console.log(`Programmes: ${retiredCount} retired offer(s) ${overwrite ? "deleted" : "hidden"}`);
   if (translated) console.log(`Programmes: English and Turkish added to ${translated}`);
   console.log(`Programmes: ${created} created, ${programmes.length - created} ${overwrite ? "reset" : "already there"}`);
 
@@ -454,6 +525,11 @@ const run = async () => {
       translated += filled.modifiedCount;
     }
   }
+  const oldFaqs = overwrite
+    ? await Faq.deleteMany({ question: { $in: retiredQuestions } })
+    : await Faq.updateMany({ question: { $in: retiredQuestions } }, { $set: { visible: false } });
+  const oldCount = "deletedCount" in oldFaqs ? oldFaqs.deletedCount : oldFaqs.modifiedCount;
+  if (oldCount) console.log(`FAQ: ${oldCount} outdated question(s) ${overwrite ? "deleted" : "hidden"}`);
   if (translated) console.log(`FAQ: English and Turkish added to ${translated}`);
   console.log(`FAQ: ${created} created, ${faqs.length - created} ${overwrite ? "reset" : "already there"}`);
 
@@ -467,18 +543,27 @@ const run = async () => {
       filled.push(field);
     }
   };
-  for (const [field, value] of Object.entries(siteSettings)) fill(field, value, !settings.get(field));
-  fill("metrics", metrics, settings.metrics.length === 0);
+  // A field still holding the first draft of an earlier seed counts as empty:
+  // Umut's answers of 16/12/2026 replace it (D31), his own edits are kept
+  const draft = (field: string, ...starts: string[]) => {
+    const value = settings.get(field);
+    return typeof value === "string" && starts.some((start) => value.startsWith(start));
+  };
+  for (const [field, value] of Object.entries(siteSettings)) fill(field, value, !settings.get(field) || draft(field, "Bellegarde-sur-Valserine"));
+  if (draft("gym", "Profit Valserhône")) fill("gym", "", true);
+  fill("metrics", metrics, settings.metrics.length < 2);
   fill(
     "socials",
     socials,
     settings.socials.every((s) => !s.url),
   );
-  fill("about.title", about.title, !settings.about?.title);
-  fill("about.text", about.text, !settings.about?.text);
+  const oldAbout = draft("about.text", "Je m'entraîne en musculation depuis");
+  fill("about.title", about.title, !settings.about?.title || oldAbout);
+  fill("about.text", about.text, !settings.about?.text || oldAbout);
   fill("about.tags", about.tags, !settings.about?.tags.length);
   fill("pricingTerms", pricingTerms, !settings.pricingTerms?.length);
-  fill("i18n", settingsTranslations, !settings.get("i18n.en.aboutText"));
+  fill("legal.qualification", qualification, !settings.legal?.qualification);
+  fill("i18n", settingsTranslations, !settings.get("i18n.en.aboutText") || oldAbout);
   await settings.save();
   console.log(filled.length ? `Settings: ${overwrite ? "set" : "filled"} ${filled.join(", ")}` : "Settings: already filled in");
 

@@ -1,28 +1,55 @@
 ---
-import Button from "@/components/ui/Button.astro";
-import Field from "@/components/ui/Field.astro";
+import AdminField from "@/components/admin/AdminField.astro";
+import AdminIcon from "@/components/admin/AdminIcon.astro";
 import AdminLayout from "@/layouts/AdminLayout.astro";
 
 export const prerender = true;
 ---
 
 <AdminLayout title="Connexion" bare>
-  <div class="mx-auto flex max-w-md flex-col gap-8">
-    <div class="flex flex-col gap-2">
-      <h1 class="text-h2">Connexion</h1>
-      <p class="text-mesure">Espace réservé à Umut : programmes, tarifs, FAQ, photos et messages.</p>
+  <div class="admin-login">
+    <p class="admin-brand admin-login__brand">
+      umut<span class="admin-brand__dot">.</span>
+      <span class="admin-brand__tag">mon site</span>
+    </p>
+    <div class="admin-login__card">
+      <span class="admin-bubble admin-bubble--xl admin-bubble--primary admin-login__wave" aria-hidden="true">👋</span>
+      <div class="admin-login__intro">
+        <h1 class="admin-login__title">Bienvenue !</h1>
+        <p class="admin-login__lead">Connectez-vous pour modifier votre site : textes, services, photos, vidéos et messages.</p>
+      </div>
+      <form data-login class="admin-login__form" novalidate>
+        <AdminField
+          label="Votre e-mail ou identifiant"
+          name="identifier"
+          id="login-identifier"
+          autocomplete="username"
+          required
+        />
+        <AdminField
+          label="Votre mot de passe"
+          name="password"
+          id="login-password"
+          type="password"
+          autocomplete="current-password"
+          required
+        />
+        <div data-error role="alert" class="admin-alert admin-alert--error empty:hidden"></div>
+        <button type="submit" class="admin-btn admin-btn--primary admin-btn--lg admin-btn--block">
+          Me connecter
+          <AdminIcon name="arrowRight" />
+        </button>
+      </form>
+      <p class="admin-help admin-login__help">
+        Mot de passe oublié ? Demandez à votre développeur de vous en créer un nouveau.
+      </p>
     </div>
-    <form data-login class="card flex flex-col gap-6 p-6" novalidate>
-      <Field label="E-mail ou identifiant" name="identifier" autocomplete="username" required />
-      <Field label="Mot de passe" name="password" type="password" autocomplete="current-password" required />
-      <p data-error role="alert" class="font-mono text-small text-danger empty:hidden"></p>
-      <Button type="submit">Se connecter</Button>
-    </form>
   </div>
 </AdminLayout>
 
 <script>
   import { api, errorText, getToken, setToken } from "@/scripts/admin/api";
+  import { clearError, showError } from "@/scripts/admin/feedback";
 
   // Only paths inside /admin, so the link can't send the user elsewhere
   const next = () => {
@@ -37,7 +64,7 @@ export const prerender = true;
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
-    error.textContent = "";
+    clearError(error);
     if (!form.reportValidity()) return;
     const data = new FormData(form);
     const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]');
@@ -50,7 +77,7 @@ export const prerender = true;
       setToken(token);
       location.replace(next());
     } catch (err) {
-      error.textContent = errorText(err);
+      showError(error, errorText(err));
     } finally {
       if (submit) submit.disabled = false;
     }

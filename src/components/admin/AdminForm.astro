@@ -1,140 +1,86 @@
 ---
 // Renders the controls of an /admin form from its field list
-// (src/lib/admin/schemas.ts). Values are filled in and read back by
-// src/scripts/admin/form.ts, using each control's `name`.
-import Field from "@/components/ui/Field.astro";
+// (src/lib/admin/schemas.ts): one card per `group`, and the English / Turkish
+// fields in a closed « Traductions (facultatif) » box so they don't get in
+// the way. Values are filled in and read back by src/scripts/admin/form.ts,
+// using each control's `name`, so the order on screen doesn't matter.
 import type { FieldDef } from "@/lib/admin/schemas";
+import AdminFieldControl from "./AdminFieldControl.astro";
+import AdminIcon from "./AdminIcon.astro";
 
 interface Props {
   fields: FieldDef[];
   /** Prefix for ids, so two forms on one page don't clash */
   idPrefix: string;
+  /** Level of the card headings: 2 on a page, 3 inside the editing window */
+  headingLevel?: 2 | 3;
 }
 
-const { fields, idPrefix } = Astro.props;
+const { fields, idPrefix, headingLevel = 2 } = Astro.props;
 const idOf = (name: string) => `${idPrefix}-${name.replace(/\./g, "-")}`;
+const Heading = headingLevel === 2 ? "h2" : "h3";
+const Sub = headingLevel === 2 ? "h3" : "h4";
+
+type Group = { title?: string | undefined; text?: string | undefined; fields: FieldDef[] };
+const groups: Group[] = [];
+for (const field of fields.filter((f) => !f.lang)) {
+  const current = groups.at(-1);
+  if (field.group || !current) groups.push({ title: field.group?.title, text: field.group?.text, fields: [field] });
+  else current.fields.push(field);
+}
+
+const languages = [
+  { lang: "en", label: "Anglais", text: "Pour la version anglaise du site (/en)." },
+  { lang: "tr", label: "Turc", text: "Pour la version turque du site (/tr)." },
+]
+  .map((language) => ({ ...language, fields: fields.filter((f) => f.lang === language.lang) }))
+  .filter((language) => language.fields.length > 0);
 ---
 
-<div class="flex flex-col gap-6">
-  {fields.map((field) => {
-    const id = idOf(field.name);
-    switch (field.kind) {
-      case "checkbox":
-        return (
-          <div class="flex flex-col gap-1.5" data-kind="checkbox">
-            <label for={id} class="flex min-h-11 cursor-pointer items-center gap-3 text-small">
-              <input
-                id={id}
-                type="checkbox"
-                name={field.name}
-                required={field.required}
-                class="size-5 shrink-0 rounded-none accent-cobalt-500"
-                aria-describedby={field.help ? `${id}-help` : undefined}
-              />
-              <span>
-                {field.label}
-                {field.required && <span aria-hidden="true"> *</span>}
-              </span>
-            </label>
-            {field.help && (
-              <p id={`${id}-help`} class="font-mono text-micro text-mesure">
-                {field.help}
-              </p>
-            )}
-          </div>
-        );
-      case "image":
-        return (
-          <fieldset class="flex flex-col gap-3 border border-line p-4" data-image={field.name}>
-            <legend class="label-mono px-1 text-graphite">{field.label}</legend>
-            <input type="hidden" name={`${field.name}.url`} />
-            <div class="flex flex-wrap items-start gap-4">
-              <div class="flex size-32 shrink-0 items-center justify-center border border-line bg-subtle">
-                <img data-image-preview alt="" class="hidden size-full object-cover" width="128" height="128" />
-                <span data-image-empty class="font-mono text-micro text-mesure">
-                  aucune photo
-                </span>
-              </div>
-              <div class="flex flex-col gap-2">
-                <label class="inline-flex min-h-11 cursor-pointer items-center border border-graphite bg-white px-4 font-mono text-small text-graphite hover:bg-graphite hover:text-white focus-within:outline-2 focus-within:outline-cobalt-500">
-                  Choisir une photo
-                  <input
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp,image/avif,image/heic,image/heif"
-                    class="sr-only"
-                    data-image-file
-                  />
-                </label>
-                <button type="button" class="min-h-11 text-left font-mono text-small text-mesure underline" data-image-remove>
-                  Retirer la photo
-                </button>
-                <p class="font-mono text-micro text-mesure" data-image-status role="status" />
-              </div>
+<div class="admin-form">
+  {groups.map((group) => (
+    <section class="admin-form-card">
+      {group.title && (
+        <div class="admin-form-card__head">
+          <Heading class="admin-form-card__title">{group.title}</Heading>
+          {group.text && <p class="admin-form-card__text">{group.text}</p>}
+        </div>
+      )}
+      <div class="admin-form-card__fields">
+        {group.fields.map((field) => (
+          <AdminFieldControl field={field} id={idOf(field.name)} />
+        ))}
+      </div>
+    </section>
+  ))}
+
+  {languages.length > 0 && (
+    <details class="admin-translations">
+      <summary class="admin-translations__summary">
+        <span class="admin-bubble admin-bubble--primary">
+          <AdminIcon name="globe" />
+        </span>
+        <span class="admin-translations__label">
+          <span class="admin-translations__title">Traductions (facultatif)</span>
+          <span class="admin-translations__text">
+            Pour les visiteurs anglais et turcs. Laissé vide, le texte français s’affiche : vous pouvez ignorer cette partie.
+          </span>
+        </span>
+        <AdminIcon name="down" class="admin-icon admin-translations__chevron" />
+      </summary>
+      <div class="admin-translations__body">
+        {languages.map((language) => (
+          <section class="admin-translations__lang">
+            <Sub class="admin-translations__lang-title">{language.label}</Sub>
+            <p class="admin-help">{language.text}</p>
+            <div class="admin-form-card__fields">
+              {language.fields.map((field) => (
+                <AdminFieldControl field={field} id={idOf(field.name)} />
+              ))}
             </div>
-            <Field
-              label="Description de la photo (alt)"
-              name={`${field.name}.alt`}
-              id={`${id}-alt`}
-              help={field.help ?? "Ce que montre la photo, pour les lecteurs d'écran et Google."}
-            />
-          </fieldset>
-        );
-      case "video":
-        return (
-          <fieldset class="flex flex-col gap-3 border border-line p-4" data-video={field.name}>
-            <legend class="label-mono px-1 text-graphite">{field.label}</legend>
-            <input type="hidden" name={`${field.name}.url`} />
-            <input type="hidden" name={`${field.name}.poster`} />
-            <input type="hidden" name={`${field.name}.width`} />
-            <input type="hidden" name={`${field.name}.height`} />
-            <div class="flex flex-wrap items-start gap-4">
-              <div class="flex h-48 w-32 shrink-0 items-center justify-center border border-line bg-subtle">
-                <video data-video-preview class="hidden size-full object-cover" muted loop playsinline controls preload="metadata" />
-                <span data-video-empty class="px-2 text-center font-mono text-micro text-mesure">
-                  aucune vidéo
-                </span>
-              </div>
-              <div class="flex flex-col gap-2">
-                <label class="inline-flex min-h-11 cursor-pointer items-center border border-graphite bg-white px-4 font-mono text-small text-graphite hover:bg-graphite hover:text-white focus-within:outline-2 focus-within:outline-cobalt-500">
-                  Choisir une vidéo
-                  <input type="file" accept="video/mp4,video/quicktime,video/webm,video/x-m4v,video/3gpp" class="sr-only" data-video-file />
-                </label>
-                <button type="button" class="min-h-11 text-left font-mono text-small text-mesure underline" data-video-remove>
-                  Retirer la vidéo
-                </button>
-                <p class="max-w-[36ch] font-mono text-micro text-mesure" data-video-status role="status" />
-              </div>
-            </div>
-            {field.help && <p class="font-mono text-micro text-mesure">{field.help}</p>}
-          </fieldset>
-        );
-      case "textarea":
-      case "lines":
-      case "rows":
-        return (
-          <Field
-            as="textarea"
-            label={field.label}
-            name={field.name}
-            id={id}
-            help={field.help}
-            required={field.kind === "textarea" ? field.required : false}
-            rows={field.rows ?? 4}
-          />
-        );
-      case "select":
-        return <Field as="select" label={field.label} name={field.name} id={id} help={field.help} options={field.options} />;
-      default:
-        return (
-          <Field
-            label={field.label}
-            name={field.name}
-            id={id}
-            type={field.kind}
-            help={field.help}
-            required={"required" in field ? field.required : false}
-          />
-        );
-    }
-  })}
+          </section>
+        ))}
+      </div>
+    </details>
+  )}
 </div>

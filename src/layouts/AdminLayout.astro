@@ -1,7 +1,12 @@
 ---
 // Layout of /admin: not indexed, no public header or footer. Pages are
 // static shells; their data comes from the API in the browser, after login.
+// Its own friendly look (D34, docs/03-design-system.md §10): sidebar on
+// desktop, « Menu » button on mobile, styles in src/styles/admin.css.
+import AdminIcon from "@/components/admin/AdminIcon.astro";
+import { adminSections } from "@/lib/admin/sections";
 import "@/styles/global.css";
+import "@/styles/admin.css";
 
 interface Props {
   title: string;
@@ -10,96 +15,183 @@ interface Props {
 }
 
 const { title, bare = false } = Astro.props;
-const path = Astro.url.pathname.replace(/\/$/, "");
-
+const path = Astro.url.pathname.replace(/\/$/, "") || "/";
 const nav = [
-  { href: "/admin", label: "Messages" },
-  { href: "/admin/programmes", label: "Programmes & tarifs" },
-  { href: "/admin/faq", label: "FAQ" },
-  { href: "/admin/temoignages", label: "Témoignages" },
-  { href: "/admin/photos", label: "Photos" },
-  { href: "/admin/videos", label: "Vidéos" },
-  { href: "/admin/infos", label: "Infos du site" },
-  { href: "/admin/mentions-legales", label: "Mentions légales" },
+  { key: "home", href: "/admin", label: "Accueil", hint: "Le point de départ", icon: "home" as const, color: "primary" },
+  ...adminSections,
 ];
 ---
 
 <!doctype html>
-<html lang="fr">
+<html lang="fr" class="admin-html">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title} — admin umut.</title>
+    <title>{title} — mon site umut.</title>
     <meta name="robots" content="noindex, nofollow" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   </head>
-  <body>
-    <a
-      href="#contenu"
-      class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-graphite focus:px-4 focus:py-3 focus:text-white"
-    >
-      Aller au contenu
-    </a>
-    <header class="border-b border-line bg-white">
-      <div class="container-site flex flex-col gap-3 py-4">
-        <div class="flex items-center justify-between gap-4">
-          <p class="flex items-baseline gap-3">
-            <span class="text-h3 font-bold">
-              umut<span class="brand-dot">.</span>
-            </span>
-            <span class="font-mono text-label text-mesure uppercase">admin</span>
-          </p>
-          {!bare && (
-            <div class="flex items-center gap-2">
-              <a href="/" class="hidden min-h-11 items-center px-2 font-mono text-small whitespace-nowrap text-graphite sm:inline-flex">
-                Voir le site
+  <body class:list={["admin", bare && "admin--bare"]}>
+    <a href="#contenu" class="admin-skip">Aller au contenu</a>
+
+    {
+      !bare && (
+        <>
+          <header class="admin-topbar">
+            <a href="/admin" class="admin-brand">
+              umut<span class="admin-brand__dot">.</span>
+              <span class="admin-brand__tag">mon site</span>
+            </a>
+            <button
+              type="button"
+              class="admin-btn admin-btn--secondary admin-topbar__menu"
+              data-menu-button
+              aria-expanded="false"
+              aria-controls="admin-sidebar"
+            >
+              <span data-menu-open-icon>
+                <AdminIcon name="menu" />
+              </span>
+              <span data-menu-close-icon hidden>
+                <AdminIcon name="close" />
+              </span>
+              Menu
+            </button>
+          </header>
+
+          <aside id="admin-sidebar" class="admin-sidebar" data-sidebar aria-label="Menu de l’administration">
+            <a href="/admin" class="admin-brand admin-sidebar__brand">
+              umut<span class="admin-brand__dot">.</span>
+              <span class="admin-brand__tag">mon site</span>
+            </a>
+            <nav aria-label="Rubriques">
+              <ul class="admin-nav">
+                {nav.map((item) => {
+                  const active = path === item.href || (item.href !== "/admin" && path.startsWith(`${item.href}/`));
+                  return (
+                    <li>
+                      <a
+                        href={item.href}
+                        class:list={["admin-nav__link", active && "is-active"]}
+                        aria-current={active ? "page" : undefined}
+                      >
+                        <span class={`admin-bubble admin-bubble--${item.color}`}>
+                          <AdminIcon name={item.icon} />
+                        </span>
+                        <span class="admin-nav__text">
+                          <span class="admin-nav__label">
+                            {item.label}
+                            {item.key === "messages" && (
+                              <span class="admin-badge" data-unread-badge hidden>
+                                <span data-unread-count>0</span>
+                                <span class="sr-only">non lu(s)</span>
+                              </span>
+                            )}
+                          </span>
+                          <span class="admin-nav__hint">{item.hint}</span>
+                        </span>
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            </nav>
+            <div class="admin-sidebar__foot">
+              <a href="/" target="_blank" rel="noopener" class="admin-btn admin-btn--secondary admin-btn--block">
+                <AdminIcon name="external" />
+                Voir mon site
+                <span class="sr-only">(s’ouvre dans un nouvel onglet)</span>
               </a>
-              <button
-                type="button"
-                data-logout
-                class="inline-flex min-h-11 items-center border border-line bg-white px-3 font-mono text-small whitespace-nowrap text-graphite hover:border-graphite"
-              >
+              <button type="button" data-logout class="admin-btn admin-btn--ghost admin-btn--block">
+                <AdminIcon name="logout" />
                 Se déconnecter
               </button>
             </div>
-          )}
-        </div>
-        {!bare && (
-          <nav aria-label="Administration">
-            <ul class="flex flex-wrap gap-x-5 gap-y-1 font-mono text-small">
-              {nav.map((item) => {
-                const active = path === item.href;
-                return (
-                  <li>
-                    <a
-                      href={item.href}
-                      aria-current={active ? "page" : undefined}
-                      class:list={[
-                        "inline-flex min-h-11 items-center no-underline hover:underline",
-                        active ? "text-cobalt-500" : "text-graphite hover:text-graphite",
-                      ]}
-                    >
-                      {item.label}
-                    </a>
-                  </li>
-                );
-              })}
-            </ul>
-          </nav>
-        )}
-      </div>
-    </header>
-    <main id="contenu" class="container-site py-10 lg:py-14">
+          </aside>
+        </>
+      )
+    }
+
+    <main id="contenu" class="admin-main" tabindex="-1">
       <slot />
     </main>
+
+    <div class="admin-toasts" data-toasts aria-live="polite"></div>
   </body>
 </html>
 
 <script>
-  import { LOGIN_PATH, clearToken } from "@/scripts/admin/api";
+  import { LOGIN_PATH, api, clearToken, getToken } from "@/scripts/admin/api";
+  import { setupTips } from "@/scripts/admin/tips";
+
+  setupTips();
 
   document.querySelector("[data-logout]")?.addEventListener("click", () => {
     clearToken();
     location.assign(LOGIN_PATH);
   });
+
+  // ---- Mobile menu: « Menu » opens the sidebar over the page. Escape closes
+  // it, Tab stays inside while it is open, aria-expanded tells its state.
+  const button = document.querySelector<HTMLButtonElement>("[data-menu-button]");
+  const sidebar = document.querySelector<HTMLElement>("[data-sidebar]");
+  const mobile = window.matchMedia("(max-width: 63.99rem)");
+
+  const setOpen = (open: boolean, returnFocus = true) => {
+    if (!button || !sidebar) return;
+    button.setAttribute("aria-expanded", String(open));
+    sidebar.toggleAttribute("data-open", open);
+    document.body.classList.toggle("admin--menu-open", open);
+    button.querySelector<HTMLElement>("[data-menu-open-icon]")?.toggleAttribute("hidden", open);
+    button.querySelector<HTMLElement>("[data-menu-close-icon]")?.toggleAttribute("hidden", !open);
+    if (open) sidebar.querySelector<HTMLElement>("a, button")?.focus();
+    else if (returnFocus) button.focus();
+  };
+
+  button?.addEventListener("click", () => setOpen(button.getAttribute("aria-expanded") !== "true"));
+
+  document.addEventListener("keydown", (event) => {
+    if (!button || !sidebar || button.getAttribute("aria-expanded") !== "true") return;
+    if (event.key === "Escape") {
+      setOpen(false);
+      return;
+    }
+    if (event.key !== "Tab") return;
+    const focusables = [button, ...sidebar.querySelectorAll<HTMLElement>("a[href], button:not([disabled])")];
+    const first = focusables[0] as HTMLElement;
+    const last = focusables[focusables.length - 1] as HTMLElement;
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  });
+
+  // Back to a wide screen: the sidebar is always there, the menu state resets
+  mobile.addEventListener("change", () => setOpen(false, false));
+
+  // ---- Unread messages badge. The Messages screen sends « admin:unread »
+  // after each change, so the number stays right without reloading.
+  const showUnread = (count: number) => {
+    const badge = document.querySelector<HTMLElement>("[data-unread-badge]");
+    const number = document.querySelector<HTMLElement>("[data-unread-count]");
+    if (!badge || !number) return;
+    number.textContent = String(count);
+    badge.hidden = count === 0;
+  };
+  document.addEventListener("admin:unread", (event) => showUnread((event as CustomEvent<number>).detail));
+
+  if (getToken() && sidebar) {
+    api<{ read: boolean }[]>("/messages")
+      .then((messages) => {
+        const count = messages.filter((m) => !m.read).length;
+        showUnread(count);
+        document.dispatchEvent(new CustomEvent("admin:unread-loaded", { detail: count }));
+      })
+      .catch(() => {
+        // The badge is a bonus: the page itself reports any problem
+      });
+  }
 </script>

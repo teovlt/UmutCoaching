@@ -15,7 +15,7 @@ export default defineConfig({
   trailingSlash: "never",
   integrations: [
     sitemap({
-      filter: (page) => !/\/(styleguide|admin)(\/|$)/.test(page),
+      filter: (page) => !/\/(styleguide|admin|tarifs|dev)(\/|$)/.test(page),
     }),
   ],
   vite: {

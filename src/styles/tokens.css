@@ -38,6 +38,8 @@
   --color-success: #1f7a4d; /* « places dispo » (5,3:1 sur blanc)          */
   --color-warning: #8a5a00; /* « dernières places » (5,9:1)                */
   --color-danger: #b3261e; /* erreurs de formulaire (6,5:1)               */
+  /* Étoiles des avis (D35) : décoratives, la note est aussi dite en texte */
+  --color-star: #f5b400;
 
   /* ---- Typographie ----------------------------------------------------- */
   --font-sans: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
@@ -96,6 +98,45 @@
       stroke-dashoffset: 0;
     }
   }
+}
+
+/* ==========================================================================
+   Admin (/admin uniquement, D34 · docs/03-design-system.md §10)
+   `static` : variables toujours émises, car src/styles/admin.css les lit en
+   var() hors de Tailwind. Ne JAMAIS les utiliser sur le site public.
+   ========================================================================== */
+@theme static {
+  /* ---- Admin (/admin uniquement, D34) ------------------------------------
+     Palette volontairement séparée de la marque : back-office d'Umut, gai et
+     lisible. Jamais utilisée sur le site public. Pour chaque couleur :
+     vive = aplat décoratif (texte foncé dessus), -tint = fond clair,
+     -ink = texte lisible sur -tint et sur blanc (≥ 6:1). */
+  --color-admin-bg: #f6f7fb; /* fond de page                                */
+  --color-admin-surface: #ffffff; /* cartes, barre latérale, champs           */
+  --color-admin-border: #e3e6ef; /* bordures de carte (déco)                  */
+  --color-admin-field: #8b93a7; /* bordure des champs (3,1:1 sur blanc)      */
+  --color-admin-text: #1f2433; /* texte (14,4:1 sur fond)                   */
+  --color-admin-soft: #525a6e; /* texte secondaire (6,4:1 sur fond)         */
+  --color-admin-primary: #4f46e5; /* boutons principaux (blanc dessus 6,3:1) */
+  --color-admin-primary-hover: #4338ca;
+  --color-admin-primary-tint: #eef2ff;
+  --color-admin-primary-ink: #3730a3;
+  --color-admin-success: #15803d; /* (blanc dessus 5:1)                      */
+  --color-admin-success-tint: #dcfce7;
+  --color-admin-success-ink: #14532d;
+  --color-admin-danger: #b91c1c; /* (blanc dessus 6,5:1)                    */
+  --color-admin-danger-tint: #fee2e2;
+  --color-admin-danger-ink: #991b1b;
+
+  /* Admin uniquement (D34) : coins arrondis autorisés dans /admin */
+  --radius-admin-sm: 0.5rem; /* champs, petits boutons */
+  --radius-admin-md: 0.875rem; /* boutons, cartes de liste */
+  --radius-admin-lg: 1.25rem; /* cartes, bandeaux */
+
+  /* ---- Ombres : aucune sur le site public. Admin uniquement (D34) ------ */
+  --shadow-admin-sm: 0 1px 2px rgb(31 36 51 / 0.06), 0 1px 3px rgb(31 36 51 / 0.08);
+  --shadow-admin-md: 0 4px 12px rgb(31 36 51 / 0.08), 0 2px 4px rgb(31 36 51 / 0.05);
+  --shadow-admin-lg: 0 12px 32px rgb(31 36 51 / 0.16);
 }
 
 /* Tokens non-Tailwind (utilisés en CSS natif) */
