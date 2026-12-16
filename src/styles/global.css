@@ -239,11 +239,11 @@
     }
   }
   /* Photo dans une carte : léger zoom au survol (la carte coupe le débord) */
-  [data-tilt] .tilt-zoom {
+  .tilt-zoom {
     transition: scale var(--duration-slow) var(--ease-labo);
   }
   @media (hover: hover) and (pointer: fine) {
-    .motion [data-tilt]:hover .tilt-zoom {
+    .motion :is([data-tilt], .card):hover .tilt-zoom {
       scale: 1.04;
     }
   }

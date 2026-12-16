@@ -29,8 +29,7 @@ const copy = {
     pathLabel: "parcours",
     path: "Parcours",
     gymLabel: "en salle",
-    gym: "En salle",
-    inGym: "en salle",
+    gym: "Là où ça se passe.",
     factsLabel: "fiche",
     facts: "En bref.",
     place: "Lieu",
@@ -48,8 +47,7 @@ const copy = {
     pathLabel: "background",
     path: "Background",
     gymLabel: "at the gym",
-    gym: "At the gym",
-    inGym: "at the gym",
+    gym: "Where it happens.",
     factsLabel: "profile",
     facts: "In brief.",
     place: "Location",
@@ -67,8 +65,7 @@ const copy = {
     pathLabel: "geçmiş",
     path: "Geçmiş",
     gymLabel: "salonda",
-    gym: "Salonda",
-    inGym: "salonda",
+    gym: "İşin yapıldığı yer.",
     factsLabel: "künye",
     facts: "Kısaca.",
     place: "Yer",
@@ -123,35 +120,10 @@ const facts = [
     </div>
   </section>
 
-  <section class="section border-t border-line" aria-labelledby="salle-title">
-    <div class="container-site flex flex-col gap-8">
-      <SectionLabel index="02" label={copy.gymLabel} />
-      <h2 id="salle-title" class="sr-only">
-        {copy.gym}
-      </h2>
-      <ul data-stagger class="grid gap-x-8 gap-y-10 sm:grid-cols-3">
-        {umutGallery.map((photo, i) => (
-          <li>
-            <Specimen caption={`fig. ${String(i + 2).padStart(2, "0")} — ${copy.inGym}`}>
-              <Image
-                src={photo.src}
-                alt={photo.alt[lang]}
-                widths={[400, 640, 900]}
-                sizes="(min-width: 640px) 33vw, 100vw"
-                loading="lazy"
-                class="aspect-[4/5] w-full border border-line object-cover"
-              />
-            </Specimen>
-          </li>
-        ))}
-      </ul>
-    </div>
-  </section>
-
   <section class="section border-y border-line bg-white" aria-labelledby="fiche-title">
     <div class="container-site grid gap-8 lg:grid-cols-12">
       <div class="flex flex-col gap-4 lg:col-span-5">
-        <SectionLabel index="03" label={copy.factsLabel} />
+        <SectionLabel index="02" label={copy.factsLabel} />
         <h2 id="fiche-title" class="text-h2">
           {copy.facts}
         </h2>
@@ -167,7 +139,32 @@ const facts = [
     </div>
   </section>
 
-  <section class="section" aria-labelledby="methode-lien-title">
+  <section class="section" aria-labelledby="salle-title">
+    <div class="container-site flex flex-col gap-8">
+      <SectionLabel index="03" label={copy.gymLabel} />
+      <h2 id="salle-title" class="text-h2">
+        {copy.gym}
+      </h2>
+      <ul data-stagger class="grid gap-x-8 gap-y-10 sm:grid-cols-3">
+        {umutGallery.map((photo) => (
+          <li>
+            <Specimen>
+              <Image
+                src={photo.src}
+                alt={photo.alt[lang]}
+                widths={[400, 640, 900]}
+                sizes="(min-width: 640px) 33vw, 100vw"
+                loading="lazy"
+                class="aspect-[4/5] w-full border border-line object-cover"
+              />
+            </Specimen>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section border-t border-line" aria-labelledby="methode-lien-title">
     <div class="container-site flex flex-col gap-6">
       <SectionLabel index="04" label={t.sectionLabels.methode} />
       <h2 id="methode-lien-title" class="max-w-[22ch] text-h2">

@@ -1,8 +1,12 @@
 ---
-// docs/02-architecture.md § Accueil 03: the visible programmes from the API.
+// docs/02-architecture.md § Accueil 03: the visible programmes from the API,
+// with their price and the pricing conditions (edited in /admin). Replaces the
+// separate pricing preview: with two offers, showing them twice read as filler.
 import Button from "@/components/ui/Button.astro";
 import ProgramCard from "@/components/ui/ProgramCard.astro";
 import SectionLabel from "@/components/ui/SectionLabel.astro";
+import type { Settings } from "@/lib/api";
+import { pricingConditions } from "@/lib/format";
 import type { Programme } from "@/lib/types";
 import { localePath } from "@/i18n/config";
 import { ui } from "@/i18n/ui";
@@ -11,11 +15,13 @@ interface Props {
   /** Section number, given by the page: "02" */
   index: string;
   programmes: Programme[];
+  settings: Settings;
 }
 
-const { programmes, index } = Astro.props;
+const { programmes, settings, index } = Astro.props;
 const { lang } = Astro.locals;
 const t = ui[lang];
+const conditions = pricingConditions(settings, lang);
 ---
 
 <section class="section border-t border-line" aria-labelledby="programmes-title">
@@ -28,19 +34,28 @@ const t = ui[lang];
     </div>
     {programmes.length > 0 ? (
       <ul data-stagger class:list={["grid gap-4 md:grid-cols-2", programmes.length >= 3 && "lg:grid-cols-3"]}>
-        {programmes.map((programme, i) => (
+        {programmes.map((programme) => (
           <li>
-            <ProgramCard programme={programme} index={String(i + 1).padStart(2, "0")} />
+            <ProgramCard programme={programme} />
           </li>
         ))}
       </ul>
     ) : (
       <p class="font-mono text-small text-mesure">{t.programs.empty}</p>
     )}
-    <div>
-      <Button variant="ghost" href={localePath(lang, "/programmes")}>
-        {t.programs.all}
-      </Button>
-    </div>
+    {programmes.length > 0 && (
+      <div class="flex flex-col gap-6 border-t border-line pt-6 lg:flex-row lg:items-start lg:justify-between lg:gap-12">
+        <ul class="flex flex-col gap-2 font-mono text-label text-mesure md:flex-row md:flex-wrap md:gap-x-8">
+          {conditions.map((condition) => (
+            <li>{condition}</li>
+          ))}
+        </ul>
+        <div class="shrink-0">
+          <Button variant="ghost" href={localePath(lang, "/tarifs")}>
+            {t.pricing.all}
+          </Button>
+        </div>
+      </div>
+    )}
   </div>
 </section>

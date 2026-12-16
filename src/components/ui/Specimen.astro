@@ -1,20 +1,23 @@
 ---
-// A photo shown as a lab "specimen" (docs/03-design-system.md §8): set in a
-// 3D scene that follows the mouse, with a graphite frame floating behind it
-// in depth, and an optional mono caption ("fig. 01 — …"). Layout classes go
-// on the outer <figure>; the tilt lives on an inner element so it never
-// fights the scroll reveal.
+// A photo shown as a lab "specimen" (docs/03-design-system.md §8): a
+// graphite frame floating behind it in depth, and an optional mono caption
+// ("fig. 01 — …"). With `tilt`, the scene also follows the mouse: keep that
+// for the hero photo only, so the effect stays a signature, not a gimmick.
+// Layout classes go on the outer <figure>; the tilt lives on an inner element
+// so it never fights the scroll reveal.
 interface Props {
   /** "fig. 01 — en salle" */
   caption?: string | undefined;
+  /** Follow the mouse in 3D (hero only) */
+  tilt?: boolean;
   class?: string | undefined;
 }
 
-const { caption, class: className } = Astro.props;
+const { caption, tilt = false, class: className } = Astro.props;
 ---
 
 <figure class:list={["flex flex-col gap-3", className]}>
-  <div class="specimen" data-tilt>
+  <div class="specimen" data-tilt={tilt ? "" : undefined}>
     <span class="specimen-frame" aria-hidden="true"></span>
     <slot />
   </div>

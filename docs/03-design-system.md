@@ -186,10 +186,11 @@ Code : `src/styles/global.css` (fin du fichier), `src/lib/motion.ts`, tokens « 
   (`translateY --reveal-y` + `rotateX --reveal-tilt`, perspective `--perspective`), une seule fois. Les listes marquées
   `data-stagger` (cartes, étapes, galerie) arrivent ensuite en cascade. Le filet des `SectionLabel` se trace.
 - **Hero** : les trois mots du H1 basculent depuis l'arrière l'un après l'autre (animation signature de l'accueil).
-- **Inclinaison 3D** `data-tilt` : cartes d'offre / de tarif et photos suivent le pointeur (7° max) et avancent en Z
-  au survol (`--tilt-lift`) ; la photo d'une carte zoome légèrement (`.tilt-zoom`). Souris uniquement, rien au tactile.
+- **Inclinaison 3D** `data-tilt` : **photo du hero uniquement** (`<Specimen tilt>`), suit le pointeur (7° max) et avance
+  en Z au survol (`--tilt-lift`). Les cartes ne s'inclinent plus (un prix ne doit pas bouger, D26) ; leur photo zoome
+  légèrement au survol (`.tilt-zoom`). Souris uniquement, rien au tactile.
 - **Spécimen** `ui/Specimen.astro` : photo posée dans une scène 3D, cadre graphite 1 px flottant derrière elle en
-  profondeur (`--specimen-offset`, `--specimen-depth`), légende mono « fig. 01 — … ». Hero, à propos, galerie, étapes de /methode.
+  profondeur (`--specimen-offset`, `--specimen-depth`), légende mono « fig. 01 — … » (hero, portrait, étapes de /methode ; pas sur la galerie de /a-propos, D26).
 - **Cube filaire** `ui/WireCube.astro` : six faces en filets `muted` qui tournent lentement dans le `CtaBand`
   (≥ 1024 px), le point cobalt-400 de « umut. » suspendu au centre. Décoratif (`aria-hidden`).
 - **Menu mobile** : le volet graphite descend depuis le haut (`--duration-menu`), son filet bas se trace en

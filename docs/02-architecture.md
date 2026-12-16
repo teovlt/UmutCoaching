@@ -60,12 +60,13 @@ version `/de/`, espace client.
 
 | # | Section | Contenu | Fond |
 |---|---|---|---|
-| 00 | **Hero** | Label `// coach · bodybuilding · data`, H1 « Mesurer. Ajuster. Progresser. », sous-titre, CTA cobalt « Réserver une séance » + secondaire `[ voir les programmes ]`. À droite : photo d'Umut **ou** carte « Metric » (graphique de progression animé, tracé du logo). | labo |
+| 00 | **Hero** | Label `Coach sportif · en salle et en ligne · FR / TR / EN`, H1 « Mesurer. Ajuster. Progresser. », sous-titre, CTA cobalt « Réserver une séance » + secondaire `[ voir les programmes ]`. À droite : photo d'Umut **ou** carte « Metric » (graphique de progression animé, tracé du logo). | labo |
 | 01 | **Bandeau chiffres** | 3–4 `Metric` : années d'expérience, athlètes suivis, titres/compétitions, note moyenne. **Uniquement des chiffres fournis par Umut.** | blanc, filets |
 | 02 | **Méthode** | 3 étapes numérotées 01 Mesurer / 02 Ajuster / 03 Progresser (bilan initial → plan ajusté chaque semaine → suivi chiffré). | labo |
 | 03 | **Programmes** | Grille de `ProgramCard` (3–4), lien vers chaque page. | labo |
 | 04 | **Résultats** | Témoignages réels + éventuel avant/après (consentement). Si rien de fourni : **masquer la section**. | graphite `.on-dark` |
-| 05 | **Tarifs (aperçu)** | 2–3 `PricingCard`, « à partir de », lien vers /tarifs. | labo |
+| 02b | **Une semaine type** | Frise lun → dim (séances, WhatsApp, bilan du dimanche en cobalt-400), « exemple », lien vers /methode (D26). | graphite `.on-dark` |
+| 05 | ~~Tarifs (aperçu)~~ | Fusionné dans Programmes : prix sur les cartes + conditions + lien vers /tarifs (D26). | — |
 | 06 | **À propos (court)** | Photo + 3 lignes + diplômes en tags mono. | blanc |
 | 07 | **FAQ** | 5–6 questions (`<details>`), depuis `src/content/faq`. | labo |
 | 08 | **CTA final** | Bandeau graphite : « Première séance : on mesure où vous en êtes. » + CTA cobalt (cobalt-500 sur graphite OK car c'est un aplat bouton avec texte blanc 6,6:1). | graphite |
@@ -81,7 +82,7 @@ Hero (titre, pour qui, format, durée) → « Ce qui est inclus » (liste à puc
 → « Déroulé » (timeline numérotée semaine 01 → 12) → Tarif lié → FAQ spécifique → CTA.
 
 ### /tarifs
-Tableau clair : offre / format / durée / prix (mono). Mettre **une seule** offre en avant
+Une `PricingCard` par offre (le tableau comparatif a été retiré : avec 2 offres il répétait les cartes, D26). Mettre **une seule** offre en avant
 (bordure `graphite` 1 px + tag `Recommandé` avec carré cobalt). Mentions : TVA, paiement, annulation `[À CONFIRMER]`.
 
 ### /reserver

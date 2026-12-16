@@ -1,0 +1,111 @@
+---
+// Home: "une semaine type". Shows what the follow-up looks like between two
+// sessions, from facts Umut confirmed (docs/05-decisions.md Q10 and "Autres
+// réponses": 1 to 2 sessions a week, WhatsApp with a reply within 24 h, a
+// check-in every Sunday, the programme adjusted every week). Captioned as an
+// example: the days of the sessions depend on each client.
+// Graphite band: the one dark section between the hero and the final CTA,
+// cobalt-400 marks the Sunday check-in (the highlighted data).
+import Button from "@/components/ui/Button.astro";
+import SectionLabel from "@/components/ui/SectionLabel.astro";
+import { localePath } from "@/i18n/config";
+import { ui } from "@/i18n/ui";
+
+interface Props {
+  /** Section number, given by the page: "02" */
+  index: string;
+}
+
+type Day = { day: string; title: string; text: string; kind?: "session" | "rest" | "checkin" };
+
+const { index } = Astro.props;
+const { lang } = Astro.locals;
+const t = ui[lang];
+
+const copy = {
+  fr: {
+    label: "une semaine type",
+    title: "Ce qui se passe entre deux séances.",
+    caption: "exemple · 2 séances par semaine · les jours s'adaptent à votre agenda",
+    next: "→ lundi : le programme de la semaine suivante est ajusté",
+    days: [
+      { day: "lun", title: "Séance 01", text: "Charges et répétitions notées.", kind: "session" },
+      { day: "mar", title: "Récupération", text: "Une question ? WhatsApp, réponse sous 24 h." },
+      { day: "mer", title: "Repos", text: "", kind: "rest" },
+      { day: "jeu", title: "Séance 02", text: "On repart des chiffres de lundi.", kind: "session" },
+      { day: "ven", title: "Repos", text: "", kind: "rest" },
+      { day: "sam", title: "En autonomie", text: "Le programme est dans votre Google Sheets." },
+      { day: "dim", title: "Bilan", text: "Poids, mensurations, ressenti : on fait le point.", kind: "checkin" },
+    ] satisfies Day[],
+  },
+  en: {
+    label: "a typical week",
+    title: "What happens between two sessions.",
+    caption: "example · 2 sessions a week · the days fit your schedule",
+    next: "→ Monday: next week's programme is adjusted",
+    days: [
+      { day: "mon", title: "Session 01", text: "Weights and reps logged.", kind: "session" },
+      { day: "tue", title: "Recovery", text: "A question? WhatsApp, reply within 24 h." },
+      { day: "wed", title: "Rest", text: "", kind: "rest" },
+      { day: "thu", title: "Session 02", text: "We pick up from Monday's numbers.", kind: "session" },
+      { day: "fri", title: "Rest", text: "", kind: "rest" },
+      { day: "sat", title: "On your own", text: "Your programme is in your Google Sheets." },
+      { day: "sun", title: "Check-in", text: "Weight, measurements, how you feel: we take stock.", kind: "checkin" },
+    ] satisfies Day[],
+  },
+  tr: {
+    label: "örnek bir hafta",
+    title: "İki seans arasında neler oluyor.",
+    caption: "örnek · haftada 2 seans · günler programınıza göre ayarlanır",
+    next: "→ pazartesi: bir sonraki haftanın programı güncellenir",
+    days: [
+      { day: "pzt", title: "Seans 01", text: "Ağırlıklar ve tekrarlar not edilir.", kind: "session" },
+      { day: "sal", title: "Toparlanma", text: "Bir sorunuz mu var? WhatsApp, 24 saat içinde yanıt." },
+      { day: "çar", title: "Dinlenme", text: "", kind: "rest" },
+      { day: "per", title: "Seans 02", text: "Pazartesinin rakamlarından devam ediyoruz.", kind: "session" },
+      { day: "cum", title: "Dinlenme", text: "", kind: "rest" },
+      { day: "cmt", title: "Kendi başınıza", text: "Programınız Google Sheets dosyanızda." },
+      { day: "paz", title: "Değerlendirme", text: "Kilo, ölçüler, hisler: durumu birlikte gözden geçiriyoruz.", kind: "checkin" },
+    ] satisfies Day[],
+  },
+}[lang];
+---
+
+<section class="on-dark section" aria-labelledby="semaine-title">
+  <div class="container-site flex flex-col gap-12">
+    <div class="flex flex-col gap-4">
+      <SectionLabel index={index} label={copy.label} />
+      <h2 id="semaine-title" class="max-w-[22ch] text-h2">
+        {copy.title}
+      </h2>
+    </div>
+    <ol data-stagger class="grid border-t border-line-dark sm:grid-cols-2 sm:gap-x-8 xl:grid-cols-7 xl:gap-x-0">
+      {copy.days.map((d) => (
+        <li
+          class:list={[
+            "grid grid-cols-[3.5rem_1fr] gap-x-3 gap-y-1 border-b border-line-dark py-4 sm:py-5 xl:flex xl:flex-col xl:gap-2 xl:border-b-0 xl:border-l xl:px-4 xl:first:border-l-0 xl:first:pl-0",
+            d.kind === "checkin" && "xl:border-l-cobalt-400",
+          ]}
+        >
+          <span class:list={["label-mono row-span-2 pt-1 xl:pt-0", d.kind === "checkin" ? "text-cobalt-400" : "text-muted"]}>{d.day}</span>
+          <span class:list={["font-bold", d.kind === "rest" && "text-muted"]}>
+            {d.kind === "checkin" && <span class="mr-2 inline-block size-2 bg-cobalt-400 align-middle" aria-hidden="true" />}
+            {d.title}
+          </span>
+          {d.text && <span class="text-small text-muted">{d.text}</span>}
+        </li>
+      ))}
+    </ol>
+    <div class="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
+      <div class="flex flex-col gap-2 font-mono text-label">
+        <p>{copy.next}</p>
+        <p class="text-muted">{copy.caption}</p>
+      </div>
+      <div class="shrink-0">
+        <Button variant="ghost" href={localePath(lang, "/methode")}>
+          {t.method.more}
+        </Button>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,12 +1,14 @@
 ---
 // docs/02-architecture.md § Accueil (Footer) and docs/04-contenu.md § Footer.
 // Graphite, 4 columns on desktop, line-dark rules. Unconfirmed details stay as
-// visible [À CONFIRMER] placeholders; a social network without a URL is shown
-// as text, not as a dead link.
+// visible [À CONFIRMER] placeholders, except the gym's street address, left
+// out until it is filled in; a social network without a URL is shown as
+// text, not as a dead link.
 import { getSettings } from "@/lib/api";
 import { isPlaceholder } from "@/data/site";
 import { bookingHref, legalNav, mainNav } from "@/data/navigation";
 import { localePath } from "@/i18n/config";
+import { whatsappHref } from "@/lib/format";
 import { ui } from "@/i18n/ui";
 
 // Edited from /admin; falls back to the site.ts placeholders
@@ -16,6 +18,7 @@ const site = await getSettings(lang);
 const year = new Date().getFullYear();
 const phoneHref = isPlaceholder(site.phone) ? undefined : `tel:${site.phone.replace(/[^+\d]/g, "")}`;
 const emailHref = isPlaceholder(site.email) ? undefined : `mailto:${site.email}`;
+const whatsapp = whatsappHref(site.phone);
 ---
 
 <footer class="on-dark border-t border-line-dark">
@@ -33,8 +36,13 @@ const emailHref = isPlaceholder(site.email) ? undefined : `mailto:${site.email}`
       <h2 class="label-mono text-muted">{t.footer.contact}</h2>
       <address class="flex flex-col gap-1 text-small not-italic">
         <span>{site.gym}</span>
-        <span>{site.address}</span>
+        {!isPlaceholder(site.address) && <span>{site.address}</span>}
         {phoneHref ? <a href={phoneHref}>{site.phone}</a> : <span>{site.phone}</span>}
+        {whatsapp && (
+          <a href={whatsapp} target="_blank" rel="noopener">
+            WhatsApp →
+          </a>
+        )}
         {emailHref ? <a href={emailHref}>{site.email}</a> : <span>{site.email}</span>}
       </address>
       <p class="font-mono text-label text-muted">{site.hours}</p>

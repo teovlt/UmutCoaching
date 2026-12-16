@@ -8,9 +8,9 @@ import Faq from "@/components/sections/Faq.astro";
 import Hero from "@/components/sections/Hero.astro";
 import Method from "@/components/sections/Method.astro";
 import MetricsBand from "@/components/sections/MetricsBand.astro";
-import PricingPreview from "@/components/sections/PricingPreview.astro";
 import Programs from "@/components/sections/Programs.astro";
 import Results from "@/components/sections/Results.astro";
+import WeekBand from "@/components/sections/WeekBand.astro";
 import { isPlaceholder } from "@/data/site";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { getFaqs, getProgrammes, getSettings, getTemoignages } from "@/lib/api";
@@ -29,9 +29,9 @@ const [settings, programmes, temoignages, faqs] = await Promise.all([
 // testimonial, no FAQ…) must not leave a gap in the numbering.
 const shown = [
   "methode",
+  "semaine",
   "programmes",
   temoignages.length > 0 && "resultats",
-  programmes.length > 0 && "tarifs",
   "a-propos",
   faqs.length > 0 && "faq",
   "cta",
@@ -104,9 +104,9 @@ const jsonLd = [
   <Hero settings={settings} />
   <MetricsBand metrics={settings.metrics} />
   <Method index={number("methode")} />
-  <Programs programmes={programmes} index={number("programmes")} />
+  <WeekBand index={number("semaine")} />
+  <Programs programmes={programmes} settings={settings} index={number("programmes")} />
   <Results temoignages={temoignages} index={number("resultats")} />
-  <PricingPreview programmes={programmes} settings={settings} index={number("tarifs")} />
   <AboutShort settings={settings} index={number("a-propos")} />
   <Faq faqs={faqs} index={number("faq")} />
   <CtaBand index={number("cta")} />

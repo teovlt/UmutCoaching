@@ -31,7 +31,7 @@ const fr = {
     nextStep: "prochaine étape",
   },
   hero: {
-    kicker: "// coach · bodybuilding · data",
+    kicker: "Coach sportif · en salle et en ligne · FR / TR / EN",
     words: ["Mesurer.", "Ajuster.", "Progresser."],
     /** Around the city name, kept on one line */
     lead: {
@@ -43,7 +43,7 @@ const fr = {
     caption: "fig. 01 — umut. · hors salle",
   },
   method: {
-    title: "Un protocole, pas une improvisation.",
+    title: "Trois étapes, chaque semaine.",
     steps: [
       {
         title: "Mesurer",
@@ -107,7 +107,7 @@ const en: Dict = {
     nextStep: "next step",
   },
   hero: {
-    kicker: "// coach · bodybuilding · data",
+    kicker: "Personal coach · at the gym and online · FR / TR / EN",
     words: ["Measure.", "Adjust.", "Progress."],
     lead: {
       before: "Strength coaching in ",
@@ -118,7 +118,7 @@ const en: Dict = {
     caption: "fig. 01 — umut. · outside the gym",
   },
   method: {
-    title: "A protocol, not guesswork.",
+    title: "Three steps, every week.",
     steps: [
       {
         title: "Measure",
@@ -180,7 +180,7 @@ const tr: Dict = {
     nextStep: "sonraki adım",
   },
   hero: {
-    kicker: "// koç · vücut geliştirme · veri",
+    kicker: "Spor koçu · salonda ve online · FR / TR / EN",
     words: ["Ölç.", "Ayarla.", "İlerle."],
     lead: {
       before: "",
@@ -192,7 +192,7 @@ const tr: Dict = {
     caption: "fig. 01 — umut. · salon dışında",
   },
   method: {
-    title: "Doğaçlama değil, bir protokol.",
+    title: "Üç adım, her hafta.",
     steps: [
       {
         title: "Ölç",

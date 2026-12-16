@@ -88,7 +88,9 @@ export const umut = {
 } satisfies Record<string, UmutPhoto>;
 
 /** "En salle" strip on /a-propos */
-export const umutGallery: UmutPhoto[] = [umut.projecteur, umut.profil, umut.dos];
+// One pose only: the clients are mostly beginners (weight, posture, strength),
+// a wall of flexing photos would feel more intimidating than reassuring
+export const umutGallery: UmutPhoto[] = [umut.seance, umut.projecteur, umut.dos];
 
 /** Default picture of each seeded programme: one photo per offer */
 const programmeBySlug: Record<string, UmutPhoto> = {

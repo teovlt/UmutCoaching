@@ -39,3 +39,10 @@ export const pricingConditions = (s: { pricingTerms: string[]; legal: Pick<Legal
   ...s.pricingTerms,
   isPlaceholder(s.legal.vat) ? `${ui[lang].price.vat}${lang === "fr" ? NBSP : ""}: [À CONFIRMER]` : s.legal.vat,
 ];
+
+/** WhatsApp link for a French phone number ("06 31…" → "https://wa.me/33631…"), or undefined */
+export const whatsappHref = (phone: string): string | undefined => {
+  if (isPlaceholder(phone)) return undefined;
+  const digits = phone.replace(/[^\d+]/g, "").replace(/^\+/, "").replace(/^0/, "33");
+  return digits ? `https://wa.me/${digits}` : undefined;
+};

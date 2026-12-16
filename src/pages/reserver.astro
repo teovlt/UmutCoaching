@@ -9,6 +9,7 @@ import SectionLabel from "@/components/ui/SectionLabel.astro";
 import { isPlaceholder } from "@/data/site";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { getSettings } from "@/lib/api";
+import { whatsappHref } from "@/lib/format";
 import { localePath } from "@/i18n/config";
 
 const { lang } = Astro.locals;
@@ -141,8 +142,7 @@ const copy = {
 }[lang];
 
 const digits = isPlaceholder(settings.phone) ? "" : settings.phone.replace(/[^\d+]/g, "");
-// "06 31…" → "33631…" for wa.me, which wants the international number without "+"
-const whatsapp = digits && `https://wa.me/${digits.replace(/^\+/, "").replace(/^0/, "33")}`;
+const whatsapp = whatsappHref(settings.phone);
 const contacts = [
   whatsapp && { label: "WhatsApp", value: settings.phone, href: whatsapp, external: true },
   digits && { label: copy.phone, value: settings.phone, href: `tel:${digits}`, external: false },

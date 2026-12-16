@@ -7,7 +7,7 @@
 ## Accueil
 
 ### Hero
-- Label : `// coach · bodybuilding · data`
+- Label : `Coach sportif · en salle et en ligne · FR / TR / EN`
 - H1 : **Mesurer. Ajuster. Progresser.**
 - Sous-titre : Coaching musculation à `[Ville — Q14]` et en ligne. Un bilan de départ, un plan ajusté chaque semaine, une progression suivie au kilo près.
 - CTA primaire : **Réserver une séance** → `/reserver`
@@ -20,7 +20,12 @@
 - Aucun autre chiffre tant qu'Umut n'en a pas de vérifiable (pas d'« ans d'expérience » : coach débutant).
 
 ### Méthode — `02 / méthode`
-H2 : Un protocole, pas une improvisation.
+H2 : Trois étapes, chaque semaine.
+
+### Une semaine type — `03 / une semaine type` (graphite, D26)
+H2 : Ce qui se passe entre deux séances.
+Frise d'exemple (2 séances / semaine) : séances notées, WhatsApp réponse sous 24 h, programme dans le Google Sheets,
+**bilan le dimanche** (poids, mensurations, ressenti), programme ajusté le lundi. Légende : « exemple · les jours s'adaptent à votre agenda ».
 1. **01 Mesurer** — Première séance : mensurations détaillées, vos objectifs et votre historique, photo de départ si vous le souhaitez.
 2. **02 Ajuster** — Un programme écrit pour vous, revu chaque semaine selon vos charges, votre récupération et votre ressenti.
 3. **03 Progresser** — Chaque séance est notée. On compare régulièrement les chiffres et on fixe la suite.
@@ -41,8 +46,7 @@ Coaching en ligne : débutants et sportifs amateurs. Fréquence conseillée : 1 
 ### Résultats — `04 / résultats` (section masquée tant qu'il n'y a pas de témoignage réel avec consentement)
 H2 : Les chiffres parlent.
 
-### Tarifs (aperçu) — `05 / tarifs`
-H2 : Des tarifs clairs, sans engagement caché.
+### Tarifs — sur l'accueil, sous les cartes Programmes (D26) ; H2 de /tarifs : Des tarifs clairs, sans engagement caché.
 Conditions (confirmées) : bilan de départ inclus dans les offres · annulation gratuite jusqu'à 24 h avant, sinon la séance est due ·
 paiement en espèces ou par virement. `[TVA — Q16]`
 
