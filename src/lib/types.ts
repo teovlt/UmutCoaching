@@ -64,7 +64,7 @@ export type Temoignage = {
 export type Video = {
   id: string;
   title: string;
-  file: { url: string; poster: string; width: number; height: number };
+  file: { url: string; poster: string; width: number; height: number; audio?: boolean };
   link: string;
   order: number;
   i18n?: Translations<{ title: string }>;

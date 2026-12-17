@@ -69,7 +69,7 @@ version `/de/`, espace client.
 | 04 | **Avis** | Témoignages réels (consentement écrit), cartes blanches. Sans avis : section absente du site ; en `pnpm dev`, 3 gabarits marqués « exemple » (D32). | blanc |
 | ~~02b~~ | ~~Une semaine type~~ | Retirée (D32) : ne collait plus aux 3 services. | — |
 | ~~06~~ | ~~À propos (court)~~ | Retirée (D38) : remplacée par le bouton « Qui suis-je ? » du hero. | — |
-| 06b | **En vidéo** | Les 3 premières vidéos affichées de `/admin` › Vidéos, hébergées par l'API, en boucle sans le son tant qu'elles sont à l'écran, bouton pause ; carte « suivre sur Instagram » s'il en manque ; section absente sans vidéo (D30). | labo |
+| 06b | **En vidéo** | Les 3 premières vidéos affichées de `/admin` › Vidéos, hébergées par l'API, en boucle sans le son tant qu'elles sont à l'écran, bouton pause ; box graphite « rejoindre les réseaux » (Instagram, TikTok…) dans la place libre s'il en manque (D43) ; section absente sans vidéo (D30). | labo |
 | 07 | **FAQ** | 5–6 questions (`<details>`), depuis `src/content/faq`. | labo |
 | 08 | **CTA final** | Bandeau graphite : « Première séance : on mesure où vous en êtes. » + CTA cobalt (cobalt-500 sur graphite OK car c'est un aplat bouton avec texte blanc 6,6:1). | graphite |
 | — | **Footer** | Wordmark, coordonnées, horaires, réseaux, liens légaux, `© année umut.` en mono. | graphite |

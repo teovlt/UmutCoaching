@@ -1,0 +1,181 @@
+---
+// « Rejoindre les réseaux » (D43): graphite box next to the home videos when
+// there are fewer than 3, filling the free cells. One big row per network set
+// in /admin › Infos du site (glyph, name, handle, arrow), the logo's rising
+// curve drawn behind in cobalt-400, ending on a cobalt-400 square. Hover: the row turns
+// cobalt-400 and its arrow moves. Networks without a URL are left out.
+import { detectNetwork, networkGlyphs, networkHandle } from "@/lib/socials";
+import { ui } from "@/i18n/ui";
+
+interface Props {
+  socials: { label: string; url: string }[];
+  class?: string | undefined;
+}
+
+const { socials, class: className } = Astro.props;
+const { lang } = Astro.locals;
+const copy = {
+  fr: {
+    label: "rejoindre les réseaux",
+    title: "Toute la suite, sur les réseaux.",
+    lead: "Extraits de séances et coulisses de la salle, en vidéo.",
+  },
+  en: {
+    label: "join me online",
+    title: "The rest is on social media.",
+    lead: "Session clips and behind the scenes at the gym, on video.",
+  },
+  tr: {
+    label: "sosyal medyada takip et",
+    title: "Devamı sosyal medyada.",
+    lead: "Antrenman kesitleri ve salonun perde arkası, videoda.",
+  },
+}[lang];
+const { newTab } = ui[lang].footer;
+
+const links = socials
+  .filter((social) => social.url?.trim())
+  .map((social) => ({ ...social, network: detectNetwork(social.label, social.url), handle: networkHandle(social.url) }));
+
+// The logo's rising curve (same shape as the home Method curve, D41)
+const curve = "M 0 236 C 200 236, 300 200, 420 176 S 720 130, 840 96 S 1080 44, 1200 30";
+---
+
+{links.length > 0 && (
+  <div class:list={["socials-card on-dark flex h-full flex-col gap-6 overflow-hidden p-6 md:p-8", className]}>
+    <div class="flex flex-col gap-4">
+      <p class="section-label">{copy.label}</p>
+      <p class="text-h2 max-w-[16ch]">{copy.title}</p>
+      <p class="max-w-[40ch] text-muted">{copy.lead}</p>
+    </div>
+
+    <!-- Its own space between the text and the links: never under the text -->
+    <div class="socials-curve-box" aria-hidden="true">
+      <svg class="socials-curve" viewBox="0 0 1200 280" preserveAspectRatio="none">
+        <path d={curve} pathLength="1" class="socials-curve-line" />
+      </svg>
+      <span class="socials-curve-end" />
+    </div>
+
+    <ul class="flex flex-col">
+      {links.map((social) => (
+        <li>
+          <a href={social.url} target="_blank" rel="me noopener" class="socials-row">
+            <span class="socials-glyph" aria-hidden="true">
+              <svg
+                viewBox="0 0 24 24"
+                width="22"
+                height="22"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                focusable="false"
+                set:html={networkGlyphs[social.network]}
+              />
+            </span>
+            <span class="flex min-w-0 flex-col">
+              <span class="text-h3">{social.label}</span>
+              {social.handle && <span class="truncate font-mono text-label text-muted">{social.handle}</span>}
+            </span>
+            <span class="socials-arrow font-mono" aria-hidden="true">↗</span>
+            <span class="sr-only">({newTab})</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+)}
+
+<style>
+  .socials-card {
+    min-height: 100%;
+  }
+  /* The curve takes the free height between the text and the links */
+  .socials-curve-box {
+    position: relative;
+    flex: 1;
+    min-height: 4.5rem;
+  }
+  .socials-curve {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .socials-curve-line {
+    fill: none;
+    /* The logo's line: one of the allowed uses of cobalt (cobalt-400 on graphite) */
+    stroke: var(--color-cobalt-400);
+    stroke-width: 1.5;
+    vector-effect: non-scaling-stroke;
+  }
+  /* On the curve's last point (1200, 30 in its 1200 × 280 box) */
+  .socials-curve-end {
+    position: absolute;
+    top: calc(100% * 30 / 280);
+    right: 0;
+    width: 0.625rem;
+    height: 0.625rem;
+    background: var(--color-cobalt-400);
+    transform: translateY(-50%);
+  }
+  /* Drawn once the box comes into view (motion only) */
+  :global(.motion) .socials-curve-line {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 1.2s var(--ease-labo) 0.2s;
+  }
+  :global(.motion) .socials-curve-end {
+    opacity: 0;
+    transition: opacity var(--duration-base) var(--ease-labo) 1.3s;
+  }
+  :global(.motion .is-in) .socials-curve-line {
+    stroke-dashoffset: 0;
+  }
+  :global(.motion .is-in) .socials-curve-end {
+    opacity: 1;
+  }
+
+  .socials-row {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 1rem;
+    min-height: 4.5rem;
+    padding-block: 0.75rem;
+    border-top: 1px solid var(--color-line-dark);
+    color: var(--color-white);
+    text-decoration: none;
+    transition: color var(--duration-base) var(--ease-labo);
+  }
+  li:last-child .socials-row {
+    border-bottom: 1px solid var(--color-line-dark);
+  }
+  .socials-glyph {
+    display: grid;
+    width: var(--tap-min);
+    height: var(--tap-min);
+    place-items: center;
+    border: 1px solid var(--color-edge-dark);
+    transition:
+      border-color var(--duration-base) var(--ease-labo),
+      background-color var(--duration-base) var(--ease-labo);
+  }
+  .socials-arrow {
+    font-size: var(--text-h3);
+    transition: transform var(--duration-base) var(--ease-labo);
+  }
+  .socials-row:hover,
+  .socials-row:focus-visible {
+    color: var(--color-cobalt-400);
+  }
+  .socials-row:hover .socials-glyph {
+    border-color: var(--color-cobalt-400);
+  }
+  .socials-row:hover .socials-arrow {
+    transform: translate(0.25rem, -0.25rem);
+  }
+</style>

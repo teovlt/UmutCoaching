@@ -97,7 +97,7 @@ const jsonLd = [
   <Method />
   <PhotoStrip photos={gallery} />
   <Results temoignages={temoignages} />
-  <VideoReels videos={videos} profile={settings.socials.find((s) => s.label.toLowerCase() === "instagram")?.url} />
+  <VideoReels videos={videos} socials={settings.socials} />
   <Faq faqs={faqs} />
   <CtaBand />
 </BaseLayout>

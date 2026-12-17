@@ -122,6 +122,7 @@ const fallbackSrc = fallbackPhoto ? (await getImage({ src: fallbackPhoto.src, wi
       <input type="hidden" name={`${field.name}.poster`} />
       <input type="hidden" name={`${field.name}.width`} />
       <input type="hidden" name={`${field.name}.height`} />
+      <input type="hidden" name={`${field.name}.audio`} />
       <div class="admin-media__row">
         <div class="admin-media__preview admin-media__preview--tall">
           <video data-video-preview class="hidden" muted loop playsinline controls preload="metadata" />

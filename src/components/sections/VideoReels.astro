@@ -1,20 +1,22 @@
 ---
 // Home: Umut's own videos, uploaded in /admin › Vidéos (D30). Served by our
-// API (silent MP4 compressed on upload + poster), so no third-party script
-// or cookie. A video only loads and plays while it is on screen, loops
-// without sound, and always has a pause button (WCAG 2.2.2). With reduced
-// motion nothing plays on its own. Left out when no video is shown.
+// API (MP4 compressed on upload + poster), so no third-party script or
+// cookie. A video only loads and plays while it is on screen, loops muted,
+// and always has a pause button (WCAG 2.2.2). When it has a sound track
+// (file.audio), a sound button turns it on (only one video speaks at a time).
+// With reduced motion nothing plays on its own. Left out when no video is shown.
 import Button from "@/components/ui/Button.astro";
 import SectionLabel from "@/components/ui/SectionLabel.astro";
+import SocialsCard from "@/components/ui/SocialsCard.astro";
 import type { Video } from "@/lib/types";
 
 interface Props {
   videos: Video[];
-  /** Instagram profile, for the follow card / link */
-  profile?: string | undefined;
+  /** Networks of /admin › Infos du site: the « rejoindre les réseaux » box (D43) */
+  socials: { label: string; url: string }[];
 }
 
-const { videos, profile } = Astro.props;
+const { videos, socials } = Astro.props;
 const { lang } = Astro.locals;
 
 const copy = {
@@ -24,9 +26,10 @@ const copy = {
     lead: "Quelques extraits de ses séances.",
     pause: "Mettre en pause",
     play: "Lire",
+    unmute: "Activer le son",
+    mute: "Couper le son",
     open: (network: string) => `voir sur ${network}`,
     profile: "suivre sur instagram",
-    more: "La suite de ses séances, sur Instagram.",
   },
   en: {
     label: "on video",
@@ -34,9 +37,10 @@ const copy = {
     lead: "A few clips from his sessions.",
     pause: "Pause",
     play: "Play",
+    unmute: "Turn sound on",
+    mute: "Turn sound off",
     open: (network: string) => `view on ${network}`,
     profile: "follow on instagram",
-    more: "More of his sessions, on Instagram.",
   },
   tr: {
     label: "videoda",
@@ -44,14 +48,19 @@ const copy = {
     lead: "Antrenmanlarından birkaç kesit.",
     pause: "Duraklat",
     play: "Oynat",
+    unmute: "Sesi aç",
+    mute: "Sesi kapat",
     open: (network: string) => `${network}'da gör`,
     profile: "instagram'da takip et",
-    more: "Antrenmanlarının devamı Instagram'da.",
   },
 }[lang];
 
 const network = (url: string) => (url.includes("tiktok.com") ? "tiktok" : url.includes("instagram.com") ? "instagram" : "");
 const shown = videos.slice(0, 3);
+const hasSocials = socials.some((social) => social.url?.trim());
+const profile = socials.find((social) => /instagram/i.test(`${social.label} ${social.url}`))?.url;
+// Fewer than 3 videos: the box fills the free cells of the row
+const boxSpan = ["", "sm:col-span-1 lg:col-span-2", "sm:col-span-2 lg:col-span-1"][shown.length] ?? "";
 ---
 
 {shown.length > 0 && (
@@ -100,6 +109,26 @@ const shown = videos.slice(0, 3);
                     <path d="M6 4h4v16H6zM14 4h4v16h-4z" />
                   </svg>
                 </button>
+                {video.file.audio && (
+                  <button
+                    type="button"
+                    class="video-toggle video-sound absolute bottom-3 left-3 hidden"
+                    data-reel-sound
+                    data-label-unmute={copy.unmute}
+                    data-label-mute={copy.mute}
+                    aria-label={copy.unmute}
+                    aria-pressed="false"
+                  >
+                    <svg data-icon="muted" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true">
+                      <path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" stroke="none" />
+                      <path d="m16 9 5 6M21 9l-5 6" />
+                    </svg>
+                    <svg data-icon="sound" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true">
+                      <path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" stroke="none" />
+                      <path d="M16 9.5a3.5 3.5 0 0 1 0 5M18.5 7a7 7 0 0 1 0 10" />
+                    </svg>
+                  </button>
+                )}
               </div>
               <figcaption class="flex flex-col gap-1">
                 <span class="text-small text-mesure">{video.title}</span>
@@ -112,22 +141,16 @@ const shown = videos.slice(0, 3);
             </figure>
           </li>
         ))}
-        {/* Fewer than 3 videos: the free cell invites to follow him */}
-        {profile && shown.length < 3 && (
-          <li class="hidden lg:block">
-            <div class="flex aspect-[4/5] flex-col justify-between border border-line bg-white p-5">
-              <span class="label-mono text-mesure">@umut.coachsportif</span>
-              <p class="text-h3">{copy.more}</p>
-              <Button variant="ghost" href={profile} attrs={{ rel: "noopener", target: "_blank" }}>
-                {copy.profile}
-              </Button>
-            </div>
+        {/* Fewer than 3 videos: « rejoindre les réseaux » fills the rest of the row */}
+        {hasSocials && shown.length < 3 && (
+          <li class={boxSpan}>
+            <SocialsCard socials={socials} />
           </li>
         )}
       </ul>
 
-      {profile && (
-        <Button variant="ghost" href={profile} class={shown.length < 3 ? "lg:hidden" : undefined} attrs={{ rel: "noopener", target: "_blank" }}>
+      {profile && shown.length === 3 && (
+        <Button variant="ghost" href={profile} attrs={{ rel: "noopener", target: "_blank" }}>
           {copy.profile}
         </Button>
       )}
@@ -139,6 +162,18 @@ const shown = videos.slice(0, 3);
   // Plays each video while it is on screen, pauses it when it leaves.
   // The visitor's pause wins until they press play again.
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const videos = [...document.querySelectorAll<HTMLVideoElement>("[data-reel] video")];
+
+  /** Mutes or unmutes one video and updates its sound button */
+  const setSound = (video: HTMLVideoElement, on: boolean) => {
+    video.muted = !on;
+    const reel = video.closest<HTMLElement>("[data-reel]");
+    const sound = reel?.querySelector<HTMLButtonElement>("[data-reel-sound]");
+    reel?.toggleAttribute("data-sound", on);
+    if (!sound) return;
+    sound.setAttribute("aria-pressed", String(on));
+    sound.setAttribute("aria-label", (on ? sound.dataset.labelMute : sound.dataset.labelUnmute) ?? "");
+  };
 
   document.querySelectorAll<HTMLElement>("[data-reel]").forEach((reel) => {
     const video = reel.querySelector("video");
@@ -159,6 +194,21 @@ const shown = videos.slice(0, 3);
 
     const play = () => video.play().catch(() => sync());
 
+    // Sound on: this video speaks (and plays), every other one goes quiet
+    const sound = reel.querySelector<HTMLButtonElement>("[data-reel-sound]");
+    if (sound) {
+      sound.classList.remove("hidden");
+      sound.addEventListener("click", () => {
+        const on = video.muted;
+        if (on) for (const other of videos) if (other !== video) setSound(other, false);
+        setSound(video, on);
+        if (on && video.paused) {
+          stoppedByVisitor = false;
+          play();
+        }
+      });
+    }
+
     toggle.addEventListener("click", () => {
       if (video.paused) {
         stoppedByVisitor = false;
@@ -173,7 +223,11 @@ const shown = videos.slice(0, 3);
       ([entry]) => {
         const visible = Boolean(entry?.isIntersecting);
         if (visible && !stoppedByVisitor) play();
-        else if (!visible && !video.paused) video.pause();
+        else if (!visible && !video.paused) {
+          video.pause();
+          // Out of sight, out of hearing: it comes back muted
+          setSound(video, false);
+        }
       },
       { threshold: 0.4 },
     ).observe(reel);

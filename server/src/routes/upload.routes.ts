@@ -50,9 +50,10 @@ const toWebp: RequestHandler = async (req, res, next) => {
 
 // -- Videos (/admin › Vidéos, D30) -----------------------------------------
 // Phone videos weigh tens or hundreds of MB: each upload is written to disk,
-// then ffmpeg turns it into a silent H.264 MP4 at most 1280 px on its longest
-// side and 90 s long (a few MB, starts playing before it is fully loaded),
-// plus a WebP poster taken from it. The original is deleted.
+// then ffmpeg turns it into an H.264 MP4 (sound kept as AAC, if any) at most
+// 1280 px on its longest side and 90 s long (a few MB, starts playing before
+// it is fully loaded), plus a WebP poster taken from it. The original is
+// deleted. The site starts it muted, with a sound button when it has audio.
 const ffmpegPath = process.env.FFMPEG_PATH || "ffmpeg";
 const tmpDir = path.join(uploadDir, ".tmp");
 fs.mkdirSync(tmpDir, { recursive: true });
@@ -71,6 +72,19 @@ const videoUpload = multer({
     else cb(new HttpError(400, "Formats acceptés : MP4, MOV (iPhone), WebM"));
   },
 });
+
+/** True when the file has an audio track: ffmpeg lists its streams on stderr
+ *  (it exits with an error because no output is given, which is expected) */
+const hasAudio = (file: string) =>
+  new Promise<boolean>((resolve) => {
+    const child = spawn(ffmpegPath, ["-hide_banner", "-i", file], { stdio: ["ignore", "ignore", "pipe"] });
+    let stderr = "";
+    child.stderr.on("data", (chunk: Buffer) => {
+      if (stderr.length < 20_000) stderr += chunk.toString();
+    });
+    child.on("error", () => resolve(false));
+    child.on("close", () => resolve(/Stream #\d+:\d+.*: Audio:/.test(stderr)));
+  });
 
 /** Runs ffmpeg with the given arguments (never through a shell); rejects on failure */
 const ffmpeg = (args: string[], timeoutMs = 10 * 60 * 1000) =>
@@ -110,7 +124,17 @@ const toMp4: RequestHandler = async (req, res) => {
       file.path,
       "-t",
       "90",
-      "-an",
+      // First video track, and the first audio track if there is one
+      "-map",
+      "0:v:0",
+      "-map",
+      "0:a:0?",
+      "-c:a",
+      "aac",
+      "-b:a",
+      "96k",
+      "-ac",
+      "2",
       "-map_metadata",
       "-1",
       "-vf",
@@ -145,6 +169,7 @@ const toMp4: RequestHandler = async (req, res) => {
       poster: `/api/uploads/${name}.webp`,
       width: info.width,
       height: info.height,
+      audio: await hasAudio(video),
     });
   } catch (err) {
     console.error("[upload] poster", err instanceof Error ? err.message : err);

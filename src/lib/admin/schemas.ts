@@ -38,7 +38,7 @@ export type FieldDef = Common &
     /** { url, alt }: upload to /api/uploads, plus the alt text. `fallback`:
      *  the bundled photo (key of src/data/umut.ts) shown while none is uploaded */
     | { kind: "image"; fallback?: string }
-    /** { url, poster, width, height }: upload to /api/uploads/video, compressed by the API */
+    /** { url, poster, width, height, audio }: upload to /api/uploads/video, compressed by the API */
     | { kind: "video" }
   );
 
@@ -341,7 +341,7 @@ export const videoFields: FieldDef[] = [
     label: "La vidéo",
     group: { title: "Votre vidéo" },
     help: "Vidéo de votre téléphone (MP4 ou MOV), 300 Mo max. Seulement vos vidéos, avec l’accord des personnes filmées.",
-    tip: "Choisissez une vidéo de votre téléphone. Elle est raccourcie à 90 secondes, allégée et le son est retiré. L’envoi peut prendre une ou deux minutes : gardez la page ouverte.",
+    tip: "Choisissez une vidéo de votre téléphone. Elle est raccourcie à 90 secondes, allégée, et le son est gardé : sur le site, elle démarre sans le son, avec un bouton pour l’activer. L’envoi peut prendre une ou deux minutes : gardez la page ouverte.",
   },
   {
     kind: "text",

@@ -29,8 +29,8 @@ const SEPARATOR = " | ";
 const checkboxes = (form: HTMLFormElement, name: string) =>
   [...form.querySelectorAll<HTMLInputElement>(`input[type="checkbox"][name="${name}"]`)];
 
-type VideoFile = { url?: string; poster?: string; width?: number; height?: number };
-const videoKeys = ["url", "poster", "width", "height"] as const;
+type VideoFile = { url?: string; poster?: string; width?: number; height?: number; audio?: boolean };
+const videoKeys = ["url", "poster", "width", "height", "audio"] as const;
 
 export const fillForm = (form: HTMLFormElement, fields: FieldDef[], doc: Doc) => {
   for (const field of fields) {
@@ -81,6 +81,7 @@ export const readForm = (form: HTMLFormElement, fields: FieldDef[]): Doc => {
         poster: read("poster"),
         width: Number(read("width")) || 0,
         height: Number(read("height")) || 0,
+        audio: read("audio") === "true",
       });
       continue;
     }

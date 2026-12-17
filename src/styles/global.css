@@ -348,6 +348,14 @@
   [data-paused] .video-toggle [data-icon="play"] {
     display: block;
   }
+  /* Sound button (videos with a sound track): crossed speaker while muted */
+  .video-sound [data-icon="sound"],
+  [data-sound] .video-sound [data-icon="muted"] {
+    display: none;
+  }
+  [data-sound] .video-sound [data-icon="sound"] {
+    display: block;
+  }
 
   /* -- Haltère filaire du bandeau final : des boîtes en filets (barre et
      disques carrés), qui tourne lentement autour de son axe vertical. Les
