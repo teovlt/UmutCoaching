@@ -7,6 +7,7 @@
 import type { ImageMetadata } from "astro";
 import { Image } from "astro:assets";
 import SectionLabel from "@/components/ui/SectionLabel.astro";
+import type { Image as Uploaded } from "@/lib/types";
 
 interface Props {
   /** "02" — matches the main navigation's numbering; none on legal pages */
@@ -16,15 +17,21 @@ interface Props {
   lead?: string | undefined;
   /** Background photo: turns the header into a dark banner */
   image?: ImageMetadata | undefined;
+  /** Photo uploaded in /admin › Photos (D40): replaces `image` when set */
+  uploaded?: Uploaded | undefined;
   /** CSS object-position of the photo, e.g. "50% 30%" */
   focus?: string | undefined;
 }
 
-const { index, label, title, lead, image, focus = "50% 50%" } = Astro.props;
+const { index, label, title, lead, image, uploaded, focus = "50% 50%" } = Astro.props;
+const photoClass = "page-banner__photo absolute inset-0 -z-10 h-full w-full object-cover";
 ---
 
-{image ? (
+{image || uploaded?.url ? (
   <header class="page-banner on-dark relative isolate overflow-hidden border-b border-line-dark">
+    {uploaded?.url ? (
+      <img src={uploaded.url} alt="" loading="eager" fetchpriority="high" class={photoClass} style={`object-position: ${focus}`} />
+    ) : image && (
     <Image
       src={image}
       alt=""
@@ -33,9 +40,10 @@ const { index, label, title, lead, image, focus = "50% 50%" } = Astro.props;
       sizes="100vw"
       loading="eager"
       fetchpriority="high"
-      class="page-banner__photo absolute inset-0 -z-10 h-full w-full object-cover"
+      class={photoClass}
       style={`object-position: ${focus}`}
     />
+    )}
     <div class="container-site flex min-h-[26rem] flex-col justify-end gap-6 py-12 lg:min-h-[32rem] lg:py-20">
       <SectionLabel index={index} label={label} />
       <h1 class="max-w-[20ch] text-h1 text-white">{title}</h1>

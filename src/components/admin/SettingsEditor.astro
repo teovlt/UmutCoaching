@@ -19,6 +19,7 @@ const fields = settingsFields[settings];
 
 <div data-settings={settings} class="admin-stack">
   <AdminPageHeader section={section} />
+  <slot name="top" />
   <form data-form novalidate class="admin-stack admin-settings-form">
     <AdminForm fields={fields} idPrefix={settings} />
     <div class="admin-savebar">

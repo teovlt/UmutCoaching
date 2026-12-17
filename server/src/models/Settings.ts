@@ -27,9 +27,16 @@ const settingsSchema = new Schema(
       text: { type: String, default: "", trim: true },
       tags: { type: [String], default: [] },
     },
+    // Every fixed photo of the site (D40); an empty one shows the bundled default
     photos: {
       hero: imageField,
       about: imageField,
+      faq: imageField,
+      methode: imageField,
+      bannerAbout: imageField,
+      bannerServices: imageField,
+      bannerMethod: imageField,
+      bannerBooking: imageField,
     },
     // Conditions listed under the prices (home page and /tarifs)
     pricingTerms: { type: [String], default: [] },

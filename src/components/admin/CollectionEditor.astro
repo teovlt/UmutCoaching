@@ -28,6 +28,7 @@ const { collection, section, itemName, emptyText } = Astro.props;
       Ajouter {itemName}
     </button>
   </AdminPageHeader>
+  <slot name="top" />
 
   <section class="admin-stack admin-stack--sm" aria-labelledby={`${collection}-list-title`}>
     <div class="admin-list-head">

@@ -68,6 +68,26 @@ export type Video = {
   i18n?: Translations<{ title: string }>;
 };
 
+/** Every fixed photo of the site, editable in /admin › Photos (D40) */
+export type SitePhotos = {
+  hero: Image;
+  about: Image;
+  faq: Image;
+  methode: Image;
+  bannerAbout: Image;
+  bannerServices: Image;
+  bannerMethod: Image;
+  bannerBooking: Image;
+};
+
+/** One photo of the home page gallery (D40) */
+export type GalleryPhoto = {
+  id: string;
+  image: Image;
+  order: number;
+  i18n?: Translations<{ alt: string }>;
+};
+
 export type Metric = { value: string; unit: string; label: string };
 
 export type ApiSettings = {
@@ -83,7 +103,7 @@ export type ApiSettings = {
   socials: { label: string; url: string }[];
   metrics: Metric[];
   about: { title: string; text: string; tags: string[] };
-  photos: { hero: Image; about: Image };
+  photos: SitePhotos;
   pricingTerms: string[];
   legal: Legal;
   i18n?: Translations<{

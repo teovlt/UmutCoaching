@@ -19,10 +19,13 @@ import sheetFr from "@/assets/images/suivi/fiche-suivi-fr.png";
 import sheetTr from "@/assets/images/suivi/fiche-suivi-tr.png";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { localePath } from "@/i18n/config";
+import { getSettings } from "@/lib/api";
+import UmutPicture from "@/components/ui/UmutPicture.astro";
 import { ui } from "@/i18n/ui";
 
 const { lang } = Astro.locals;
 const t = ui[lang];
+const { photos } = await getSettings(lang);
 
 type Phase = "contact" | "mesurer" | "ajuster" | "progresser";
 type Step = { phase: Phase; title: string; text: string; items?: string[] };
@@ -248,7 +251,7 @@ const sheetFull = await getImage({ src: sheetImage, width: sheetImage.width, for
 ---
 
 <BaseLayout title={copy.title} description={copy.description}>
-  <PageHeader index="01" label={copy.label} title={copy.heading} lead={copy.lead} image={umut.projecteur.src} focus="60% 30%">
+  <PageHeader index="01" label={copy.label} title={copy.heading} lead={copy.lead} image={umut.projecteur.src} uploaded={photos.bannerMethod} focus="60% 30%">
     <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
       <Button href={localePath(lang, "/reserver")} icon="arrow">
         {t.booking}
@@ -270,13 +273,12 @@ const sheetFull = await getImage({ src: sheetImage, width: sheetImage.width, for
           </h2>
         </div>
         <Specimen caption={copy.journeyPhoto} class="hidden sm:flex sm:max-w-sm lg:max-w-none">
-          <Image
-            src={umut.souleve.src}
-            alt={umut.souleve.alt[lang]}
-            widths={[400, 640, 900]}
+          <UmutPicture
+            uploaded={photos.methode}
+            fallback={umut.souleve}
             sizes="(min-width: 1024px) 40vw, 384px"
             loading="eager"
-            class="aspect-[4/5] w-full border border-line object-cover object-[60%_55%]"
+            class="border border-line object-[60%_55%]"
           />
         </Specimen>
       </div>

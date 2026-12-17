@@ -141,3 +141,7 @@ export const programmeDefault = (slug: string): UmutPhoto => {
   for (const char of slug) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
   return programmePool[hash % programmePool.length] ?? umut.seance;
 };
+
+/** Home page gallery while /admin › Photos › Galerie is empty (D40); the
+ *  admin offers to copy these in so each one can be managed */
+export const galleryDefaults: UmutPhoto[] = [umut.poseSalle, umut.seance, umut.dos, umut.bilan, umut.profil, umut.portrait];

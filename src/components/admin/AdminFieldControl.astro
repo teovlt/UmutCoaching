@@ -2,6 +2,8 @@
 // One field of an /admin form, from its definition in src/lib/admin/schemas.ts.
 // Values are filled in and read back by src/scripts/admin/form.ts through each
 // control's `name` (and the data-image / data-video hooks), so those stay put.
+import { getImage } from "astro:assets";
+import { umut } from "@/data/umut";
 import type { FieldDef } from "@/lib/admin/schemas";
 import AdminField from "./AdminField.astro";
 import AdminIcon from "./AdminIcon.astro";
@@ -14,6 +16,9 @@ interface Props {
 
 const { field, id } = Astro.props;
 const required = "required" in field ? field.required : false;
+// Photo shown on the site while none is uploaded (D40)
+const fallbackPhoto = field.kind === "image" && field.fallback ? umut[field.fallback as keyof typeof umut] : undefined;
+const fallbackSrc = fallbackPhoto ? (await getImage({ src: fallbackPhoto.src, width: 320, format: "webp" })).src : undefined;
 ---
 
 {
@@ -52,10 +57,17 @@ const required = "required" in field ? field.required : false;
       <div class="admin-media__row">
         <div class="admin-media__preview">
           <img data-image-preview alt="" class="hidden" width="160" height="160" />
-          <span data-image-empty class="admin-media__empty">
-            <AdminIcon name="image" class="admin-icon admin-icon--lg" />
-            Pas encore de photo
-          </span>
+          {fallbackSrc ? (
+            <span data-image-empty class="admin-media__empty admin-media__empty--photo">
+              <img src={fallbackSrc} alt="" width="160" height="160" />
+              <span class="admin-media__badge">Photo de départ</span>
+            </span>
+          ) : (
+            <span data-image-empty class="admin-media__empty">
+              <AdminIcon name="image" class="admin-icon admin-icon--lg" />
+              Pas encore de photo
+            </span>
+          )}
         </div>
         <div class="admin-media__actions">
           <label class="admin-btn admin-btn--secondary admin-upload">

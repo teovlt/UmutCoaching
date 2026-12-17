@@ -6,6 +6,8 @@
 @import "@fontsource/space-mono/400.css";
 @import "@fontsource/space-mono/700.css";
 @import "./tokens.css";
+/* Pages are scanned explicitly so a new page's classes are picked up by the dev server */
+@source "../pages";
 
 /* `on-dark:` applies inside any `.on-dark` zone (graphite background), e.g.
    `text-cobalt-500 on-dark:text-cobalt-400` */

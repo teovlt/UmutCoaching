@@ -85,13 +85,13 @@ export const adminSections: AdminSection[] = [
     key: "photos",
     href: "/admin/photos",
     label: "Photos",
-    hint: "Votre photo d’accueil et celle « À propos »",
+    hint: "Toutes les photos du site et la galerie",
     icon: "image",
     color: "primary",
     intro:
-      "Vos deux photos principales. Envoyez la photo telle quelle depuis votre téléphone : elle est redimensionnée et allégée automatiquement.",
+      "Toutes les photos du site, en deux onglets : les photos de chaque page, et la galerie qui défile sur l’accueil. Envoyez la photo telle quelle depuis votre téléphone : elle est redimensionnée et allégée automatiquement.",
     where:
-      "La photo d’accueil s’affiche en grand en haut du site, l’autre sur la page « À propos ». Les photos des services et des avis se changent dans leur rubrique.",
+      "Une photo laissée vide garde la photo de départ. Les photos des services et des avis se changent dans leur rubrique.",
     preview: "/",
   },
   {

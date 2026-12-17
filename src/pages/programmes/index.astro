@@ -7,11 +7,11 @@ import Faq from "@/components/sections/Faq.astro";
 import PageHeader from "@/components/sections/PageHeader.astro";
 import ProgramCard from "@/components/ui/ProgramCard.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import { getFaqs, getProgrammes } from "@/lib/api";
+import { getFaqs, getProgrammes, getSettings } from "@/lib/api";
 import { ui } from "@/i18n/ui";
 
 const { lang } = Astro.locals;
-const [programmes, faqs] = await Promise.all([getProgrammes(lang), getFaqs("programmes", lang)]);
+const [programmes, faqs, { photos }] = await Promise.all([getProgrammes(lang), getFaqs("programmes", lang), getSettings(lang)]);
 const copy = {
   fr: {
     title: "Programmes",
@@ -42,7 +42,7 @@ const t = ui[lang];
 ---
 
 <BaseLayout title={copy.title} description={copy.description}>
-  <PageHeader index="02" label={t.sectionLabels.programmes} title={copy.heading} lead={copy.lead} image={umut.miroir.src} focus="50% 40%" />
+  <PageHeader index="02" label={t.sectionLabels.programmes} title={copy.heading} lead={copy.lead} image={umut.miroir.src} uploaded={photos.bannerServices} focus="50% 40%" />
 
   <section class="section" aria-label={copy.offers}>
     <div class="container-site">

@@ -1,4 +1,5 @@
 import { Faq } from "../models/Faq.js";
+import { Photo } from "../models/Photo.js";
 import { Programme } from "../models/Programme.js";
 import { Temoignage } from "../models/Temoignage.js";
 import { Video } from "../models/Video.js";
@@ -19,3 +20,6 @@ export const faqRouter = createCrudRouter(Faq);
 export const temoignageRouter = createCrudRouter(Temoignage);
 
 export const videoRouter = createCrudRouter(Video);
+
+// Home page gallery (D40)
+export const photoRouter = createCrudRouter(Photo);

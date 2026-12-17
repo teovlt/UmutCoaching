@@ -1,0 +1,88 @@
+---
+// /admin › Photos › Galerie (D40): the photos of the home page band. While the
+// gallery is empty, the site shows the photos chosen at the start; the
+// « Ajouter les photos de départ » card copies them in, so Umut can then hide,
+// reorder or delete each one.
+import { getImage } from "astro:assets";
+import AdminIcon from "@/components/admin/AdminIcon.astro";
+import CollectionEditor from "@/components/admin/CollectionEditor.astro";
+import PhotoTabs from "@/components/admin/PhotoTabs.astro";
+import { galleryDefaults } from "@/data/umut";
+import AdminLayout from "@/layouts/AdminLayout.astro";
+
+export const prerender = true;
+
+const starters = await Promise.all(
+  galleryDefaults.map(async (photo) => ({
+    src: (await getImage({ src: photo.src, width: 1600, format: "jpeg", quality: 85 })).src,
+    alt: photo.alt,
+  })),
+);
+---
+
+<AdminLayout title="Galerie · Photos">
+  <CollectionEditor
+    collection="photos"
+    section="photos"
+    itemName="une photo"
+    emptyText="Votre galerie est vide : le site affiche les photos de départ. Ajoutez-les ci-dessus pour pouvoir les gérer, ou ajoutez vos propres photos."
+  >
+    <Fragment slot="top">
+      <PhotoTabs current="galerie" />
+      <section class="admin-panel admin-stack admin-stack--sm" data-starters={JSON.stringify(starters)} hidden>
+        <h2 class="admin-section-title">Les photos de départ</h2>
+        <p class="admin-help">
+          Tant que la galerie est vide, le site affiche {starters.length} photos choisies au départ. Ajoutez-les ici pour pouvoir
+          les masquer, les déplacer ou les supprimer une par une.
+        </p>
+        <div>
+          <button type="button" class="admin-btn admin-btn--primary" data-starters-add>
+            <AdminIcon name="plus" />
+            Ajouter les {starters.length} photos de départ
+          </button>
+        </div>
+        <p data-starters-status role="status" class="admin-help"></p>
+      </section>
+    </Fragment>
+  </CollectionEditor>
+</AdminLayout>
+
+<script>
+  import { api, errorText } from "@/scripts/admin/api";
+
+  type Starter = { src: string; alt: { fr: string; en: string; tr: string } };
+  const card = document.querySelector<HTMLElement>("[data-starters]");
+  const button = document.querySelector<HTMLButtonElement>("[data-starters-add]");
+  const status = document.querySelector<HTMLElement>("[data-starters-status]");
+
+  if (card && button && status) {
+    const starters = JSON.parse(card.dataset.starters ?? "[]") as Starter[];
+    // Only offered while the gallery is empty
+    api<unknown[]>("/photos/admin")
+      .then((items) => {
+        card.hidden = items.length > 0;
+      })
+      .catch(() => {});
+
+    button.addEventListener("click", async () => {
+      button.disabled = true;
+      try {
+        for (const [i, photo] of starters.entries()) {
+          status.textContent = `Envoi de la photo ${i + 1} sur ${starters.length}…`;
+          const blob = await (await fetch(photo.src)).blob();
+          const data = new FormData();
+          data.append("file", new File([blob], `depart-${i + 1}.jpg`, { type: "image/jpeg" }));
+          const { url } = await api<{ url: string }>("/uploads", { method: "POST", body: data });
+          await api("/photos", {
+            method: "POST",
+            json: { image: { url, alt: photo.alt.fr }, i18n: { en: { alt: photo.alt.en }, tr: { alt: photo.alt.tr } }, visible: true },
+          });
+        }
+        location.reload();
+      } catch (err) {
+        status.textContent = errorText(err);
+        button.disabled = false;
+      }
+    });
+  }
+</script>

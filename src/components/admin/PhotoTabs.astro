@@ -1,0 +1,21 @@
+---
+// Tabs between the two Photos screens (D40): the fixed photos of each page,
+// and the home page gallery.
+interface Props {
+  current: "pages" | "galerie";
+}
+
+const { current } = Astro.props;
+const tabs = [
+  { key: "pages", href: "/admin/photos", label: "Photos des pages" },
+  { key: "galerie", href: "/admin/photos/galerie", label: "Galerie de l’accueil" },
+] as const;
+---
+
+<nav aria-label="Photos" class="admin-tabs">
+  {tabs.map((tab) => (
+    <a href={tab.href} class="admin-tab" aria-current={tab.key === current ? "page" : undefined}>
+      {tab.label}
+    </a>
+  ))}
+</nav>

@@ -33,13 +33,14 @@ export type FieldDef = Common &
     | { kind: "lines"; rows?: number }
     /** object[], one item per line, values separated by " | " */
     | { kind: "rows"; keys: string[]; rows?: number }
-    /** { url, alt }: upload to /api/uploads, plus the alt text */
-    | { kind: "image" }
+    /** { url, alt }: upload to /api/uploads, plus the alt text. `fallback`:
+     *  the bundled photo (key of src/data/umut.ts) shown while none is uploaded */
+    | { kind: "image"; fallback?: string }
     /** { url, poster, width, height }: upload to /api/uploads/video, compressed by the API */
     | { kind: "video" }
   );
 
-export type CollectionKey = "programmes" | "faqs" | "temoignages" | "videos";
+export type CollectionKey = "programmes" | "faqs" | "temoignages" | "videos" | "photos";
 
 // English and Turkish versions (site /en and /tr, docs/05-decisions.md D25).
 // Each language repeats the given fields under i18n.<lang>; an empty one
@@ -348,11 +349,28 @@ export const videoFields: FieldDef[] = [
   ]),
 ];
 
+// Home page gallery, the scrolling photo band (D40)
+export const galleryFields: FieldDef[] = [
+  {
+    kind: "image",
+    name: "image",
+    label: "La photo",
+    group: { title: "Votre photo" },
+    help: "Une photo de votre téléphone. Elle est redimensionnée et allégée automatiquement.",
+    tip: "Plutôt une photo verticale, nette, prise en salle. Seulement vos photos, avec l’accord des personnes qu’on y voit.",
+  },
+  visible,
+  ...translated((lang, language) => [
+    { kind: "text", name: `i18n.${lang}.alt`, label: `Description en ${language}`, help: emptyHelp },
+  ]),
+];
+
 export const collectionFields: Record<CollectionKey, FieldDef[]> = {
   programmes: programmeFields,
   faqs: faqFields,
   temoignages: temoignageFields,
   videos: videoFields,
+  photos: galleryFields,
 };
 
 export const infoFields: FieldDef[] = [
@@ -540,22 +558,58 @@ export const legalFields: FieldDef[] = [
   },
 ];
 
+// Every fixed photo of the site (D40). An empty one shows the photo chosen
+// at the start (bundled with the site).
+const banner = (name: string, label: string, page: string, fallback: string, group?: FieldDef["group"]): FieldDef => ({
+  kind: "image",
+  name: `photos.${name}`,
+  fallback,
+  label,
+  ...(group ? { group } : {}),
+  help: `Le grand bandeau sombre en haut de la page « ${page} ».`,
+  tip: "La photo passe en noir et blanc sous un voile sombre, avec le titre de la page par-dessus. Choisissez une photo large (horizontale) où le sujet n’est pas au bord.",
+});
+
 export const photoFields: FieldDef[] = [
   {
     kind: "image",
     name: "photos.hero",
+    fallback: "portrait",
     label: "Photo d’accueil",
-    group: { title: "Photo d’accueil", text: "La grande photo en haut de la page d’accueil." },
+    group: { title: "Page d’accueil", text: "La grande photo en haut du site, et votre petite photo dans la FAQ." },
     help: "Un portrait de vous, en salle, avec une bonne lumière.",
     tip: "La première photo que voient les visiteurs. Choisissez une photo nette, plutôt verticale, où l’on voit bien votre visage.",
   },
   {
     kind: "image",
-    name: "photos.about",
-    label: "Photo « À propos »",
-    group: { title: "Photo « À propos »", text: "À côté de votre présentation." },
-    tip: "La photo de la page « À propos » et du résumé sur l’accueil. Idéalement vous en train de coacher.",
+    name: "photos.faq",
+    fallback: "portrait",
+    label: "Petite photo de la FAQ",
+    help: "Affichée en petit carré, à côté de « Une autre question ? ».",
+    tip: "Un portrait serré de votre visage : il s’affiche tout petit (64 px).",
   },
+  {
+    kind: "image",
+    name: "photos.about",
+    fallback: "portrait",
+    label: "Photo « À propos »",
+    group: { title: "Page « À propos »" },
+    help: "À côté de votre présentation.",
+    tip: "La photo à côté de votre parcours. Idéalement vous en train de coacher.",
+  },
+  banner("bannerAbout", "Bandeau « À propos »", "À propos", "hero"),
+  {
+    kind: "image",
+    name: "photos.methode",
+    fallback: "souleve",
+    label: "Photo de la page « Méthode »",
+    group: { title: "Page « Méthode »" },
+    help: "La grande photo verticale au milieu de la page.",
+    tip: "Une photo de vous en action (un mouvement, une séance). Plutôt verticale.",
+  },
+  banner("bannerMethod", "Bandeau « Méthode »", "Méthode", "projecteur"),
+  banner("bannerServices", "Bandeau « Services »", "Services", "miroir", { title: "Pages « Services » et « Réserver »" }),
+  banner("bannerBooking", "Bandeau « Réserver »", "Réserver une séance", "dos"),
 ];
 
 export type SettingsSection = "infos" | "photos" | "legal";

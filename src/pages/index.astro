@@ -12,17 +12,18 @@ import Results from "@/components/sections/Results.astro";
 import VideoReels from "@/components/sections/VideoReels.astro";
 import { isPlaceholder } from "@/data/site";
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import { getFaqs, getProgrammes, getSettings, getTemoignages, getVideos } from "@/lib/api";
+import { getFaqs, getGallery, getProgrammes, getSettings, getTemoignages, getVideos } from "@/lib/api";
 import { priceText } from "@/lib/format";
 import { languages, localePath } from "@/i18n/config";
 
 const { lang } = Astro.locals;
-const [settings, programmes, temoignages, faqs, videos] = await Promise.all([
+const [settings, programmes, temoignages, faqs, videos, gallery] = await Promise.all([
   getSettings(lang),
   getProgrammes(lang),
   getTemoignages(),
   getFaqs("accueil", lang),
   getVideos(lang),
+  getGallery(lang),
 ]);
 
 const description = {
@@ -94,7 +95,7 @@ const jsonLd = [
   <Hero settings={settings} temoignages={temoignages} />
   <Method />
   <Programs programmes={programmes} settings={settings} />
-  <PhotoStrip />
+  <PhotoStrip photos={gallery} />
   <Results temoignages={temoignages} />
   <VideoReels videos={videos} profile={settings.socials.find((s) => s.label.toLowerCase() === "instagram")?.url} />
   <Faq faqs={faqs} />

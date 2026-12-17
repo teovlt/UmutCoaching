@@ -19,7 +19,15 @@ const price = (item: Item) => {
 };
 
 // Title and small labels of each list row
-const describe: Record<CollectionKey, (item: Item) => { title: string; meta: string[] }> = {
+const describe: Record<CollectionKey, (item: Item) => { title: string; meta: string[]; thumb?: string }> = {
+  photos: (item) => {
+    const image = item.image as { url?: string; alt?: string } | undefined;
+    return {
+      title: image?.alt || "Photo sans description",
+      meta: [image?.url ? "" : "pas encore de fichier", image?.alt ? "" : "ajoutez une description"],
+      ...(image?.url ? { thumb: image.url } : {}),
+    };
+  },
   programmes: (item) => ({
     title: String(item.title),
     meta: [formats[String(item.format)] ?? "", String(item.duration ?? ""), price(item), item.featured ? "recommandé" : ""],
@@ -49,6 +57,7 @@ const defaults: Record<CollectionKey, Record<string, unknown>> = {
   faqs: { pages: ["accueil"], visible: true },
   temoignages: { consent: false, visible: true },
   videos: { visible: true },
+  photos: { visible: true },
 };
 
 const slugify = (text: string) =>
@@ -129,7 +138,7 @@ export const mountCollection = (root: HTMLElement) => {
     }
 
     items.forEach((item, index) => {
-      const { title, meta } = describe[key](item);
+      const { title, meta, thumb } = describe[key](item);
       const hidden = item.visible === false;
       const li = document.createElement("li");
       li.dataset.id = item.id;
@@ -180,7 +189,14 @@ export const mountCollection = (root: HTMLElement) => {
       arrows.className = "admin-row__arrows";
       arrows.append(up, down);
       actions.append(arrows, edit, toggle, remove);
-      li.append(position, text, actions);
+      if (thumb) {
+        const img = document.createElement("img");
+        img.className = "admin-row__thumb";
+        img.src = thumb;
+        img.alt = "";
+        img.loading = "lazy";
+        li.append(position, img, text, actions);
+      } else li.append(position, text, actions);
       list.append(li);
     });
     count();

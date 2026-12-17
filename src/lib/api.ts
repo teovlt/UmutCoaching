@@ -6,7 +6,7 @@
 // keeps rendering instead of failing.
 import { PLACEHOLDER, type SiteSettings, site, siteTexts } from "@/data/site";
 import { defaultLang, type Lang } from "@/i18n/config";
-import type { ApiSettings, Faq, Legal, Metric, Programme, Temoignage, Translations, Video } from "./types";
+import type { ApiSettings, Faq, GalleryPhoto, Legal, Metric, Programme, SitePhotos, Temoignage, Translations, Video } from "./types";
 
 // Internal address of the API: http://api:4000 in Docker, see .env.example
 const API_URL = (process.env.API_URL ?? import.meta.env.API_URL ?? "http://localhost:4000").replace(/\/$/, "");
@@ -78,9 +78,19 @@ export const getTemoignages = () => withFallback<Temoignage[]>("/temoignages", [
 export const getVideos = async (lang: Lang = defaultLang) =>
   (await withFallback<Video[]>("/videos", [])).filter((video) => video.file?.url).map((video) => localize(video, lang));
 
+/** Visible gallery photos with a file, alt text in the page's language; null
+ *  when the API can't be reached (the site then shows the default photos) */
+export const getGallery = async (lang: Lang = defaultLang) => {
+  const photos = await withFallback<GalleryPhoto[] | null>("/photos", null);
+  return photos
+    ?.filter((photo) => photo.image?.url)
+    .map((photo) => ({ url: photo.image.url, alt: (lang !== "fr" && photo.i18n?.[lang]?.alt?.trim()) || photo.image.alt }));
+};
+
 export type Settings = SiteSettings & Pick<ApiSettings, "metrics" | "about" | "photos" | "pricingTerms" | "legal">;
 
 const emptyImage = { url: "", alt: "" };
+const photoSlots: (keyof SitePhotos)[] = ["hero", "about", "faq", "methode", "bannerAbout", "bannerServices", "bannerMethod", "bannerBooking"];
 const emptyLegal: Legal = { name: "", status: "", siret: "", address: "", vat: "", qualification: "", insurance: "", host: "" };
 // Confirmed by Umut on 16/12/2026 (D31): shown even if the API is down
 const defaultLegal: Partial<Legal> = { qualification: "Personal Trainer certifié EREPS niveau 4 · Coach plateau & small group" };
@@ -116,7 +126,7 @@ export const getSettings = async (lang: Lang = defaultLang): Promise<Settings> =
       text: lang === "fr" ? about.text : pick(tr.aboutText, about.text),
       tags: lang !== "fr" && tr.aboutTags?.length ? tr.aboutTags : about.tags,
     },
-    photos: { hero: api.photos?.hero ?? emptyImage, about: api.photos?.about ?? emptyImage },
+    photos: Object.fromEntries(photoSlots.map((slot) => [slot, api.photos?.[slot] ?? emptyImage])) as SitePhotos,
     pricingTerms: terms.length ? terms : texts.pricingTerms,
     // Every legal field Umut has not filled in shows as [À CONFIRMER]
     legal: Object.fromEntries(

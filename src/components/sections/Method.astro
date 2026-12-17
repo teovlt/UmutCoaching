@@ -1,49 +1,221 @@
 ---
 // docs/02-architecture.md § Accueil 02, texts from docs/04-contenu.md (Méthode).
-// No link here: the week band right below leads to /methode.
-// One Unsplash illustration per step (objects and anonymous bodies only, in
-// black and white, never passed off as Umut or a client: D22 / D28).
+// « La courbe » (D41): the logo's rising curve crosses the section and draws
+// itself once in view; each step is a small square on it with its week, the
+// icons sit next to the titles. Hovering part of the curve lights up its step
+// in cobalt (and hovering a step lights up its square); by default the last
+// one. Below 768 px the curve is hidden. Without JavaScript or with reduced motion,
+// everything is simply shown.
+import Button from "@/components/ui/Button.astro";
+import Icon, { type IconName } from "@/components/ui/Icon.astro";
 import SectionLabel from "@/components/ui/SectionLabel.astro";
-import { stock } from "@/data/stock";
-import { Image } from "astro:assets";
+import { localePath } from "@/i18n/config";
 import { ui } from "@/i18n/ui";
 
 const { lang } = Astro.locals;
 const t = ui[lang];
-const photos = [stock.mesurer, stock.ajuster, stock.progresser];
+const copy = {
+  fr: { week: "S", span: "semaine 01 → semaine 12" },
+  en: { week: "W", span: "week 01 → week 12" },
+  tr: { week: "H", span: "hafta 01 → hafta 12" },
+}[lang];
+
+// Curve in a 1200 × 280 box; the step squares sit on it (positions in %)
+const W = 1200;
+const H = 280;
+const base = 250;
+const curve = "M 0 236 C 200 236, 300 200, 420 176 S 720 130, 840 96 S 1080 44, 1200 30";
+const icons: IconName[] = ["measure", "adjust", "progress"];
+const points = [
+  { x: 150, y: 226, week: 1 },
+  { x: 620, y: 136, week: 4 },
+  { x: 1090, y: 44, week: 12 },
+];
 const steps = t.method.steps.map((step, i) => ({
   ...step,
-  index: String(i + 1).padStart(2, "0"),
-  photo: photos[i] ?? stock.mesurer,
+  icon: icons[i] ?? "chart",
+  point: points[i] ?? { x: 0, y: 0, week: 1 },
+  last: i === t.method.steps.length - 1,
 }));
+// Hover zones over the curve: each step owns the part of the curve around it
+const mids = points.slice(1).map((p, i) => (((points[i]?.x ?? 0) + p.x) / 2 / W) * 100);
+const zones = [0, ...mids].map((from, i) => ({ from, to: mids[i] ?? 100 }));
+const week = (n: number) => `${copy.week}${String(n).padStart(2, "0")}`;
 ---
 
-<section class="section" aria-labelledby="methode-title">
-  <div class="container-site flex flex-col gap-12">
-    <div class="flex flex-col gap-4">
-      <SectionLabel label={t.sectionLabels.methode} />
-      <h2 id="methode-title" class="max-w-[20ch] text-h2">
-        {t.method.title}
-      </h2>
+<section class="method section" aria-labelledby="methode-title">
+  <div class="container-site flex flex-col gap-10 lg:gap-12">
+    <div class="flex flex-wrap items-end justify-between gap-6">
+      <div class="flex flex-col gap-4">
+        <SectionLabel label={t.sectionLabels.methode} />
+        <h2 id="methode-title" class="max-w-[20ch] text-h2">
+          {t.method.title}
+        </h2>
+      </div>
+      <p class="font-mono text-label text-mesure uppercase">{copy.span}</p>
     </div>
-    <ol data-stagger class="grid gap-10 md:grid-cols-3 md:gap-8">
-      {steps.map((step) => (
-        <li class="flex flex-col gap-4">
-          <div class="overflow-hidden border border-line">
-            <Image
-              src={step.photo.src}
-              alt={step.photo.alt[lang]}
-              widths={[400, 640, 800]}
-              sizes="(min-width: 768px) 33vw, 100vw"
-              loading="lazy"
-              class="aspect-[3/2] w-full object-cover grayscale contrast-110"
-            />
+
+    <!-- The curve (decorative: the steps below say the same). Hovering a part
+         of it lights up its step below, and the other way round (CSS :has) -->
+    <div class="method-curve relative hidden md:block" style={`aspect-ratio: ${W} / ${H}`} aria-hidden="true" data-method-curve>
+      <svg viewBox={`0 0 ${W} ${H}`} class="absolute inset-0 h-full w-full overflow-visible">
+        <path d={`${curve} L ${W} ${base} L 0 ${base} Z`} class="method-area" />
+        <line x1="0" x2={W} y1={base} y2={base} class="method-base" />
+        {[...Array(13).keys()].map((k) => (
+          <line x1={(k * W) / 12} x2={(k * W) / 12} y1={base} y2={base + 8} class="method-base" />
+        ))}
+        {steps.map((step) => (
+          <line x1={step.point.x} x2={step.point.x} y1={step.point.y} y2={base} class="method-drop" />
+        ))}
+        <path d={curve} pathLength="1" class="method-line" />
+      </svg>
+      {steps.map((step, i) => (
+        <span
+          class:list={["method-dot", step.last && "is-last"]}
+          data-step={i}
+          style={`left: ${(step.point.x / W) * 100}%; top: ${(step.point.y / H) * 100}%; --i: ${i}`}
+        >
+          <span class="method-week font-mono text-label">{week(step.point.week)}</span>
+        </span>
+      ))}
+      {zones.map((zone, i) => (
+        <span class="method-zone" data-zone={i} style={`left: ${zone.from}%; width: ${zone.to - zone.from}%`}></span>
+      ))}
+    </div>
+
+    <ol class="grid gap-10 md:grid-cols-3 md:gap-8">
+      {steps.map((step, i) => (
+        <li class:list={["method-step flex flex-col gap-3", step.last && "is-last"]} data-step={i}>
+          <p class="font-mono text-label text-mesure uppercase md:hidden">{week(step.point.week)}</p>
+          <div class="flex items-center gap-3">
+            <Icon name={step.icon} class="method-icon size-7" />
+            <h3 class="method-title text-h3">{step.title}.</h3>
           </div>
-          <span class="border-t border-graphite pt-5 font-mono text-data font-bold">{step.index}</span>
-          <h3 class="text-h3">{step.title}</h3>
           <p class="text-mesure">{step.text}</p>
         </li>
       ))}
     </ol>
+
+    <div>
+      <Button variant="ghost" href={localePath(lang, "/methode")}>
+        {t.method.more}
+      </Button>
+    </div>
   </div>
 </section>
+
+<style>
+  .method-area {
+    fill: var(--color-white);
+  }
+  .method-base {
+    stroke: var(--color-line);
+    stroke-width: 1;
+  }
+  .method-drop {
+    stroke: var(--color-line);
+    stroke-width: 1;
+    stroke-dasharray: 3 5;
+  }
+  .method-line {
+    fill: none;
+    stroke: var(--color-graphite);
+    stroke-width: 3;
+  }
+
+  /* Small square on the curve, its week above */
+  .method-dot {
+    position: absolute;
+    width: 1rem;
+    height: 1rem;
+    background: var(--color-graphite);
+    transform: translate(-50%, -50%);
+    transition:
+      background-color var(--duration-base) ease,
+      transform var(--duration-base) var(--ease-labo);
+  }
+  .method-week {
+    position: absolute;
+    bottom: calc(100% + 0.5rem);
+    left: 50%;
+    color: var(--color-mesure);
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+  .method-zone {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    z-index: 1;
+  }
+  .method-icon,
+  .method-title {
+    transition: color var(--duration-base) ease;
+  }
+
+  /* Active step in cobalt: the last one by default, the hovered one otherwise */
+  .method-dot.is-last {
+    background: var(--color-cobalt-500);
+  }
+  .method-step.is-last :is(.method-icon, .method-title) {
+    color: var(--color-cobalt-500);
+  }
+  .method:has(.method-zone:hover, .method-step:hover) .method-dot.is-last {
+    background: var(--color-graphite);
+  }
+  .method:has(.method-zone:hover, .method-step:hover) .method-step.is-last :is(.method-icon, .method-title) {
+    color: inherit;
+  }
+  .method:has([data-zone="0"]:hover, .method-step[data-step="0"]:hover) .method-dot[data-step="0"],
+  .method:has([data-zone="1"]:hover, .method-step[data-step="1"]:hover) .method-dot[data-step="1"],
+  .method:has([data-zone="2"]:hover, .method-step[data-step="2"]:hover) .method-dot[data-step="2"] {
+    background: var(--color-cobalt-500);
+    transform: translate(-50%, -50%) scale(1.35);
+  }
+  .method:has([data-zone="0"]:hover, .method-step[data-step="0"]:hover) .method-step[data-step="0"] :is(.method-icon, .method-title),
+  .method:has([data-zone="1"]:hover, .method-step[data-step="1"]:hover) .method-step[data-step="1"] :is(.method-icon, .method-title),
+  .method:has([data-zone="2"]:hover, .method-step[data-step="2"]:hover) .method-step[data-step="2"] :is(.method-icon, .method-title) {
+    color: var(--color-cobalt-500);
+  }
+
+  /* Draws once in view (opacity / transform / stroke only) */
+  :global(.motion) [data-method-curve] .method-line {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 1.6s var(--ease-labo);
+  }
+  :global(.motion) [data-method-curve] .method-area {
+    opacity: 0;
+    transition: opacity var(--duration-reveal) var(--ease-labo) 0.6s;
+  }
+  :global(.motion) [data-method-curve]:not(.is-drawn) .method-dot {
+    opacity: 0;
+    transform: translate(-50%, -30%) scale(0.6);
+  }
+  :global(.motion) [data-method-curve] .method-dot {
+    transition:
+      opacity var(--duration-slow) var(--ease-labo) calc(0.35s + var(--i) * 0.45s),
+      background-color var(--duration-base) ease,
+      transform var(--duration-base) var(--ease-labo);
+  }
+  :global(.motion) [data-method-curve].is-drawn .method-line {
+    stroke-dashoffset: 0;
+  }
+  :global(.motion) [data-method-curve].is-drawn .method-area {
+    opacity: 1;
+  }
+</style>
+
+<script>
+  for (const el of document.querySelectorAll("[data-method-curve]")) {
+    new IntersectionObserver(
+      (entries, observer) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          el.classList.add("is-drawn");
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.35 },
+    ).observe(el);
+  }
+</script>

@@ -2,7 +2,7 @@
 // docs/03-design-system.md §6 Icon: line icons drawn for the site, 24 × 24
 // grid, 2 px stroke, square caps and mitred joins (square corners, like the
 // rest of the brand). Decorative: always next to a text that says the same.
-export type IconName = "calendar" | "message" | "user" | "globe" | "chart" | "quote";
+export type IconName = "calendar" | "message" | "user" | "globe" | "chart" | "quote" | "measure" | "adjust" | "progress";
 
 interface Props {
   name: IconName;
@@ -18,6 +18,10 @@ const paths: Record<IconName, string> = {
   globe: "M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18",
   chart: "M3 21h18M6 17v-5M11 17V8M16 17v-8M21 4l-5 5-5-3-5 6",
   quote: "M4 11h6v8H4zM4 11c0-4 2-6 5-6M14 11h6v8h-6zM14 11c0-4 2-6 5-6",
+  // The three method steps (home page, D41): a ruler, sliders, a rising line
+  measure: "M2 8h20v8H2zM6 8v3M10 8v4M14 8v3M18 8v4",
+  adjust: "M3 6h18M3 12h18M3 18h18M7 4h3v4H7zM14 10h3v4h-3zM9 16h3v4H9z",
+  progress: "M3 17l6-6 4 4 8-8M15 7h6v6",
 };
 ---
 
