@@ -78,7 +78,7 @@ Horaires en mono : `lun–ven 09:00–18:00 · sam 09:00–15:00` · Mentions l�
 > Textes de structure (titres, accroches) rédigés à partir des faits confirmés ; **à faire relire par Umut**.
 > Marqués ✎ : formulation nouvelle, absente des réponses du client.
 
-### /methode — `01 / méthode` (refaite le 16/12/2026, D27)
+### /methode — `02 / méthode` (refaite le 16/12/2026, D27)
 - H1 : Mesurer. Ajuster. Progresser. · Chapeau ✎ : Comment se passe un accompagnement, concrètement : du premier message au bilan du dimanche. · CTA Réserver + `[ voir les programmes ]`
 - 01 Le parcours — H2 ✎ « Du premier message au bilan du dimanche. » + photo d'Umut en séance. 5 étapes, chacune rattachée à une phase :
   contact « Vous m'écrivez » (WhatsApp / téléphone / formulaire, réponse sous 24 h) · mesurer « Première séance : le bilan » (mensurations détaillées, objectifs et historique, photo de départ si souhaitée, inclus dans les offres) ·
@@ -88,7 +88,7 @@ Horaires en mono : `lun–ven 09:00–18:00 · sam 09:00–15:00` · Mentions l�
 - 03 En clair — H2 ✎ « Ce que vous avez. Ce que vous n'aurez pas. » Avec moi : bilan chiffré, programme écrit pour vous, ajustements chaque semaine, réponse sous 24 h, coaching FR / TR / EN. Pas chez moi : programme copié-collé, promesse de résultat en X semaines, suivi qui s'arrête à la fin de la séance
 - 04 Pour qui — H2 ✎ « C'est pour vous si… » débutant complet ou amateur ; objectifs : perte de poids, prise de poids, prise de muscle, force, posture
 
-### /programmes — `02 / programmes`
+### /programmes — `01 / programmes`
 H1 : Choisissez votre format. Chapeau ✎ : Chaque offre commence par un bilan de départ, puis un programme écrit pour vous et revu chaque semaine.
 
 ### /programmes/[slug]

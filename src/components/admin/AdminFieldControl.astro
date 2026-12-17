@@ -47,6 +47,22 @@ const fallbackSrc = fallbackPhoto ? (await getImage({ src: fallbackPhoto.src, wi
         </p>
       )}
     </div>
+  ) : field.kind === "checks" ? (
+    <fieldset class="admin-media" data-checks={field.name}>
+      <legend class="admin-media__legend">
+        <span class="admin-label">{field.label}</span>
+        {field.tip && <Tip text={field.tip} about={field.label} id={`${id}-tip`} />}
+      </legend>
+      {field.help && <p class="admin-help">{field.help}</p>}
+      <div class="admin-checks">
+        {field.options.map((option, i) => (
+          <label for={`${id}-${i}`} class="admin-check__label">
+            <input id={`${id}-${i}`} type="checkbox" name={field.name} value={option.value} class="admin-check__box" />
+            <span>{option.label}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
   ) : field.kind === "image" ? (
     <fieldset class="admin-media" data-image={field.name}>
       <legend class="admin-media__legend">

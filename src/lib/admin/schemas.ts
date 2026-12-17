@@ -29,6 +29,8 @@ export type FieldDef = Common &
     | { kind: "date"; required?: boolean }
     | { kind: "select"; options: { value: string; label: string }[] }
     | { kind: "checkbox"; required?: boolean }
+    /** string[]: one checkbox per option, the ticked values */
+    | { kind: "checks"; options: { value: string; label: string }[] }
     /** string[], one item per line */
     | { kind: "lines"; rows?: number }
     /** object[], one item per line, values separated by " | " */
@@ -128,6 +130,22 @@ export const programmeFields: FieldDef[] = [
     tip: "La liste de ce que le client reçoit, une chose par ligne. Ex. :\nBilan de départ\nProgramme sur mesure\nCheck-in chaque semaine",
   },
   {
+    kind: "checks",
+    name: "compare",
+    label: "Sur la carte de l’accueil, ce service comprend…",
+    help: "Les cartes de l’accueil montrent toutes la même liste : ce qui est coché a une coche ✓, le reste un tiret gris.",
+    tip: "Les cartes de l’accueil se comparent ligne par ligne. Cochez ce que ce service comprend ; ce qui n’est pas coché s’affiche en gris avec un tiret. Ces textes sont déjà traduits en anglais et en turc.",
+    options: [
+      { value: "bilan", label: "Bilan ou questionnaire de départ" },
+      { value: "programme", label: "Programme écrit pour le client" },
+      { value: "cardio", label: "Planification du cardio" },
+      { value: "checkin", label: "Check-in chaque semaine" },
+      { value: "messages", label: "Échanges par message, réponse sous 24 h" },
+      { value: "seance", label: "Séance en salle avec vous" },
+      { value: "technique", label: "Correction de la technique en direct" },
+    ],
+  },
+  {
     kind: "rows",
     name: "steps",
     label: "Les étapes",
@@ -179,7 +197,7 @@ export const programmeFields: FieldDef[] = [
     name: "featured",
     label: "Mettre ce service en avant (recommandé)",
     help: "Un seul service recommandé à la fois.",
-    tip: "Marque ce service comme celui que vous conseillez le plus (un seul à la fois). La mise en page actuelle du site ne l’affiche pas encore : cocher ou non ne change rien pour l’instant.",
+    tip: "Marque ce service comme celui que vous conseillez le plus (un seul à la fois). Sur l’accueil, sa carte est encadrée, porte l’étiquette « recommandé » et le bouton bleu « Réserver une séance ».",
   },
   visible,
   {

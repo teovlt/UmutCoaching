@@ -90,7 +90,7 @@ const jsonLd = {
 ---
 
 <BaseLayout title={p.title} description={p.summary || copy.description(p.title)} jsonLd={jsonLd}>
-  <PageHeader index="02" label={t.sectionLabels.programmes} title={p.title} lead={p.summary || undefined}>
+  <PageHeader index="01" label={t.sectionLabels.programmes} title={p.title} lead={p.summary || undefined}>
     <div class="flex flex-col gap-8">
       <dl class="grid gap-x-8 gap-y-4 border-t border-graphite pt-5 sm:grid-cols-2 lg:grid-cols-4">
         {facts.map((fact) => (

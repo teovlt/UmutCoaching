@@ -137,6 +137,13 @@ méta mono (`12 semaines · en ligne`) · prix « dès 89 CHF » en `font-mono f
 ### PricingCard
 Comme ProgramCard, prix en `text-data-xl`. `featured` : bordure graphite + tag `Recommandé` (carré cobalt) — **une seule** par grille.
 
+### Carte comparative (section Services de l'accueil, D42)
+`.card` `p-6 md:p-8`, pas de photo. De haut en bas, séparés par des filets `line` : H3 + StatusBadge, résumé ;
+durée en `font-mono text-data-xl` + unité `text-small text-mesure`, format en label mono ; liste de critères
+(coche SVG graphite 16 px = inclus, tiret 1 px `muted` + texte `mesure` = non inclus, avec « Inclus : / Non inclus : »
+en `sr-only`) ; bouton pleine largeur en bas. Offre mise en avant : bordure + outline graphite (2 px), `RecommendedTag`
+fond blanc à cheval sur le bord haut, bouton `primary` (le seul cobalt de la section) + lien ghost ; autres : `secondary`.
+
 ### RecommendedTag `ui/RecommendedTag.astro`
 Tag `Recommandé` (bordure graphite, mono 11 MAJ, carré 7 px `cobalt-500`) : PricingCard et tableau de /tarifs. Une seule offre recommandée par page.
 

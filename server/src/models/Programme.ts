@@ -21,7 +21,10 @@ const programmeSchema = new Schema(
     currency: { type: String, enum: ["CHF", "EUR"], default: "EUR" },
     includes: { type: [String], default: [] },
     steps: { type: [{ label: { type: String, trim: true }, text: { type: String, trim: true } }], default: [] },
-    // At most one programme should be featured ("Recommandé" on /tarifs)
+    // Comparison rows included in this offer, keys of src/lib/compare.ts on
+    // the site (D42): the home cards show the same list for every offer
+    compare: { type: [String], default: [] },
+    // At most one programme should be featured ("recommandé" badge on the home cards, D42)
     featured: { type: Boolean, default: false },
     status: { type: String, enum: ["new", "available", "few", "full", ""], default: "" },
     image: imageField,

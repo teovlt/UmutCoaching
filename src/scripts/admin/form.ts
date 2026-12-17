@@ -25,6 +25,10 @@ const control = (form: HTMLFormElement, name: string) => form.elements.namedItem
 
 const SEPARATOR = " | ";
 
+/** The checkboxes of a `checks` field (they share its name) */
+const checkboxes = (form: HTMLFormElement, name: string) =>
+  [...form.querySelectorAll<HTMLInputElement>(`input[type="checkbox"][name="${name}"]`)];
+
 type VideoFile = { url?: string; poster?: string; width?: number; height?: number };
 const videoKeys = ["url", "poster", "width", "height"] as const;
 
@@ -38,6 +42,11 @@ export const fillForm = (form: HTMLFormElement, fields: FieldDef[], doc: Doc) =>
         if (input) input.value = video[key] ? String(video[key]) : "";
       }
       showVideo(form, field.name, video.url ?? "", video.poster ?? "");
+      continue;
+    }
+    if (field.kind === "checks") {
+      const ticked = Array.isArray(value) ? value.map(String) : [];
+      for (const box of checkboxes(form, field.name)) box.checked = ticked.includes(box.value);
       continue;
     }
     if (field.kind === "image") {
@@ -73,6 +82,16 @@ export const readForm = (form: HTMLFormElement, fields: FieldDef[]): Doc => {
         width: Number(read("width")) || 0,
         height: Number(read("height")) || 0,
       });
+      continue;
+    }
+    if (field.kind === "checks") {
+      setPath(
+        doc,
+        field.name,
+        checkboxes(form, field.name)
+          .filter((box) => box.checked)
+          .map((box) => box.value),
+      );
       continue;
     }
     if (field.kind === "image") {

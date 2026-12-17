@@ -28,6 +28,8 @@ export type Programme = {
   currency: "CHF" | "EUR";
   includes: string[];
   steps: { label: string; text: string }[];
+  /** Comparison rows this offer includes (keys of src/lib/compare.ts, D42) */
+  compare?: string[];
   featured: boolean;
   status: ProgrammeStatus;
   image: Image;

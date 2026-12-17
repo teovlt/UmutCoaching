@@ -7,8 +7,8 @@ import type { Dict } from "@/i18n/ui";
 export type NavItem = { index: string; key: keyof Dict["nav"]; href: string };
 
 export const mainNav: NavItem[] = [
-  { index: "01", key: "methode", href: "/methode" },
-  { index: "02", key: "programmes", href: "/programmes" },
+  { index: "01", key: "programmes", href: "/programmes" },
+  { index: "02", key: "methode", href: "/methode" },
   { index: "03", key: "aPropos", href: "/a-propos" },
 ];
 

@@ -45,6 +45,7 @@ const programmes = [
       { label: "Séances", text: "1 à 2 séances par semaine ensemble : technique, charges, intensité." },
       { label: "Ajustements", text: "Le programme évolue chaque semaine selon vos chiffres et votre récupération." },
     ],
+    compare: ["bilan", "programme", "messages", "seance", "technique"],
     featured: true,
     order: 0,
   },
@@ -71,6 +72,7 @@ const programmes = [
       { label: "Programme", text: "Vous recevez votre programme personnalisé au format numérique, avec les consignes d'exécution." },
       { label: "12 semaines", text: "Vous suivez la progression prévue, semaine après semaine, en autonomie." },
     ],
+    compare: ["bilan", "programme", "cardio"],
     order: 1,
   },
   {
@@ -96,6 +98,7 @@ const programmes = [
       { label: "Chaque mois", text: "Séance en présentiel : revue des mouvements et bilan intermédiaire." },
       { label: "Semaine 12", text: "Bilan final et discussion des prochaines étapes." },
     ],
+    compare: ["bilan", "programme", "cardio", "checkin", "messages", "seance", "technique"],
     order: 2,
   },
 ];
@@ -484,6 +487,7 @@ const run = async () => {
 
   let created = 0;
   let translated = 0;
+  let compared = 0;
   for (const programme of programmes) {
     const i18n = programmeTranslations[programme.slug];
     const doc = { ...programme, ...(i18n ? { i18n } : {}) };
@@ -496,6 +500,15 @@ const run = async () => {
     if (!overwrite && i18n && !result.upsertedCount) {
       const filled = await Programme.updateOne({ slug: programme.slug, "i18n.en.title": { $in: ["", null] } }, { $set: { i18n } });
       translated += filled.modifiedCount;
+    }
+    // A programme seeded before the home comparison cards (D42) gets its rows,
+    // unless some were already ticked in /admin
+    if (!overwrite && !result.upsertedCount) {
+      const filled = await Programme.updateOne(
+        { slug: programme.slug, $or: [{ compare: { $exists: false } }, { compare: { $size: 0 } }] },
+        { $set: { compare: programme.compare } },
+      );
+      compared += filled.modifiedCount;
     }
   }
   const retired = overwrite
@@ -511,6 +524,7 @@ const run = async () => {
   if (oldOneToOne.modifiedCount) console.log("Programmes: first-seed one-to-one offer renamed, price removed");
   if (retiredCount) console.log(`Programmes: ${retiredCount} retired offer(s) ${overwrite ? "deleted" : "hidden"}`);
   if (translated) console.log(`Programmes: English and Turkish added to ${translated}`);
+  if (compared) console.log(`Programmes: comparison rows added to ${compared}`);
   console.log(`Programmes: ${created} created, ${programmes.length - created} ${overwrite ? "reset" : "already there"}`);
 
   created = 0;

@@ -93,8 +93,8 @@ const jsonLd = [
 
 <BaseLayout title={settings.brand} description={description} jsonLd={jsonLd}>
   <Hero settings={settings} temoignages={temoignages} />
-  <Method />
   <Programs programmes={programmes} settings={settings} />
+  <Method />
   <PhotoStrip photos={gallery} />
   <Results temoignages={temoignages} />
   <VideoReels videos={videos} profile={settings.socials.find((s) => s.label.toLowerCase() === "instagram")?.url} />

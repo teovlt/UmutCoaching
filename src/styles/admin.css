@@ -1932,3 +1932,17 @@
     display: none;
   }
 }
+
+/* `checks` field: one checkbox per option (Services › comparison rows, D42) */
+.admin-checks {
+  display: grid;
+  gap: 0 1.5rem;
+}
+.admin-checks .admin-check__label {
+  font-weight: 400;
+}
+@media (min-width: 48rem) {
+  .admin-checks {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
