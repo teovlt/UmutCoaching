@@ -189,19 +189,19 @@
   /* Une liste attend que son bloc soit arrivé : elle commence juste après */
   .motion .is-in [data-stagger] > :nth-child(1),
   .motion .is-in[data-stagger] > :nth-child(1) {
-    transition-delay: calc(2 * var(--stagger));
+    transition-delay: var(--stagger);
   }
   .motion .is-in [data-stagger] > :nth-child(2),
   .motion .is-in[data-stagger] > :nth-child(2) {
-    transition-delay: calc(4 * var(--stagger));
+    transition-delay: calc(2 * var(--stagger));
   }
   .motion .is-in [data-stagger] > :nth-child(3),
   .motion .is-in[data-stagger] > :nth-child(3) {
-    transition-delay: calc(6 * var(--stagger));
+    transition-delay: calc(3 * var(--stagger));
   }
   .motion .is-in [data-stagger] > :nth-child(n + 4),
   .motion .is-in[data-stagger] > :nth-child(n + 4) {
-    transition-delay: calc(8 * var(--stagger));
+    transition-delay: calc(4 * var(--stagger));
   }
 
   /* Le filet de « 01 / méthode ——— » se trace quand son bloc arrive */

@@ -130,14 +130,13 @@ SVG reprenant la courbe du logo (polyline + point final cobalt), axes en filets 
 Animation `animate-draw` (stroke-dashoffset) déclenchée une fois à l'entrée dans le viewport (IntersectionObserver), désactivée en reduced-motion.
 Usage : hero, page méthode. Données **illustratives** → légende « exemple de suivi ».
 
-### ProgramCard
-`.card` · numéro mono `01` en haut à gauche · StatusBadge en haut à droite · H3 · résumé `text-small text-mesure` ·
-méta mono (`12 semaines · en ligne`) · prix « dès 89 CHF » en `font-mono font-bold` · lien ghost. Hover : bordure `graphite`.
+### ~~ProgramCard~~
+Retirée (D42) : remplacée par la carte comparative `ui/CompareCards.astro` sur l’accueil et sur `/programmes`.
 
 ### PricingCard
 Comme ProgramCard, prix en `text-data-xl`. `featured` : bordure graphite + tag `Recommandé` (carré cobalt) — **une seule** par grille.
 
-### Carte comparative (section Services de l'accueil, D42)
+### Carte comparative `ui/CompareCards.astro` (accueil et `/programmes`, D42)
 `.card` `p-6 md:p-8`, pas de photo. De haut en bas, séparés par des filets `line` : H3 + StatusBadge, résumé ;
 durée en `font-mono text-data-xl` + unité `text-small text-mesure`, format en label mono ; liste de critères
 (coche SVG graphite 16 px = inclus, tiret 1 px `muted` + texte `mesure` = non inclus, avec « Inclus : / Non inclus : »
@@ -209,14 +208,14 @@ Les drapeaux sont les seules couleurs hors palette, tenues petites ; elles viven
   livrée avec le site (`src/data/umut.ts`, `src/assets/images/umut/`), **en couleur** comme celles de l'admin
   (le N&B est réservé aux illustrations Unsplash, ce qui distingue le vrai coach des illustrations).
   Jamais de photo d'illustration à sa place.
-- `ui/ProgrammePhoto.astro` : photo 3:2 d'une offre (celle de l'admin, sinon la photo d'Umut propre à l'offre, différente pour chaque offre), en tête de `ProgramCard` et sur la fiche programme.
+- `ui/ProgrammePhoto.astro` : photo 3:2 d'une offre (celle de l'admin, sinon la photo d'Umut propre à l'offre, différente pour chaque offre), sur la fiche programme.
 
 ## 8. Mouvement
 Un mouvement **mécanique et précis**, comme un instrument de mesure : tout part de la profondeur (3D en CSS), rien ne rebondit.
 Code : `src/styles/global.css` (fin du fichier), `src/lib/motion.ts`, tokens « Mouvement 3D » de `tokens.css`.
 
 - Durées : 120 ms (hover couleur, suivi du pointeur), 200 ms (transform), 450 ms (retour d'inclinaison, zoom photo),
-  800 ms (apparition), 380 ms (changement de page), 1,2 s (tracé de courbe). Décalage de cascade `--stagger` 90 ms.
+  450 ms (apparition, déclenchée un quart d'écran avant que le bloc arrive : rien ne reste blanc en scrollant vite sur mobile), 380 ms (changement de page), 1,2 s (tracé de courbe). Décalage de cascade `--stagger` 50 ms (au plus 4 crans).
 - Courbe unique : `--ease-labo`. Pas de parallax au scroll, pas de scroll-jacking, pas de lib d'animation.
 - **Apparition au scroll** : chaque bloc enfant direct d'un `.container-site` de section monte et se redresse
   (`translateY --reveal-y` + `rotateX --reveal-tilt`, perspective `--perspective`), une seule fois. Les listes marquées

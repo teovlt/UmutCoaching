@@ -1,17 +1,21 @@
 ---
-// /programmes — every visible programme from the API, then the FAQ entries
+// /programmes — every visible programme from the API as comparison cards
+// (D42, same as the home page), the pricing conditions, then the FAQ entries
 // tagged "programmes" in /admin.
 import { umut } from "@/data/umut";
 import CtaBand from "@/components/sections/CtaBand.astro";
 import Faq from "@/components/sections/Faq.astro";
 import PageHeader from "@/components/sections/PageHeader.astro";
-import ProgramCard from "@/components/ui/ProgramCard.astro";
+import CompareCards from "@/components/ui/CompareCards.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { getFaqs, getProgrammes, getSettings } from "@/lib/api";
+import { pricingConditions } from "@/lib/format";
 import { ui } from "@/i18n/ui";
 
 const { lang } = Astro.locals;
-const [programmes, faqs, { photos }] = await Promise.all([getProgrammes(lang), getFaqs("programmes", lang), getSettings(lang)]);
+const [programmes, faqs, settings] = await Promise.all([getProgrammes(lang), getFaqs("programmes", lang), getSettings(lang)]);
+const { photos } = settings;
+const conditions = pricingConditions(settings);
 const copy = {
   fr: {
     title: "Programmes",
@@ -45,17 +49,18 @@ const t = ui[lang];
   <PageHeader index="01" label={t.sectionLabels.programmes} title={copy.heading} lead={copy.lead} image={umut.miroir.src} uploaded={photos.bannerServices} focus="50% 40%" />
 
   <section class="section" aria-label={copy.offers}>
-    <div class="container-site">
+    <div class="container-site flex flex-col gap-10">
       {programmes.length > 0 ? (
-        <ul data-stagger class:list={["grid gap-4 md:grid-cols-2", programmes.length >= 3 && "lg:grid-cols-3"]}>
-          {programmes.map((programme) => (
-            <li>
-              <ProgramCard programme={programme} headingLevel={2} />
-            </li>
-          ))}
-        </ul>
+        <CompareCards programmes={programmes} headingLevel={2} />
       ) : (
         <p class="font-mono text-small text-mesure">{t.programs.empty}</p>
+      )}
+      {programmes.length > 0 && conditions.length > 0 && (
+        <ul class="flex flex-col gap-2 border-t border-line pt-6 font-mono text-label text-mesure md:flex-row md:flex-wrap md:gap-x-8">
+          {conditions.map((condition) => (
+            <li>{condition}</li>
+          ))}
+        </ul>
       )}
     </div>
   </section>

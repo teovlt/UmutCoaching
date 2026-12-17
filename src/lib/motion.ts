@@ -23,12 +23,16 @@ const reveal = () => {
   const observer = new IntersectionObserver(
     (entries) => {
       for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
+        // Also reveal what is already above the screen (fast fling, anchor,
+        // restored scroll): nothing may stay blank behind the reader
+        if (!entry.isIntersecting && entry.boundingClientRect.top > 0) continue;
         entry.target.classList.add("is-in");
         observer.unobserve(entry.target);
       }
     },
-    { rootMargin: "0px 0px -8% 0px" },
+    // Starts a quarter of a screen before the block comes into view, so on a
+    // phone it is already there (or nearly) when it scrolls in
+    { rootMargin: "0px 0px 25% 0px" },
   );
   for (const el of targets) observer.observe(el);
 };

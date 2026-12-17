@@ -8,6 +8,15 @@
    ========================================================================== */
 
 /* ---------- Base ---------------------------------------------------------- */
+/* This file is outside the Tailwind layers, so its `display: flex` beats the
+   `hidden` / `empty:hidden` utilities and the [hidden] attribute: without
+   this, « Pas encore de photo / vidéo » stayed next to an uploaded preview,
+   and empty alerts or the unread badge stayed visible. */
+.admin-html :is(.hidden, [hidden]),
+.admin-html .empty\:hidden:empty {
+  display: none;
+}
+
 .admin-html {
   background: var(--color-admin-bg);
   scroll-padding-top: calc(var(--header-h-mobile) + 1rem);

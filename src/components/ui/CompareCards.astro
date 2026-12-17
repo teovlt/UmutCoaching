@@ -1,0 +1,167 @@
+---
+// docs/03-design-system.md § Carte comparative (D42): the visible programmes
+// side by side, each with the same list of comparison rows (src/lib/compare.ts):
+// ✓ when the offer includes it (ticked in /admin › Services), a grey dash
+// otherwise. Where a price would sit, the offer's own measure (its duration) in
+// big mono, and its price only once one is entered (D31). The featured programme
+// (one at most) gets a graphite frame, the RecommendedTag and the cobalt booking
+// button; the others a secondary button to their page. No photo: the data is
+// the picture. Used on the home page and on /programmes.
+// Two columns only for an even count: 3 cards stay stacked until they fit in one row.
+import Button from "@/components/ui/Button.astro";
+import RecommendedTag from "@/components/ui/RecommendedTag.astro";
+import StatusBadge from "@/components/ui/StatusBadge.astro";
+import { bookingHref } from "@/data/navigation";
+import { compareKeys } from "@/lib/compare";
+import { priceText } from "@/lib/format";
+import type { Programme } from "@/lib/types";
+import { localePath } from "@/i18n/config";
+import { ui } from "@/i18n/ui";
+
+interface Props {
+  programmes: Programme[];
+  /** h2 on /programmes (no section heading above), h3 under a section h2 */
+  headingLevel?: 2 | 3 | undefined;
+}
+
+const { programmes, headingLevel = 3 } = Astro.props;
+const Heading = headingLevel === 2 ? "h2" : "h3";
+const { lang } = Astro.locals;
+const t = ui[lang];
+const featuredId = programmes.find((p) => p.featured)?.id;
+
+// "45–75 min" → big "45–75" + "min"; "12 semaines" → "12" + "semaines"
+const measure = (duration: string) => {
+  const match = duration.trim().match(/^(\d(?:[\d\s–\-+.,/]*\d)?)\s*(\D.*)?$/);
+  return match ? { big: match[1] ?? "", unit: match[2] ?? "" } : { big: "", unit: duration.trim() };
+};
+
+const cards = programmes.map((p) => ({
+  ...p,
+  isFeatured: p.id === featuredId,
+  measure: measure(p.duration),
+  price: priceText(p, lang),
+  rows: compareKeys.map((key) => ({ label: t.programs.compare[key], included: (p.compare ?? []).includes(key) })),
+}));
+---
+
+  <ul
+    data-stagger
+    class:list={["grid gap-6", cards.length % 2 === 0 && "md:grid-cols-2", cards.length >= 3 && "lg:grid-cols-3"]}
+  >
+    {cards.map((p) => (
+      <li class:list={["programs-card card relative flex flex-col p-6 md:p-8", p.isFeatured && "is-featured"]}>
+        {p.isFeatured && <RecommendedTag class="programs-badge bg-white" />}
+
+        <div class="flex flex-col gap-3">
+          <div class="flex items-start justify-between gap-4">
+            <Heading class="text-h3">{p.title}</Heading>
+            {p.status && <StatusBadge status={p.status} />}
+          </div>
+          {p.summary && <p class="text-small text-mesure">{p.summary}</p>}
+        </div>
+
+        <div class="mt-6 flex flex-col gap-1 border-t border-line pt-6">
+          {(p.measure.big || p.measure.unit) && (
+            <p class="flex flex-wrap items-baseline gap-x-2">
+              {p.measure.big && <span class="whitespace-nowrap font-mono text-data-xl font-bold">{p.measure.big}</span>}
+              {p.measure.unit && <span class="font-mono text-small text-mesure">{p.measure.unit}</span>}
+            </p>
+          )}
+          <p class="font-mono text-label text-mesure uppercase">{t.formats[p.format]}</p>
+          {p.price && <p class="mt-2 font-mono font-bold">{p.price}</p>}
+        </div>
+
+        <ul class="mt-6 flex flex-col gap-3 border-t border-line pt-6">
+          {p.rows.map((row) => (
+            <li class:list={["flex items-start gap-3 text-small", !row.included && "text-mesure"]}>
+              {row.included ? (
+                <svg class="programs-check" viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="M3 8.5 6.5 12 13 4.5" />
+                </svg>
+              ) : (
+                <span class="programs-dash" aria-hidden="true" />
+              )}
+              <span>
+                <span class="sr-only">{row.included ? t.programs.included : t.programs.notIncluded}</span>
+                {row.label}
+              </span>
+            </li>
+          ))}
+        </ul>
+
+        <div class="mt-auto flex flex-col items-center gap-2 pt-8">
+          {p.isFeatured ? (
+            <>
+              <Button variant="primary" href={localePath(lang, bookingHref)} class="w-full">
+                {t.booking}
+              </Button>
+              <Button
+                variant="ghost"
+                href={localePath(lang, `/programmes/${p.slug}`)}
+                attrs={{ "aria-label": t.card.seeDetailOf(p.title) }}
+              >
+                {t.card.seeDetail}
+              </Button>
+            </>
+          ) : (
+            <Button
+              variant="secondary"
+              href={localePath(lang, `/programmes/${p.slug}`)}
+              class="w-full"
+              attrs={{ "aria-label": t.card.seeDetailOf(p.title) }}
+            >
+              {t.card.seeDetail}
+            </Button>
+          )}
+        </div>
+      </li>
+    ))}
+  </ul>
+
+<style>
+  .programs-card {
+    transition: border-color 0.2s var(--ease-labo);
+  }
+  .programs-card:hover,
+  .programs-card.is-featured {
+    border-color: var(--color-graphite);
+  }
+  /* 2 px frame without shifting the content: the 1 px border plus an outline */
+  .programs-card.is-featured {
+    outline: 1px solid var(--color-graphite);
+  }
+  /* Same rows in every card (title, measure, list, buttons) line up */
+  @media (min-width: 64rem) {
+    .programs-card {
+      display: grid;
+      grid-row: span 4;
+      grid-template-rows: subgrid;
+      row-gap: 0;
+    }
+  }
+  /* The shared tag (RecommendedTag) sits astride the top border */
+  .programs-card :global(.programs-badge) {
+    position: absolute;
+    top: 0;
+    left: 1.5rem;
+    transform: translateY(-50%);
+  }
+  .programs-check {
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+    margin-top: 0.2em;
+    fill: none;
+    stroke: var(--color-graphite);
+    stroke-width: 1.75;
+    stroke-linecap: square;
+  }
+  .programs-dash {
+    flex: none;
+    width: 1rem;
+    height: 1px;
+    margin-top: 0.75em;
+    background: var(--color-muted);
+  }
+</style>
