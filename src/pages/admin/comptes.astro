@@ -1,0 +1,264 @@
+---
+// « Comptes »: who can sign in to /admin (D44). Every account changes its own
+// password and adds or removes `admin` accounts; only a `dev` sees the role
+// choice and can add or remove `dev` accounts. The API enforces it all.
+import AdminField from "@/components/admin/AdminField.astro";
+import AdminIcon from "@/components/admin/AdminIcon.astro";
+import AdminPageHeader from "@/components/admin/AdminPageHeader.astro";
+import AdminLayout from "@/layouts/AdminLayout.astro";
+import { MIN_PASSWORD_LENGTH } from "@/lib/admin/roles";
+
+export const prerender = true;
+
+const passwordHelp = `Au moins ${MIN_PASSWORD_LENGTH} caractères. Une petite phrase est plus facile à retenir qu’un code compliqué.`;
+---
+
+<AdminLayout title="Comptes">
+  <div class="admin-stack">
+    <AdminPageHeader section="comptes" />
+
+    <section class="admin-stack admin-stack--sm" aria-labelledby="accounts-list-title">
+      <div class="admin-list-head">
+        <h2 id="accounts-list-title" class="admin-section-title">Les comptes</h2>
+        <p data-status role="status" class="admin-list-head__status">Chargement…</p>
+      </div>
+      <ul data-accounts class="admin-list"></ul>
+    </section>
+
+    <section class="admin-form-card" aria-labelledby="password-title">
+      <div class="admin-form-card__head">
+        <h2 id="password-title" class="admin-form-card__title">
+          <AdminIcon name="key" />
+          Changer mon mot de passe
+        </h2>
+        <p class="admin-form-card__text">
+          Vos autres appareils seront déconnectés : reconnectez-vous avec le nouveau mot de passe.
+        </p>
+      </div>
+      <form data-password-form class="admin-form-card__fields" novalidate>
+        <AdminField
+          label="Mot de passe actuel"
+          name="currentPassword"
+          id="password-current"
+          type="password"
+          autocomplete="current-password"
+          required
+        />
+        <AdminField
+          label="Nouveau mot de passe"
+          name="newPassword"
+          id="password-new"
+          type="password"
+          autocomplete="new-password"
+          help={passwordHelp}
+          required
+        />
+        <div data-error role="alert" class="admin-alert admin-alert--error empty:hidden"></div>
+        <div>
+          <button type="submit" class="admin-btn admin-btn--primary admin-btn--lg">
+            <AdminIcon name="check" />
+            Changer mon mot de passe
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <section class="admin-form-card" aria-labelledby="create-title">
+      <div class="admin-form-card__head">
+        <h2 id="create-title" class="admin-form-card__title">
+          <AdminIcon name="plus" />
+          Ajouter un compte
+        </h2>
+        <p class="admin-form-card__text">
+          Pour donner l’accès à quelqu’un de confiance. Envoyez-lui son mot de passe en privé : il pourra le changer ici dès
+          sa première connexion.
+        </p>
+      </div>
+      <form data-create-form class="admin-form-card__fields" novalidate>
+        <AdminField label="Nom d’utilisateur" name="username" id="create-username" autocomplete="off" required />
+        <AdminField label="E-mail" name="email" id="create-email" type="email" autocomplete="off" required />
+        <AdminField
+          label="Mot de passe"
+          name="password"
+          id="create-password"
+          type="password"
+          autocomplete="new-password"
+          help={passwordHelp}
+          required
+        />
+        <div data-role-field hidden>
+          <AdminField
+            label="Type de compte"
+            name="role"
+            id="create-role"
+            as="select"
+            help="Développeur : accès à tout, y compris les sauvegardes. Administrateur : le contenu, les messages et les comptes."
+            options={[
+              { value: "admin", label: "Administrateur (le client)" },
+              { value: "dev", label: "Développeur" },
+            ]}
+          />
+        </div>
+        <div data-error role="alert" class="admin-alert admin-alert--error empty:hidden"></div>
+        <div>
+          <button type="submit" class="admin-btn admin-btn--secondary admin-btn--lg">
+            <AdminIcon name="plus" />
+            Créer le compte
+          </button>
+        </div>
+      </form>
+    </section>
+  </div>
+</AdminLayout>
+
+<script>
+  import { adminIconSvg } from "@/components/admin/icons";
+  import { type AdminUser, MIN_PASSWORD_LENGTH, canManageRole, isDev, roleLabels } from "@/lib/admin/roles";
+  import { api, currentUser, errorText, requireLogin, setToken } from "@/scripts/admin/api";
+  import { clearError, confirmAction, showError, toast } from "@/scripts/admin/feedback";
+
+  requireLogin();
+
+  const list = document.querySelector<HTMLUListElement>("[data-accounts]") as HTMLUListElement;
+  const status = document.querySelector<HTMLElement>("[data-status]") as HTMLElement;
+  const passwordForm = document.querySelector<HTMLFormElement>("[data-password-form]") as HTMLFormElement;
+  const createForm = document.querySelector<HTMLFormElement>("[data-create-form]") as HTMLFormElement;
+
+  let me: AdminUser | undefined;
+  let users: AdminUser[] = [];
+
+  const el = <K extends keyof HTMLElementTagNameMap>(tag: K, className: string, text?: string) => {
+    const node = document.createElement(tag);
+    node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  };
+
+  const render = () => {
+    list.replaceChildren();
+    for (const user of users) {
+      const li = el("li", "admin-row");
+      const avatar = el("span", "admin-row__position", user.username.charAt(0).toUpperCase());
+      avatar.setAttribute("aria-hidden", "true");
+
+      const text = el("div", "admin-row__text");
+      const meta = el("p", "admin-row__meta");
+      meta.append(el("span", `admin-chip${isDev(user.role) ? " admin-chip--hidden" : ""}`, roleLabels[user.role]));
+      if (user.id === me?.id) meta.append(el("span", "admin-chip admin-chip--online", "C’est vous"));
+      text.append(el("h3", "admin-row__title", user.username), el("p", "admin-help", user.email), meta);
+      li.append(avatar, text);
+
+      if (me && user.id !== me.id && canManageRole(me.role, user.role)) {
+        const actions = el("div", "admin-row__actions");
+        const remove = el("button", "admin-btn admin-btn--danger-soft");
+        remove.type = "button";
+        remove.innerHTML = adminIconSvg("trash");
+        remove.append("Supprimer");
+        remove.setAttribute("aria-label", `Supprimer le compte de ${user.username}`);
+        remove.addEventListener("click", () => removeUser(user));
+        actions.append(remove);
+        li.append(actions);
+      }
+      list.append(li);
+    }
+    status.textContent = `${users.length} compte${users.length > 1 ? "s" : ""}.`;
+  };
+
+  const removeUser = async (user: AdminUser) => {
+    const sure = await confirmAction({
+      title: `Supprimer le compte de ${user.username} ?`,
+      text: "Cette personne ne pourra plus se connecter. Rien d’autre n’est effacé : le contenu du site reste tel quel.",
+      confirm: "Oui, supprimer",
+    });
+    if (!sure) return;
+    try {
+      await api(`/users/${user.id}`, { method: "DELETE" });
+      users = users.filter((u) => u.id !== user.id);
+      render();
+      status.tabIndex = -1;
+      status.focus();
+      toast("success", "Compte supprimé ✓");
+    } catch (err) {
+      toast("error", `Oups, ça n’a pas marché : ${errorText(err)}`);
+    }
+  };
+
+  const submitting = (form: HTMLFormElement, busy: boolean) => {
+    const button = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+    if (button) button.disabled = busy;
+  };
+
+  passwordForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const error = passwordForm.querySelector<HTMLElement>("[data-error]") as HTMLElement;
+    clearError(error);
+    if (!passwordForm.reportValidity()) return;
+    const data = new FormData(passwordForm);
+    const newPassword = String(data.get("newPassword") ?? "");
+    if (newPassword.length < MIN_PASSWORD_LENGTH) {
+      showError(error, `le nouveau mot de passe doit faire au moins ${MIN_PASSWORD_LENGTH} caractères.`);
+      return;
+    }
+    submitting(passwordForm, true);
+    try {
+      const { token } = await api<{ token: string }>("/users/me/password", {
+        method: "PUT",
+        json: { currentPassword: data.get("currentPassword"), newPassword },
+      });
+      // The old token is now refused: keep this tab signed in with the new one
+      setToken(token);
+      passwordForm.reset();
+      toast("success", "Mot de passe changé ✓");
+    } catch (err) {
+      showError(error, errorText(err));
+    } finally {
+      submitting(passwordForm, false);
+    }
+  });
+
+  createForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const error = createForm.querySelector<HTMLElement>("[data-error]") as HTMLElement;
+    clearError(error);
+    if (!createForm.reportValidity()) return;
+    const data = new FormData(createForm);
+    const password = String(data.get("password") ?? "");
+    if (password.length < MIN_PASSWORD_LENGTH) {
+      showError(error, `le mot de passe doit faire au moins ${MIN_PASSWORD_LENGTH} caractères.`);
+      return;
+    }
+    submitting(createForm, true);
+    try {
+      const user = await api<AdminUser>("/users", {
+        method: "POST",
+        json: {
+          username: data.get("username"),
+          email: data.get("email"),
+          password,
+          role: isDev(me?.role) ? data.get("role") : "admin",
+        },
+      });
+      users = [...users, user];
+      render();
+      createForm.reset();
+      toast("success", `Compte de ${user.username} créé ✓ Envoyez-lui son mot de passe en privé.`);
+    } catch (err) {
+      showError(error, errorText(err));
+    } finally {
+      submitting(createForm, false);
+    }
+  });
+
+  Promise.all([currentUser(), api<AdminUser[]>("/users")])
+    .then(([user, all]) => {
+      me = user;
+      users = all;
+      const roleField = document.querySelector<HTMLElement>("[data-role-field]");
+      if (roleField) roleField.hidden = !isDev(me.role);
+      render();
+    })
+    .catch((err) => {
+      status.textContent = "";
+      toast("error", `Oups, les comptes n’ont pas pu être chargés : ${errorText(err)}`);
+    });
+</script>

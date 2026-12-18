@@ -1,0 +1,166 @@
+---
+// « Sauvegardes »: encrypted backups of the database (D44), `dev` accounts
+// only. Another account that types the address gets a short notice, and the
+// API answers 403 anyway. Restoring is done from the terminal (README).
+import AdminIcon from "@/components/admin/AdminIcon.astro";
+import AdminPageHeader from "@/components/admin/AdminPageHeader.astro";
+import AdminLayout from "@/layouts/AdminLayout.astro";
+
+export const prerender = true;
+---
+
+<AdminLayout title="Sauvegardes">
+  <div class="admin-stack">
+    <div data-denied class="admin-empty" hidden>
+      <AdminIcon name="alert" class="admin-icon admin-icon--lg" />
+      <p>Cette page est réservée au développeur du site. <a href="/admin">Retour à l’accueil</a></p>
+    </div>
+
+    <div data-screen class="admin-stack" hidden>
+      <AdminPageHeader section="sauvegardes">
+        <button type="button" data-run class="admin-btn admin-btn--primary">
+          <AdminIcon name="database" />
+          Sauvegarder maintenant
+        </button>
+      </AdminPageHeader>
+
+      <div data-disabled role="alert" class="admin-alert admin-alert--error" hidden>
+        <AdminIcon name="alert" />
+        <p>
+          <strong>Sauvegardes désactivées :</strong> la variable <code>BACKUP_ENCRYPTION_KEY</code> n’est pas définie sur
+          le serveur (normal en développement). Voir « Sauvegardes » dans le README.
+        </p>
+      </div>
+
+      <section class="admin-stack admin-stack--sm" aria-labelledby="backups-list-title">
+        <div class="admin-list-head">
+          <h2 id="backups-list-title" class="admin-section-title">Les plus récentes en haut</h2>
+          <p data-status role="status" class="admin-list-head__status">Chargement…</p>
+        </div>
+        <ul data-backups class="admin-list"></ul>
+      </section>
+    </div>
+  </div>
+</AdminLayout>
+
+<script>
+  import { adminIconSvg } from "@/components/admin/icons";
+  import { isDev } from "@/lib/admin/roles";
+  import { ApiError, api, currentUser, errorText, getToken, requireLogin } from "@/scripts/admin/api";
+  import { toast } from "@/scripts/admin/feedback";
+
+  requireLogin();
+
+  type BackupFile = { name: string; sizeBytes: number; createdAt: string };
+  type Overview = {
+    enabled: boolean;
+    schedule: { cron: string; timezone: string } | null;
+    retention: number;
+    backups: BackupFile[];
+  };
+
+  const list = document.querySelector<HTMLUListElement>("[data-backups]") as HTMLUListElement;
+  const status = document.querySelector<HTMLElement>("[data-status]") as HTMLElement;
+  const runButton = document.querySelector<HTMLButtonElement>("[data-run]") as HTMLButtonElement;
+
+  const el = <K extends keyof HTMLElementTagNameMap>(tag: K, className: string, text?: string) => {
+    const node = document.createElement(tag);
+    node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  };
+
+  const size = (bytes: number) =>
+    bytes < 1024 * 1024 ? `${(bytes / 1024).toFixed(0)} Ko` : `${(bytes / 1024 / 1024).toFixed(1)} Mo`;
+
+  /** The API needs the Bearer token, so a plain link can't download: fetch, then save the blob */
+  const download = async (name: string, button: HTMLButtonElement) => {
+    button.disabled = true;
+    try {
+      const res = await fetch(`/api/backups/${encodeURIComponent(name)}`, {
+        headers: { Authorization: `Bearer ${getToken() ?? ""}` },
+      });
+      if (!res.ok) throw new ApiError(res.status, `Erreur ${res.status}`);
+      const url = URL.createObjectURL(await res.blob());
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = name;
+      link.click();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      toast("error", `Oups, le téléchargement n’a pas marché : ${errorText(err)}`);
+    } finally {
+      button.disabled = false;
+    }
+  };
+
+  const render = (data: Overview) => {
+    document.querySelector<HTMLElement>("[data-disabled]")?.toggleAttribute("hidden", data.enabled);
+    runButton.disabled = !data.enabled;
+    list.replaceChildren();
+    if (data.backups.length === 0) {
+      const empty = el("li", "admin-empty");
+      empty.innerHTML = adminIconSvg("database", "admin-icon admin-icon--lg");
+      empty.append(el("p", "", "Aucune sauvegarde pour l’instant."));
+      list.append(empty);
+    }
+    for (const file of data.backups) {
+      const li = el("li", "admin-row");
+      const bubble = el("span", "admin-row__position");
+      bubble.innerHTML = adminIconSvg("database");
+      const date = new Date(file.createdAt).toLocaleString("fr-FR", { dateStyle: "long", timeStyle: "short" });
+      const text = el("div", "admin-row__text");
+      const meta = el("p", "admin-row__meta");
+      meta.append(el("span", "admin-chip", size(file.sizeBytes)), el("span", "admin-chip", file.name));
+      text.append(el("h3", "admin-row__title", date), meta);
+
+      const actions = el("div", "admin-row__actions");
+      const button = el("button", "admin-btn admin-btn--secondary");
+      button.type = "button";
+      button.innerHTML = adminIconSvg("download");
+      button.append("Télécharger");
+      button.setAttribute("aria-label", `Télécharger la sauvegarde du ${date}`);
+      button.addEventListener("click", () => download(file.name, button));
+      actions.append(button);
+
+      li.append(bubble, text, actions);
+      list.append(li);
+    }
+    const when = data.schedule
+      ? `Automatique : « ${data.schedule.cron} » (${data.schedule.timezone}).`
+      : "Pas de sauvegarde automatique.";
+    status.textContent = `${data.backups.length} sauvegarde${data.backups.length > 1 ? "s" : ""}, ${data.retention} gardées au plus. ${when}`;
+  };
+
+  const load = () =>
+    api<Overview>("/backups")
+      .then(render)
+      .catch((err) => {
+        status.textContent = "";
+        toast("error", `Oups, les sauvegardes n’ont pas pu être chargées : ${errorText(err)}`);
+      });
+
+  runButton.addEventListener("click", async () => {
+    runButton.disabled = true;
+    try {
+      const made = await api<BackupFile & { documentCount: number }>("/backups", { method: "POST" });
+      toast("success", `Sauvegarde faite ✓ ${made.documentCount} documents, ${size(made.sizeBytes)}.`);
+      await load();
+    } catch (err) {
+      toast("error", `Oups, la sauvegarde n’a pas marché : ${errorText(err)}`);
+    } finally {
+      runButton.disabled = false;
+    }
+  });
+
+  currentUser()
+    .then((user) => {
+      if (!isDev(user.role)) {
+        document.querySelector<HTMLElement>("[data-denied]")?.removeAttribute("hidden");
+        return;
+      }
+      document.querySelector<HTMLElement>("[data-screen]")?.removeAttribute("hidden");
+      void load();
+    })
+    .catch((err) => toast("error", `Oups : ${errorText(err)}`));
+</script>

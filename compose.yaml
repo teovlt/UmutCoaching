@@ -49,9 +49,17 @@ services:
       # Traefik + nginx devant l'API
       TRUST_PROXY: 2
       UPLOAD_DIR: /app/uploads
+      # Sauvegardes chiffrées de la base (D44). Garder une copie de la clé hors du serveur
+      BACKUP_ENCRYPTION_KEY: ${BACKUP_ENCRYPTION_KEY:?BACKUP_ENCRYPTION_KEY is required (openssl rand -hex 32)}
+      BACKUP_DIR: /app/backups
+      BACKUP_CRON: ${BACKUP_CRON:-0 3 * * *}
+      BACKUP_TIMEZONE: ${BACKUP_TIMEZONE:-Europe/Paris}
+      BACKUP_RETENTION: ${BACKUP_RETENTION:-14}
     volumes:
       # Les photos envoyées depuis /admin survivent aux redéploiements
       - uploads:/app/uploads
+      # Sauvegardes de la base ; « docker compose down -v » les efface
+      - backups:/app/backups
     expose:
       - "4000"
     healthcheck:
@@ -75,3 +83,4 @@ networks:
 
 volumes:
   uploads:
+  backups:

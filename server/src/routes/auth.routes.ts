@@ -25,12 +25,12 @@ authRouter.post("/login", loginLimiter, async (req, res) => {
   }
 
   const value = identifier.trim();
-  const user = await User.findOne({ $or: [{ email: value.toLowerCase() }, { username: value }] }).select("+passwordHash");
+  const user = await User.findOne({ $or: [{ email: value.toLowerCase() }, { username: value }] }).select("+passwordHash +sessionVersion");
   if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
     throw new HttpError(401, "Invalid credentials");
   }
 
-  res.json({ token: signToken({ userId: user.id }), user });
+  res.json({ token: signToken({ userId: user.id, version: user.sessionVersion ?? 0 }), user });
 });
 
 authRouter.get("/me", requireAuth, (req, res) => {

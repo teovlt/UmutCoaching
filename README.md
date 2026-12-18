@@ -19,7 +19,7 @@ Prérequis : Node ≥ 22.23, pnpm 10, une base MongoDB et **ffmpeg** dans le `PA
 cd server
 cp .env.example .env   # renseigner MONGODB_URI et JWT_SECRET
 pnpm install
-pnpm seed:user         # crée le compte admin (interactif)
+pnpm seed:user         # crée un compte /admin (interactif) : répondre « dev » pour le vôtre
 pnpm seed:content      # contenu de départ (programmes, FAQ), sans écraser l'existant
 pnpm dev               # http://localhost:4000/api/health
 
@@ -45,12 +45,12 @@ pnpm dev               # http://localhost:4321 · styleguide : /styleguide
 1. **DNS** : un enregistrement `A` (ou `CNAME`) du sous-domaine, par ex. `umut.mondomaine.fr`, vers l'IP du VPS.
 2. **Base** : créer une base **Mongo** dans le même projet Dokploy (utiliser son URI interne) ou une base Atlas (autoriser l'IP du VPS dans _Network Access_).
 3. Application **Compose** pointant sur ce dépôt (branche `main`, fichier **`compose.yaml`**).
-4. Onglet **Environment** : coller `.env.example` et remplir `SITE_URL` (l'URL du sous-domaine, en `https://`), `MONGODB_URI`, `JWT_SECRET` (`openssl rand -hex 32`).
+4. Onglet **Environment** : coller `.env.example` et remplir `SITE_URL` (l'URL du sous-domaine, en `https://`), `MONGODB_URI`, `JWT_SECRET` et `BACKUP_ENCRYPTION_KEY` (chacun `openssl rand -hex 32`, deux valeurs différentes). **Copier `BACKUP_ENCRYPTION_KEY` dans un gestionnaire de mots de passe** (voir [Sauvegardes](#sauvegardes)).
 5. Onglet **Domains** : le sous-domaine, **Service Name = `nginx`**, **Container Port = `80`**, HTTPS activé (Let's Encrypt).
 6. Déployer. `nginx` est branché sur le réseau `dokploy-network` (déclaré dans `compose.yaml`) pour que Traefik le joigne — sans lui, « Bad Gateway ». `web` et `api` restent sur le réseau interne de la stack.
 7. Après le premier déploiement, dans l'onglet **Terminal** du conteneur `api` (ou en SSH, `docker compose exec`) :
    ```bash
-   node dist/seed/seedUser.js      # crée le compte admin (interactif)
+   node dist/seed/seedUser.js      # votre compte (rôle « dev »), puis celui d'Umut (« admin »)
    node dist/seed/seedContent.js   # contenu de départ, sans écraser l'existant
    # node dist/seed/seedContent.js --overwrite   # remet programmes, FAQ et infos seedés à leurs valeurs de départ
    ```
@@ -71,3 +71,52 @@ docker compose up -d --build
 ```
 
 et placer un reverse proxy HTTPS devant (Caddy : `reverse_proxy 127.0.0.1:8080`). Dans ce cas, un seul proxy est devant nginx : `TRUST_PROXY: 2` reste correct.
+
+## Comptes et sauvegardes
+
+### Comptes `/admin`
+
+Deux rôles (D44) : **`admin`** (Umut : contenu, messages, comptes) et **`dev`** (vous : tout, plus les sauvegardes).
+Dans `/admin` › **Comptes**, chacun change son mot de passe (ses autres appareils sont déconnectés) et ajoute ou supprime
+des comptes `admin` ; seul un `dev` gère les comptes `dev`. Personne ne peut supprimer son propre compte, et il n'y a pas
+d'inscription publique.
+
+`seed:user` crée un compte, ou, si l'e-mail existe déjà, lui donne un nouveau mot de passe et un rôle (et le déconnecte
+partout) : c'est la façon de rentrer après un mot de passe perdu, et de passer en `dev` un compte créé avant les rôles.
+
+```bash
+docker compose exec api node dist/seed/seedUser.js   # production
+cd server && pnpm seed:user                          # développement
+```
+
+### Sauvegardes
+
+L'API sauvegarde toute la base MongoDB et chiffre chaque fichier avec `BACKUP_ENCRYPTION_KEY` (AES-256-GCM) : une
+sauvegarde qui fuit ne se lit pas sans la clé.
+
+- **Quand** : chaque nuit à 3 h, heure de Paris (`BACKUP_CRON`, `BACKUP_TIMEZONE` ; `BACKUP_CRON=off` la désactive), et à
+  chaque clic sur **Sauvegarder maintenant** dans `/admin` › Sauvegardes (comptes `dev`).
+- **Où** : le volume `backups`, en `umut-<date>.umbk`. Les `BACKUP_RETENTION` plus récentes sont gardées (14).
+  `docker compose down -v` **efface la base des volumes et les sauvegardes**.
+- **Hors du serveur** : téléchargez-en une de temps en temps depuis `/admin` › Sauvegardes. Une sauvegarde qui n'existe
+  que sur le serveur ne survit pas au serveur.
+- **Pas dedans** : les photos et vidéos envoyées (volume `uploads`) ; les sauvegarder à part (Dokploy, T5).
+- Sans `BACKUP_ENCRYPTION_KEY` (développement), les sauvegardes sont désactivées ; en production, `compose.yaml` l'exige.
+
+**La clé** : `openssl rand -hex 32`, une fois par site, **copiée hors du serveur** (gestionnaire de mots de passe). Sans
+elle, aucune sauvegarde ne peut être relue, et personne ne peut la retrouver. Ne jamais la changer : les anciennes
+sauvegardes en ont besoin.
+
+**Restaurer** (dans le conteneur `api`, qui a déjà la clé ; un nom de fichier est cherché dans le volume) :
+
+```bash
+docker compose cp ./umut-2026-12-18T03-00-00Z.umbk api:/app/backups/                   # seulement pour un fichier venu d'ailleurs
+docker compose exec api node dist/scripts/restoreBackup.js <fichier> --check     # déchiffre et liste, ne change rien
+docker compose exec api node dist/scripts/restoreBackup.js <fichier>             # dans une base vide
+docker compose exec api node dist/scripts/restoreBackup.js <fichier> --replace   # écrase les données actuelles
+docker compose restart api
+```
+
+Sans `--replace`, le script refuse de toucher une collection qui contient déjà des documents. Avec, il demande de taper
+le nom de la base avant d'effacer les documents actuels des collections de la sauvegarde. En développement :
+`cd server && pnpm backup:restore <fichier> [--check | --replace]`.

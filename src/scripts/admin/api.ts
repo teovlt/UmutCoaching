@@ -53,8 +53,8 @@ const translate = (status: number, message: string): string => {
   if (status === 401) return "Identifiant ou mot de passe incorrect.";
   if (status === 413) return "Fichier trop lourd (15 Mo maximum).";
   if (status === 429) return "Trop de tentatives. Réessayez dans quelques minutes.";
-  // Only unique field edited in /admin: a programme's slug
-  if (status === 409) return "Cette adresse de page est déjà utilisée par une autre offre.";
+  // Generic duplicate key of the API: in the content screens, a programme's slug
+  if (status === 409 && message === "Cette valeur existe déjà") return "Cette adresse de page est déjà utilisée par une autre offre.";
   if (/validation failed/i.test(message)) return `Champ invalide : ${message.replace(/^.*validation failed:\s*/i, "")}`;
   // Messages written in French by the API (consent, upload formats…) are kept
   if (/[àâçéèêëîïôûùüÿœ]/i.test(message)) return message;
@@ -97,3 +97,11 @@ export const requireLogin = () => {
 };
 
 export const errorText = (err: unknown) => (err instanceof Error ? err.message : "Une erreur est survenue.");
+
+// The signed-in account, asked once per page (the layout and the screen share
+// the answer). Its role decides what /admin shows; the API checks it anyway.
+let me: Promise<import("@/lib/admin/roles").AdminUser> | undefined;
+export const currentUser = () => {
+  me ??= api<{ user: import("@/lib/admin/roles").AdminUser }>("/auth/me").then(({ user }) => user);
+  return me;
+};

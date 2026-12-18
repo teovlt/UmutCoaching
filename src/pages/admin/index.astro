@@ -97,7 +97,7 @@ const steps = [
       <h2 id="todo-title" class="admin-section-title">Que voulez-vous faire ?</h2>
       <ul class="admin-cards">
         {cards.map((card) => (
-          <li>
+          <li data-dev-only={card.devOnly ? "" : undefined} hidden={card.devOnly}>
             <a href={card.href} class={`admin-card-link admin-tone--${card.color}`}>
               <span class={`admin-bubble admin-bubble--xl admin-bubble--${card.color}`}>
                 <AdminIcon name={card.icon} class="admin-icon admin-icon--lg" />

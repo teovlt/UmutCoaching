@@ -1,6 +1,7 @@
 import jwt from "jsonwebtoken";
 
-export type TokenPayload = { userId: string };
+/** `version`: the account's sessionVersion when the token was signed (older tokens are refused) */
+export type TokenPayload = { userId: string; version?: number };
 
 const getSecret = () => {
   const secret = process.env.JWT_SECRET;

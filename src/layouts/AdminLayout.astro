@@ -68,8 +68,9 @@ const nav = [
               <ul class="admin-nav">
                 {nav.map((item) => {
                   const active = path === item.href || (item.href !== "/admin" && path.startsWith(`${item.href}/`));
+                  const devOnly = "devOnly" in item && item.devOnly === true;
                   return (
-                    <li>
+                    <li data-dev-only={devOnly ? "" : undefined} hidden={devOnly}>
                       <a
                         href={item.href}
                         class:list={["admin-nav__link", active && "is-active"]}
@@ -121,7 +122,7 @@ const nav = [
 </html>
 
 <script>
-  import { LOGIN_PATH, api, clearToken, getToken } from "@/scripts/admin/api";
+  import { LOGIN_PATH, api, clearToken, currentUser, getToken } from "@/scripts/admin/api";
   import { setupTips } from "@/scripts/admin/tips";
 
   setupTips();
@@ -182,6 +183,18 @@ const nav = [
     badge.hidden = count === 0;
   };
   document.addEventListener("admin:unread", (event) => showUnread((event as CustomEvent<number>).detail));
+
+  // ---- Technical screens (Sauvegardes…) are listed for dev accounts only
+  if (getToken() && sidebar) {
+    currentUser()
+      .then((user) => {
+        if (user.role !== "dev") return;
+        for (const item of document.querySelectorAll<HTMLElement>("[data-dev-only]")) item.hidden = false;
+      })
+      .catch(() => {
+        // Hidden is the safe default; a 401 already sends back to the login
+      });
+  }
 
   if (getToken() && sidebar) {
     api<{ read: boolean }[]>("/messages")

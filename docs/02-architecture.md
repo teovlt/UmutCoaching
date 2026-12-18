@@ -127,17 +127,20 @@ document unique `settings` dans l'API ; `src/data/site.ts` en donne les valeurs 
 
 ## Admin `/admin` (noindex)
 Connexion (JWT) → écran d'accueil → rubriques : Messages · Services · Questions fréquentes · Avis clients (case
-consentement obligatoire) · Photos · Vidéos · Infos du site · Mentions légales. Pages Astro + scripts vanilla,
+consentement obligatoire) · Photos · Vidéos · Infos du site · Mentions légales · Comptes · Sauvegardes (comptes `dev`
+seulement, D44). Pages Astro + scripts vanilla,
 avec un style propre à l'admin, simple et coloré, pensé pour Umut (D34, `docs/03-design-system.md` §10).
 
 Routes (statiques, `prerender = true` ; les données sont chargées dans le navigateur après connexion) :
 `/admin/connexion` · `/admin` (accueil : bienvenue, cartes des rubriques, « Comment ça marche ? ») · `/admin/messages` ·
-`/admin/programmes` · `/admin/faq` · `/admin/temoignages` · `/admin/photos` · `/admin/videos` · `/admin/infos` · `/admin/mentions-legales`.
+`/admin/programmes` · `/admin/faq` · `/admin/temoignages` · `/admin/photos` · `/admin/videos` · `/admin/infos` · `/admin/mentions-legales` ·
+`/admin/comptes` · `/admin/sauvegardes`.
 Les rubriques (nom, explication, couleur, icône, où ça s'affiche) sont décrites une fois dans `src/lib/admin/sections.ts`
 (menu, cartes de l'accueil, bandeau de chaque page). Les champs des formulaires sont décrits une seule fois dans
 `src/lib/admin/schemas.ts` (`help` visible, `tip` dans la bulle « ? », `group` = carte, `lang` = traduction repliée ;
 rendu par `AdminForm.astro`, lus et remplis par `src/scripts/admin/form.ts`). Le jeton JWT est gardé dans
-`localStorage` (7 jours) ; un 401 renvoie à la connexion.
+`localStorage` (7 jours) ; un 401 renvoie à la connexion. Rôles `admin` / `dev` (D44) : une rubrique `devOnly` n'apparaît
+qu'aux comptes `dev` ; l'API le vérifie (`/api/users`, `/api/backups`).
 
 ## SEO technique
 - `<title>` : `{Page} — umut. coach musculation [Ville]` ; description 140–160 car. par page.

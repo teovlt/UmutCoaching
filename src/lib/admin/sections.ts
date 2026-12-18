@@ -15,7 +15,9 @@ export type AdminSectionKey =
   | "photos"
   | "videos"
   | "infos"
-  | "legal";
+  | "legal"
+  | "comptes"
+  | "sauvegardes";
 
 export interface AdminSection {
   key: AdminSectionKey;
@@ -31,6 +33,8 @@ export interface AdminSection {
   where: string;
   /** Public page to open with « Voir sur le site » */
   preview?: string;
+  /** Technical screen: shown to `dev` accounts only (the API refuses the others, D44) */
+  devOnly?: boolean;
 }
 
 export const adminSections: AdminSection[] = [
@@ -102,7 +106,7 @@ export const adminSections: AdminSection[] = [
     icon: "video",
     color: "primary",
     intro:
-      "Vos vidéos d’entraînement, envoyées depuis votre téléphone. Elles sont raccourcies (90 secondes max), allégées et passent sans le son.",
+      "Vos vidéos d’entraînement, envoyées depuis votre téléphone. Elles sont raccourcies (90 secondes max), allégées, et gardent leur son : sur le site, elles démarrent muettes, avec un bouton pour l’activer.",
     where:
       "Les 3 premières vidéos affichées passent en boucle sur la page d’accueil, dans la section « En vidéo ». Sans vidéo, la section n’apparaît pas.",
     preview: "/",
@@ -130,6 +134,29 @@ export const adminSections: AdminSection[] = [
       "Les informations que la loi impose sur tout site professionnel : votre nom, votre statut, votre adresse, l’hébergeur. À remplir une fois, puis à mettre à jour si quelque chose change.",
     where: "Elles s’affichent sur la page « Mentions légales », accessible en bas de chaque page.",
     preview: "/mentions-legales",
+  },
+  {
+    key: "comptes",
+    href: "/admin/comptes",
+    label: "Comptes",
+    hint: "Qui peut se connecter ici",
+    icon: "users",
+    color: "primary",
+    intro:
+      "Les personnes qui peuvent se connecter à cet espace. Changez votre mot de passe ici, ou donnez un accès à quelqu’un de confiance en lui créant un compte.",
+    where: "Ces comptes sont privés : ils ne s’affichent nulle part sur le site.",
+  },
+  {
+    key: "sauvegardes",
+    href: "/admin/sauvegardes",
+    label: "Sauvegardes",
+    hint: "Copies chiffrées de la base",
+    icon: "database",
+    color: "primary",
+    devOnly: true,
+    intro:
+      "Copies chiffrées de toute la base de données (contenus, messages, comptes), faites automatiquement chaque nuit. Téléchargez-en une de temps en temps pour la garder hors du serveur.",
+    where: "Visible des comptes développeur seulement. Les photos et vidéos envoyées ne sont pas dans ces copies (volume « uploads »).",
   },
 ];
 

@@ -15,8 +15,8 @@ COPY package.json pnpm-lock.yaml ./
 RUN pnpm install --frozen-lockfile --prod
 COPY --from=builder /app/dist ./dist
 ENV NODE_ENV=production
-# Uploaded photos live in a volume mounted here (see compose.yaml)
-RUN mkdir -p /app/uploads && chown node:node /app/uploads
+# Uploaded photos and database backups live in volumes mounted here (see compose.yaml)
+RUN mkdir -p /app/uploads /app/backups && chown node:node /app/uploads /app/backups
 USER node
 EXPOSE 4000
 CMD ["node", "dist/index.js"]

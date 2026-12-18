@@ -29,5 +29,6 @@ dist-ssr
 # Env
 .env
 
-# Uploaded photos (local dev)
+# Uploaded photos and database backups (local dev)
 server/uploads
+server/backups
