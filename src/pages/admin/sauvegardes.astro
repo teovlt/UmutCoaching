@@ -1,12 +1,20 @@
 ---
-// « Sauvegardes »: encrypted backups of the database (D44), `dev` accounts
-// only. Another account that types the address gets a short notice, and the
-// API answers 403 anyway. Restoring is done from the terminal (README).
+// « Sauvegardes » (D44, D46): `dev` accounts only. Configuration of the
+// nightly backup (off / server / email, recipients), « Lancer une
+// sauvegarde », « Télécharger une archive chiffrée », and the history of
+// every attempt. The key and the schedule stay in the server's environment.
+// Restoring is done from the terminal (README › Sauvegardes).
 import AdminIcon from "@/components/admin/AdminIcon.astro";
 import AdminPageHeader from "@/components/admin/AdminPageHeader.astro";
 import AdminLayout from "@/layouts/AdminLayout.astro";
 
 export const prerender = true;
+
+const modes = [
+  { value: "off", label: "Désactivée", text: "Aucune sauvegarde la nuit. « Lancer une sauvegarde » marche toujours." },
+  { value: "server", label: "Sur le serveur", text: "Gardée sur le serveur (volume « backups »), à télécharger d’ici." },
+  { value: "email", label: "Par e-mail", text: "Gardée sur le serveur et envoyée en pièce jointe chiffrée aux destinataires." },
+];
 ---
 
 <AdminLayout title="Sauvegardes">
@@ -17,27 +25,127 @@ export const prerender = true;
     </div>
 
     <div data-screen class="admin-stack" hidden>
-      <AdminPageHeader section="sauvegardes">
-        <button type="button" data-run class="admin-btn admin-btn--primary">
-          <AdminIcon name="database" />
-          Sauvegarder maintenant
-        </button>
-      </AdminPageHeader>
+      <AdminPageHeader section="sauvegardes" />
 
-      <div data-disabled role="alert" class="admin-alert admin-alert--error" hidden>
+      <div data-disabled role="alert" class="admin-alert" hidden>
         <AdminIcon name="alert" />
         <p>
-          <strong>Sauvegardes désactivées :</strong> la variable <code>BACKUP_ENCRYPTION_KEY</code> n’est pas définie sur
-          le serveur (normal en développement). Voir « Sauvegardes » dans le README.
+          <strong>Sauvegardes désactivées&#8239;:</strong> <code>BACKUP_ENCRYPTION_KEY</code> n’est pas définie sur le
+          serveur (normal en développement). Voir « Sauvegardes » dans le README.
         </p>
       </div>
 
-      <section class="admin-stack admin-stack--sm" aria-labelledby="backups-list-title">
+      <section class="admin-form-card" aria-labelledby="backup-config-title">
+        <div class="admin-form-card__head admin-form-card__head--row">
+          <h2 id="backup-config-title" class="admin-form-card__title">Configuration</h2>
+          <span data-state class="admin-chip">…</span>
+        </div>
+
+        <form data-settings class="admin-backup-form" novalidate>
+          <fieldset class="admin-choices">
+            <legend class="admin-label">Sauvegarde de la nuit</legend>
+            {
+              modes.map((mode) => (
+                <label class="admin-choice">
+                  <input type="radio" name="mode" value={mode.value} />
+                  <span class="admin-choice__text">
+                    <span class="admin-choice__label">{mode.label}</span>
+                    <span class="admin-choice__hint">{mode.text}</span>
+                  </span>
+                </label>
+              ))
+            }
+          </fieldset>
+
+          <div data-recipients-field class="admin-field" hidden>
+            <label for="backup-recipients" class="admin-label">Destinataires</label>
+            <input
+              id="backup-recipients"
+              name="recipients"
+              class="admin-input"
+              type="text"
+              inputmode="email"
+              autocomplete="off"
+              placeholder="vous@exemple.fr, autre@exemple.fr"
+              aria-describedby="backup-recipients-help"
+            />
+            <p id="backup-recipients-help" class="admin-help">Une ou plusieurs adresses, séparées par des virgules.</p>
+          </div>
+
+          <div data-mailer-warning class="admin-alert" hidden>
+            <AdminIcon name="alert" />
+            <p>
+              <code>RESEND_API_KEY</code> n’est pas définie&#8239;: les copies par e-mail ne partiront pas (README › E-mails).
+            </p>
+          </div>
+
+          <div data-error role="alert" class="admin-alert empty:hidden"></div>
+          <div>
+            <button type="submit" class="admin-btn admin-btn--secondary">
+              <AdminIcon name="check" />
+              Enregistrer la configuration
+            </button>
+          </div>
+        </form>
+
+        <dl class="admin-facts">
+          <div>
+            <dt>Horaire</dt>
+            <dd data-schedule>…</dd>
+          </div>
+          <div>
+            <dt>Destinataires</dt>
+            <dd data-recipients>…</dd>
+          </div>
+          <div>
+            <dt>Conservation</dt>
+            <dd data-retention>…</dd>
+          </div>
+        </dl>
+
+        <p class="admin-help">
+          La clé de chiffrement et l’horaire restent dans l’environnement du serveur (<code>BACKUP_ENCRYPTION_KEY</code>,
+          <code>BACKUP_CRON</code>)&#8239;: ce sont des réglages techniques, pas des réglages du site.
+        </p>
+
+        <div class="admin-backup-actions">
+          <button type="button" data-run class="admin-btn admin-btn--primary">
+            <AdminIcon name="database" />
+            Lancer une sauvegarde
+          </button>
+          <button type="button" data-download class="admin-btn admin-btn--secondary">
+            <AdminIcon name="download" />
+            Télécharger une archive chiffrée
+          </button>
+        </div>
+        <p class="admin-help">
+          L’archive se restaure avec <code>node dist/scripts/restoreBackup.js &lt;fichier&gt;</code> dans le conteneur
+          <code>api</code> (en local&#8239;: <code>pnpm backup:restore &lt;fichier&gt;</code>), avec la clé
+          <code>BACKUP_ENCRYPTION_KEY</code>.
+        </p>
+      </section>
+
+      <section class="admin-stack admin-stack--sm" aria-labelledby="backup-history-title">
         <div class="admin-list-head">
-          <h2 id="backups-list-title" class="admin-section-title">Les plus récentes en haut</h2>
+          <h2 id="backup-history-title" class="admin-section-title">Historique</h2>
           <p data-status role="status" class="admin-list-head__status">Chargement…</p>
         </div>
-        <ul data-backups class="admin-list"></ul>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th scope="col">Date</th>
+                <th scope="col">Résultat</th>
+                <th scope="col">Type</th>
+                <th scope="col" class="admin-table__num">Documents</th>
+                <th scope="col" class="admin-table__num">Taille</th>
+                <th scope="col">Détail</th>
+                <th scope="col"><span class="sr-only">Télécharger</span></th>
+              </tr>
+            </thead>
+            <tbody data-history></tbody>
+          </table>
+        </div>
       </section>
     </div>
   </div>
@@ -47,31 +155,145 @@ export const prerender = true;
   import { adminIconSvg } from "@/components/admin/icons";
   import { isDev } from "@/lib/admin/roles";
   import { ApiError, api, currentUser, errorText, getToken, requireLogin } from "@/scripts/admin/api";
-  import { toast } from "@/scripts/admin/feedback";
+  import { clearError, showError, toast } from "@/scripts/admin/feedback";
 
   requireLogin();
 
-  type BackupFile = { name: string; sizeBytes: number; createdAt: string };
+  type Mode = "off" | "server" | "email";
+  type LogEntry = {
+    id: string;
+    ok: boolean;
+    trigger: "scheduled" | "manual" | "download";
+    name: string;
+    documentCount: number;
+    sizeBytes: number;
+    emailedTo: string[];
+    by: string;
+    error: string;
+    createdAt: string;
+    available?: boolean;
+  };
   type Overview = {
     enabled: boolean;
     schedule: { cron: string; timezone: string } | null;
     retention: number;
-    backups: BackupFile[];
+    mailerReady: boolean;
+    settings: { mode: Mode; recipients: string[] };
+    history: LogEntry[];
   };
 
-  const list = document.querySelector<HTMLUListElement>("[data-backups]") as HTMLUListElement;
-  const status = document.querySelector<HTMLElement>("[data-status]") as HTMLElement;
-  const runButton = document.querySelector<HTMLButtonElement>("[data-run]") as HTMLButtonElement;
+  const $ = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector) as T;
+  const form = $<HTMLFormElement>("[data-settings]");
+  const formError = form.querySelector<HTMLElement>("[data-error]") as HTMLElement;
+  const recipientsInput = $<HTMLInputElement>("#backup-recipients");
+  const runButton = $<HTMLButtonElement>("[data-run]");
+  const downloadButton = $<HTMLButtonElement>("[data-download]");
+  const tbody = $<HTMLTableSectionElement>("[data-history]");
+  const status = $<HTMLElement>("[data-status]");
+  let overview: Overview | undefined;
 
-  const el = <K extends keyof HTMLElementTagNameMap>(tag: K, className: string, text?: string) => {
+  const el = <K extends keyof HTMLElementTagNameMap>(tag: K, className = "", text?: string) => {
     const node = document.createElement(tag);
-    node.className = className;
+    if (className) node.className = className;
     if (text !== undefined) node.textContent = text;
     return node;
   };
 
   const size = (bytes: number) =>
-    bytes < 1024 * 1024 ? `${(bytes / 1024).toFixed(0)} Ko` : `${(bytes / 1024 / 1024).toFixed(1)} Mo`;
+    bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} Ko` : `${(bytes / 1024 / 1024).toFixed(1)} Mo`;
+
+  /** "0 3 * * *" in Europe/Paris → « Tous les jours à 03:00 (heure de Paris) »; anything else as written */
+  const scheduleText = (schedule: Overview["schedule"]) => {
+    if (!schedule) return "Pas de sauvegarde automatique (BACKUP_CRON=off)";
+    const daily = /^(\d{1,2}) (\d{1,2}) \* \* \*$/.exec(schedule.cron);
+    const zone = schedule.timezone === "Europe/Paris" ? "heure de Paris" : schedule.timezone;
+    if (!daily) return `« ${schedule.cron} » (${zone})`;
+    return `Tous les jours à ${daily[2]?.padStart(2, "0")}:${daily[1]?.padStart(2, "0")} (${zone})`;
+  };
+
+  const selectedMode = () => (form.querySelector<HTMLInputElement>('input[name="mode"]:checked')?.value ?? "server") as Mode;
+
+  const showRecipientsField = () => {
+    const email = selectedMode() === "email";
+    $("[data-recipients-field]").hidden = !email;
+    $("[data-mailer-warning]").hidden = !email || Boolean(overview?.mailerReady);
+  };
+  form.addEventListener("change", showRecipientsField);
+
+  const renderConfig = (data: Overview) => {
+    $("[data-disabled]").hidden = data.enabled;
+    runButton.disabled = !data.enabled;
+    downloadButton.disabled = !data.enabled;
+    const active = data.enabled && data.settings.mode !== "off" && Boolean(data.schedule);
+    const state = $("[data-state]");
+    state.textContent = active ? "Active" : "Désactivée";
+    state.className = `admin-chip ${active ? "admin-chip--online" : "admin-chip--hidden"}`;
+    for (const radio of form.querySelectorAll<HTMLInputElement>('input[name="mode"]')) {
+      radio.checked = radio.value === data.settings.mode;
+    }
+    recipientsInput.value = data.settings.recipients.join(", ");
+    $("[data-schedule]").textContent = data.settings.mode === "off" ? "Aucune (désactivée)" : scheduleText(data.schedule);
+    $("[data-recipients]").textContent =
+      data.settings.mode === "email" && data.settings.recipients.length ? data.settings.recipients.join(", ") : "—";
+    $("[data-retention]").textContent = `Les ${data.retention} dernières sur le serveur`;
+    showRecipientsField();
+  };
+
+  const typeText = (entry: LogEntry) => {
+    const kind = { scheduled: "Automatique", manual: "Manuelle", download: "Téléchargement" }[entry.trigger];
+    return entry.ok ? `${kind} · ${entry.emailedTo.length ? "E-mail" : "Serveur"}` : kind;
+  };
+
+  const renderHistory = (history: LogEntry[]) => {
+    tbody.replaceChildren();
+    if (history.length === 0) {
+      const row = el("tr");
+      const cell = el("td", "admin-table__empty", "Aucune sauvegarde pour l’instant.");
+      cell.colSpan = 7;
+      row.append(cell);
+      tbody.append(row);
+    }
+    for (const entry of history) {
+      const row = el("tr");
+      const date = new Date(entry.createdAt).toLocaleString("fr-FR", {
+        weekday: "short",
+        day: "numeric",
+        month: "short",
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+      const result = el("td");
+      result.append(el("span", `admin-chip ${entry.ok ? "admin-chip--online" : "admin-chip--danger"}`, entry.ok ? "Réussie" : "Échouée"));
+      const detail = el("td", "admin-table__detail");
+      const parts = [entry.by && `Lancée par ${entry.by}`, entry.emailedTo.length ? `Envoyée à ${entry.emailedTo.join(", ")}` : ""].filter(
+        Boolean,
+      );
+      if (parts.length) detail.append(el("span", "", parts.join(" · ")));
+      if (entry.error) detail.append(el("span", "admin-table__error", entry.error));
+
+      const action = el("td", "admin-table__action");
+      if (entry.available) {
+        const button = el("button", "admin-icon-btn");
+        button.type = "button";
+        button.innerHTML = adminIconSvg("download");
+        button.setAttribute("aria-label", `Télécharger la sauvegarde du ${date}`);
+        button.addEventListener("click", () => download(entry.name, button));
+        action.append(button);
+      }
+
+      row.append(
+        el("td", "admin-table__date", date),
+        result,
+        el("td", "admin-table__type", typeText(entry)),
+        el("td", "admin-table__num", entry.ok ? String(entry.documentCount) : "—"),
+        el("td", "admin-table__num", entry.ok ? size(entry.sizeBytes) : "—"),
+        detail,
+        action,
+      );
+      tbody.append(row);
+    }
+    status.textContent = `${history.length} dernière${history.length > 1 ? "s" : ""} tentative${history.length > 1 ? "s" : ""}.`;
+  };
 
   /** The API needs the Bearer token, so a plain link can't download: fetch, then save the blob */
   const download = async (name: string, button: HTMLButtonElement) => {
@@ -94,72 +316,61 @@ export const prerender = true;
     }
   };
 
-  const render = (data: Overview) => {
-    document.querySelector<HTMLElement>("[data-disabled]")?.toggleAttribute("hidden", data.enabled);
-    runButton.disabled = !data.enabled;
-    list.replaceChildren();
-    if (data.backups.length === 0) {
-      const empty = el("li", "admin-empty");
-      empty.innerHTML = adminIconSvg("database", "admin-icon admin-icon--lg");
-      empty.append(el("p", "", "Aucune sauvegarde pour l’instant."));
-      list.append(empty);
+  const load = async () => {
+    try {
+      overview = await api<Overview>("/backups");
+      renderConfig(overview);
+      renderHistory(overview.history);
+    } catch (err) {
+      status.textContent = "";
+      toast("error", `Oups, les sauvegardes n’ont pas pu être chargées : ${errorText(err)}`);
     }
-    for (const file of data.backups) {
-      const li = el("li", "admin-row");
-      const bubble = el("span", "admin-row__position");
-      bubble.innerHTML = adminIconSvg("database");
-      const date = new Date(file.createdAt).toLocaleString("fr-FR", { dateStyle: "long", timeStyle: "short" });
-      const text = el("div", "admin-row__text");
-      const meta = el("p", "admin-row__meta");
-      meta.append(el("span", "admin-chip", size(file.sizeBytes)), el("span", "admin-chip", file.name));
-      text.append(el("h3", "admin-row__title", date), meta);
-
-      const actions = el("div", "admin-row__actions");
-      const button = el("button", "admin-btn admin-btn--secondary");
-      button.type = "button";
-      button.innerHTML = adminIconSvg("download");
-      button.append("Télécharger");
-      button.setAttribute("aria-label", `Télécharger la sauvegarde du ${date}`);
-      button.addEventListener("click", () => download(file.name, button));
-      actions.append(button);
-
-      li.append(bubble, text, actions);
-      list.append(li);
-    }
-    const when = data.schedule
-      ? `Automatique : « ${data.schedule.cron} » (${data.schedule.timezone}).`
-      : "Pas de sauvegarde automatique.";
-    status.textContent = `${data.backups.length} sauvegarde${data.backups.length > 1 ? "s" : ""}, ${data.retention} gardées au plus. ${when}`;
   };
 
-  const load = () =>
-    api<Overview>("/backups")
-      .then(render)
-      .catch((err) => {
-        status.textContent = "";
-        toast("error", `Oups, les sauvegardes n’ont pas pu être chargées : ${errorText(err)}`);
-      });
-
-  runButton.addEventListener("click", async () => {
-    runButton.disabled = true;
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    clearError(formError);
+    const recipients = recipientsInput.value
+      .split(/[,;\s]+/)
+      .map((email) => email.trim())
+      .filter(Boolean);
+    const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+    if (submit) submit.disabled = true;
     try {
-      const made = await api<BackupFile & { documentCount: number }>("/backups", { method: "POST" });
-      toast("success", `Sauvegarde faite ✓ ${made.documentCount} documents, ${size(made.sizeBytes)}.`);
+      await api("/backups/settings", { method: "PUT", json: { mode: selectedMode(), recipients } });
+      toast("success", "Configuration enregistrée ✓");
       await load();
+    } catch (err) {
+      showError(formError, errorText(err));
+    } finally {
+      if (submit) submit.disabled = false;
+    }
+  });
+
+  const runBackup = async (button: HTMLButtonElement, asDownload: boolean) => {
+    button.disabled = true;
+    try {
+      const made = await api<LogEntry>("/backups", { method: "POST", json: asDownload ? { download: true } : {} });
+      if (asDownload) await download(made.name, button);
+      else if (made.error) toast("info", `Sauvegarde faite, mais ${made.error.charAt(0).toLowerCase()}${made.error.slice(1)}`);
+      else toast("success", `Sauvegarde faite ✓ ${made.documentCount} documents, ${size(made.sizeBytes)}.`);
     } catch (err) {
       toast("error", `Oups, la sauvegarde n’a pas marché : ${errorText(err)}`);
     } finally {
-      runButton.disabled = false;
+      await load();
+      button.disabled = !overview?.enabled;
     }
-  });
+  };
+  runButton.addEventListener("click", () => runBackup(runButton, false));
+  downloadButton.addEventListener("click", () => runBackup(downloadButton, true));
 
   currentUser()
     .then((user) => {
       if (!isDev(user.role)) {
-        document.querySelector<HTMLElement>("[data-denied]")?.removeAttribute("hidden");
+        $("[data-denied]").hidden = false;
         return;
       }
-      document.querySelector<HTMLElement>("[data-screen]")?.removeAttribute("hidden");
+      $("[data-screen]").hidden = false;
       void load();
     })
     .catch((err) => toast("error", `Oups : ${errorText(err)}`));

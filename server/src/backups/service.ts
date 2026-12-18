@@ -2,8 +2,9 @@ import { mkdir, readdir, readFile, rm, stat, writeFile } from "node:fs/promises"
 import path from "node:path";
 import { Cron } from "croner";
 import mongoose from "mongoose";
-import { emailConfig, mailer } from "../email/mailer.js";
+import { mailer } from "../email/mailer.js";
 import { backupEmail } from "../email/templates.js";
+import { BackupLog, getBackupSettings } from "../models/Backup.js";
 import { createEncryptedBackup, isValidBackupKey } from "./archive.js";
 
 export interface BackupFile {
@@ -12,7 +13,7 @@ export interface BackupFile {
   createdAt: string;
 }
 
-export type BackupTrigger = "scheduled" | "manual";
+export type BackupTrigger = "scheduled" | "manual" | "download";
 
 /** Resend refuses more than 40 MB once base64-encoded: stay well under it. */
 export const MAX_EMAILED_BYTES = 25 * 1024 * 1024;
@@ -53,9 +54,8 @@ export const backupConfig = () => {
 
 type BackupConfig = ReturnType<typeof backupConfig>;
 
-/** Encrypted backups of the whole database in BACKUP_DIR. Restoring: src/scripts/restoreBackup.ts. */
+/** Encrypted backups of the whole database in BACKUP_DIR, each attempt logged. Restoring: src/scripts/restoreBackup.ts. */
 export const createBackupService = ({ key, dir, retention }: BackupConfig) => {
-  const emailTo = emailConfig().backupEmail;
   const list = async (): Promise<BackupFile[]> => {
     let names: string[];
     try {
@@ -87,44 +87,60 @@ export const createBackupService = ({ key, dir, retention }: BackupConfig) => {
     }
   };
 
-  /** Makes a backup now. @throws when backups are disabled or the export fails. */
-  const run = async (trigger: BackupTrigger, now = new Date()): Promise<BackupFile & { documentCount: number; emailed: boolean }> => {
-    if (!key) throw new Error("Backups are disabled: BACKUP_ENCRYPTION_KEY is unset");
-    const db = mongoose.connection.db;
-    if (!db) throw new Error("Not connected to MongoDB");
-    const { encrypted, documentCount } = await createEncryptedBackup(db, key);
-
-    await mkdir(dir, { recursive: true });
-    let name = backupFileName(now);
-    // Two backups in the same second (a click right after the schedule): never overwrite one
-    for (let i = 1; (await read(name)) !== null; i++) name = name.replace(/(-\d+)?\.umbk$/, `-${i}.umbk`);
-    await writeFile(path.join(dir, name), encrypted, { mode: 0o600 });
-    await prune();
-
-    let emailed = false;
-    if (emailTo && mailer.delivers) {
-      if (encrypted.length > MAX_EMAILED_BYTES) {
-        console.warn(`Backup ${name} is too large to email (${formatSize(encrypted.length)}): kept on the server only`);
-      } else {
-        try {
-          await mailer.send({
-            to: emailTo,
-            ...backupEmail(name, documentCount, formatSize(encrypted.length)),
-            attachments: [{ filename: name, content: encrypted }],
-          });
-          emailed = true;
-        } catch (error) {
-          // The file is safe on the server: the email copy failing must not fail the backup
-          console.error(`Backup ${name} saved, but emailing it failed:`, error);
-        }
-      }
+  /** Sends the file to the recipients of /admin › Sauvegardes. @returns The error, if the copy failed. */
+  const emailCopy = async (name: string, encrypted: Buffer, documentCount: number, to: string[]) => {
+    if (!mailer.delivers) return "Copie par e-mail non envoyée : RESEND_API_KEY n’est pas définie.";
+    if (encrypted.length > MAX_EMAILED_BYTES) return `Trop lourde pour un e-mail (${formatSize(encrypted.length)}) : gardée sur le serveur.`;
+    try {
+      await mailer.send({
+        to,
+        ...backupEmail(name, documentCount, formatSize(encrypted.length)),
+        attachments: [{ filename: name, content: encrypted }],
+      });
+      return "";
+    } catch (error) {
+      console.error(`Backup ${name} saved, but emailing it failed:`, error);
+      return `Copie par e-mail échouée : ${error instanceof Error ? error.message : String(error)}`;
     }
-
-    console.log(`Backup ${name} (${trigger}): ${documentCount} documents, ${formatSize(encrypted.length)}${emailed ? ", emailed" : ""}`);
-    return { name, sizeBytes: encrypted.length, createdAt: now.toISOString(), documentCount, emailed };
   };
 
-  return { enabled: Boolean(key), retention, emailsCopies: Boolean(emailTo && mailer.delivers), list, read, run };
+  /**
+   * Makes a backup now and logs it. `scheduled` follows the mode of /admin (nothing when it is off); `manual` also
+   * emails it in email mode; `download` only keeps it, for the browser to fetch.
+   * @returns The log entry, or null when the scheduled backup is turned off. @throws when backups are disabled.
+   */
+  const run = async (trigger: BackupTrigger, { by = "", now = new Date() } = {}) => {
+    if (!key) throw new Error("Backups are disabled: BACKUP_ENCRYPTION_KEY is unset");
+    const settings = await getBackupSettings();
+    if (trigger === "scheduled" && settings.mode === "off") return null;
+
+    try {
+      const db = mongoose.connection.db;
+      if (!db) throw new Error("Not connected to MongoDB");
+      const { encrypted, documentCount } = await createEncryptedBackup(db, key);
+
+      await mkdir(dir, { recursive: true });
+      let name = backupFileName(now);
+      // Two backups in the same second (a click right after the schedule): never overwrite one
+      for (let i = 1; (await read(name)) !== null; i++) name = name.replace(/(-\d+)?\.umbk$/, `-${i}.umbk`);
+      await writeFile(path.join(dir, name), encrypted, { mode: 0o600 });
+      await prune();
+
+      const recipients = settings.mode === "email" && trigger !== "download" ? settings.recipients : [];
+      const error = recipients.length ? await emailCopy(name, encrypted, documentCount, recipients) : "";
+      const emailedTo = recipients.length && !error ? recipients : [];
+
+      console.log(`Backup ${name} (${trigger}): ${documentCount} documents, ${formatSize(encrypted.length)}${emailedTo.length ? ", emailed" : ""}`);
+      return await BackupLog.create({ ok: true, trigger, name, documentCount, sizeBytes: encrypted.length, emailedTo, by, error });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      // Logging a failure must not hide it: the caller still gets the error
+      await BackupLog.create({ ok: false, trigger, by, error: message }).catch(() => {});
+      throw error;
+    }
+  };
+
+  return { enabled: Boolean(key), retention, list, read, run };
 };
 
 export type BackupService = ReturnType<typeof createBackupService>;

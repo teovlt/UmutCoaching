@@ -143,7 +143,7 @@ export const adminSections: AdminSection[] = [
     icon: "users",
     color: "primary",
     intro:
-      "Les personnes qui peuvent se connecter à cet espace. Changez votre mot de passe ici, ou donnez un accès à quelqu’un de confiance en lui créant un compte.",
+      "Les personnes qui peuvent se connecter à cet espace. Modifiez ici votre nom, votre e-mail et votre mot de passe, ou donnez un accès à quelqu’un de confiance en lui créant un compte.",
     where: "Ces comptes sont privés : ils ne s’affichent nulle part sur le site.",
   },
   {

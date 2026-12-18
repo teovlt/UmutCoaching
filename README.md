@@ -86,8 +86,11 @@ d'inscription publique.
 ait un compte ou non, et chaque IP peut demander 3 fois toutes les 15 minutes. Il faut Resend (voir [E-mails](#e-mails)) ;
 sans clé, le lien est écrit dans les logs de l'API.
 
-`seed:user` crée un compte, ou, si l'e-mail existe déjà, lui donne un nouveau mot de passe et un rôle (et le déconnecte
-partout) : c'est la façon de rentrer après un mot de passe perdu, et de passer en `dev` un compte créé avant les rôles.
+Chacun modifie aussi son nom d'utilisateur et son e-mail dans **Comptes › Mon compte** (mot de passe actuel demandé).
+
+`seed:user` crée un compte, ou, si l'e-mail existe déjà, lui donne un rôle et, si on en tape un, un nouveau mot de passe
+(qui le déconnecte partout ; vide = inchangé) : c'est la façon de rentrer après un mot de passe perdu, et de passer en
+`dev` un compte créé avant les rôles (qui vaut `admin` : l'onglet Sauvegardes ne s'affiche qu'aux comptes `dev`).
 
 ```bash
 docker compose exec api node dist/seed/seedUser.js   # production
@@ -99,11 +102,16 @@ cd server && pnpm seed:user                          # développement
 L'API sauvegarde toute la base MongoDB et chiffre chaque fichier avec `BACKUP_ENCRYPTION_KEY` (AES-256-GCM) : une
 sauvegarde qui fuit ne se lit pas sans la clé.
 
-- **Quand** : chaque nuit à 3 h, heure de Paris (`BACKUP_CRON`, `BACKUP_TIMEZONE` ; `BACKUP_CRON=off` la désactive), et à
-  chaque clic sur **Sauvegarder maintenant** dans `/admin` › Sauvegardes (comptes `dev`).
+- **Écran** `/admin` › Sauvegardes (comptes `dev`, D46) : configuration de la sauvegarde de la nuit (**désactivée**, **sur
+  le serveur** ou **par e-mail** avec ses destinataires, enregistrée en base), **Lancer une sauvegarde**, **Télécharger
+  une archive chiffrée**, et l'**historique** de chaque tentative (date, réussie / échouée, type, documents, taille, qui
+  l'a lancée, erreur éventuelle, téléchargement si le fichier est encore sur le serveur).
+- **Quand** : chaque nuit à 3 h, heure de Paris (`BACKUP_CRON`, `BACKUP_TIMEZONE` ; `BACKUP_CRON=off` coupe toute
+  sauvegarde automatique), sauf si l'écran la dit désactivée.
 - **Où** : le volume `backups`, en `umut-<date>.umbk`. Les `BACKUP_RETENTION` plus récentes sont gardées (14).
   `docker compose down -v` **efface la base des volumes et les sauvegardes**.
-- **Hors du serveur** : avec `BACKUP_EMAIL`, chaque sauvegarde y est aussi envoyée par Resend (au-delà de 25 Mo, elle reste
+- **Hors du serveur** : en mode « par e-mail », chaque sauvegarde est aussi envoyée aux destinataires par Resend (au premier
+  lancement, le mode et les destinataires viennent de `BACKUP_EMAIL` ; ensuite, de l'écran ; au-delà de 25 Mo, elle reste
   seulement sur le serveur). Sinon, téléchargez-en une de temps en temps depuis `/admin` › Sauvegardes. Une sauvegarde qui n'existe
   que sur le serveur ne survit pas au serveur.
 - **Pas dedans** : les photos et vidéos envoyées (volume `uploads`) ; les sauvegarder à part (Dokploy, T5).
@@ -134,7 +142,7 @@ L'API envoie ses e-mails par [Resend](https://resend.com) (D45) :
 - chaque demande du formulaire « Réserver » à `CONTACT_EMAIL` (vide : l'e-mail de `/admin` › Infos du site), avec
   l'adresse du visiteur en *Reply-To* : répondre à l'e-mail lui répond. La demande est aussi dans `/admin` › Messages ;
 - les liens « Mot de passe oublié ? » ;
-- une copie chiffrée de chaque sauvegarde à `BACKUP_EMAIL`, si elle est renseignée.
+- une copie chiffrée de chaque sauvegarde, en mode « par e-mail » (`/admin` › Sauvegardes).
 
 **Sans `RESEND_API_KEY`, rien ne part** : chaque e-mail est écrit dans les logs de l'API (`docker compose logs api`, ou le
 terminal de `pnpm dev`), ce qui suffit en développement. Un échec d'envoi est journalisé avec l'erreur de Resend.

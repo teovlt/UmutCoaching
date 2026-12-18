@@ -167,4 +167,5 @@
   --duration-menu: 520ms; /* ouverture du menu mobile (volet)         */
   --duration-menu-out: 280ms; /* fermeture du menu mobile                 */
   --tap-min: 44px;
+  --admin-root-size: 87.5%; /* 14 px : base des rem de /admin, plus compacte (D46) */
 }

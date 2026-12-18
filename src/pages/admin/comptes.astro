@@ -17,6 +17,36 @@ const passwordHelp = `Au moins ${MIN_PASSWORD_LENGTH} caractères. Une petite ph
   <div class="admin-stack">
     <AdminPageHeader section="comptes" />
 
+    <section class="admin-form-card" aria-labelledby="me-title">
+      <div class="admin-form-card__head">
+        <h2 id="me-title" class="admin-form-card__title">
+          <AdminIcon name="pencil" />
+          Mon compte
+        </h2>
+        <p class="admin-form-card__text">Votre nom d’utilisateur et votre e-mail (pour vous connecter et recevoir un lien si vous oubliez votre mot de passe).</p>
+      </div>
+      <form data-me-form class="admin-form-card__fields admin-grid-2" novalidate>
+        <AdminField label="Nom d’utilisateur" name="username" id="me-username" autocomplete="username" required />
+        <AdminField label="E-mail" name="email" id="me-email" type="email" autocomplete="email" required />
+        <AdminField
+          label="Mot de passe actuel"
+          name="currentPassword"
+          id="me-password"
+          type="password"
+          autocomplete="current-password"
+          help="Demandé pour confirmer que c’est bien vous."
+          required
+        />
+        <div data-error role="alert" class="admin-alert admin-alert--error empty:hidden admin-grid-2__full"></div>
+        <div class="admin-grid-2__full">
+          <button type="submit" class="admin-btn admin-btn--primary">
+            <AdminIcon name="check" />
+            Enregistrer mes infos
+          </button>
+        </div>
+      </form>
+    </section>
+
     <section class="admin-stack admin-stack--sm" aria-labelledby="accounts-list-title">
       <div class="admin-list-head">
         <h2 id="accounts-list-title" class="admin-section-title">Les comptes</h2>
@@ -35,7 +65,7 @@ const passwordHelp = `Au moins ${MIN_PASSWORD_LENGTH} caractères. Une petite ph
           Vos autres appareils seront déconnectés : reconnectez-vous avec le nouveau mot de passe.
         </p>
       </div>
-      <form data-password-form class="admin-form-card__fields" novalidate>
+      <form data-password-form class="admin-form-card__fields admin-grid-2" novalidate>
         <AdminField
           label="Mot de passe actuel"
           name="currentPassword"
@@ -53,9 +83,9 @@ const passwordHelp = `Au moins ${MIN_PASSWORD_LENGTH} caractères. Une petite ph
           help={passwordHelp}
           required
         />
-        <div data-error role="alert" class="admin-alert admin-alert--error empty:hidden"></div>
-        <div>
-          <button type="submit" class="admin-btn admin-btn--primary admin-btn--lg">
+        <div data-error role="alert" class="admin-alert admin-alert--error empty:hidden admin-grid-2__full"></div>
+        <div class="admin-grid-2__full">
+          <button type="submit" class="admin-btn admin-btn--secondary">
             <AdminIcon name="check" />
             Changer mon mot de passe
           </button>
@@ -74,7 +104,7 @@ const passwordHelp = `Au moins ${MIN_PASSWORD_LENGTH} caractères. Une petite ph
           sa première connexion.
         </p>
       </div>
-      <form data-create-form class="admin-form-card__fields" novalidate>
+      <form data-create-form class="admin-form-card__fields admin-grid-2" novalidate>
         <AdminField label="Nom d’utilisateur" name="username" id="create-username" autocomplete="off" required />
         <AdminField label="E-mail" name="email" id="create-email" type="email" autocomplete="off" required />
         <AdminField
@@ -99,9 +129,9 @@ const passwordHelp = `Au moins ${MIN_PASSWORD_LENGTH} caractères. Une petite ph
             ]}
           />
         </div>
-        <div data-error role="alert" class="admin-alert admin-alert--error empty:hidden"></div>
-        <div>
-          <button type="submit" class="admin-btn admin-btn--secondary admin-btn--lg">
+        <div data-error role="alert" class="admin-alert admin-alert--error empty:hidden admin-grid-2__full"></div>
+        <div class="admin-grid-2__full">
+          <button type="submit" class="admin-btn admin-btn--secondary">
             <AdminIcon name="plus" />
             Créer le compte
           </button>
@@ -188,6 +218,37 @@ const passwordHelp = `Au moins ${MIN_PASSWORD_LENGTH} caractères. Une petite ph
     if (button) button.disabled = busy;
   };
 
+  const meForm = document.querySelector<HTMLFormElement>("[data-me-form]") as HTMLFormElement;
+  const fillMe = () => {
+    if (!me) return;
+    (meForm.elements.namedItem("username") as HTMLInputElement).value = me.username;
+    (meForm.elements.namedItem("email") as HTMLInputElement).value = me.email;
+  };
+
+  meForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const error = meForm.querySelector<HTMLElement>("[data-error]") as HTMLElement;
+    clearError(error);
+    if (!meForm.reportValidity()) return;
+    const data = new FormData(meForm);
+    submitting(meForm, true);
+    try {
+      const updated = await api<AdminUser>("/users/me", {
+        method: "PUT",
+        json: { username: data.get("username"), email: data.get("email"), currentPassword: data.get("currentPassword") },
+      });
+      me = updated;
+      users = users.map((u) => (u.id === updated.id ? updated : u));
+      render();
+      (meForm.elements.namedItem("currentPassword") as HTMLInputElement).value = "";
+      toast("success", "Vos infos sont enregistrées ✓");
+    } catch (err) {
+      showError(error, errorText(err));
+    } finally {
+      submitting(meForm, false);
+    }
+  });
+
   passwordForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     const error = passwordForm.querySelector<HTMLElement>("[data-error]") as HTMLElement;
@@ -255,6 +316,7 @@ const passwordHelp = `Au moins ${MIN_PASSWORD_LENGTH} caractères. Une petite ph
       users = all;
       const roleField = document.querySelector<HTMLElement>("[data-role-field]");
       if (roleField) roleField.hidden = !isDev(me.role);
+      fillMe();
       render();
     })
     .catch((err) => {

@@ -50,8 +50,6 @@ export const emailConfig = () => ({
   siteUrl: (optional(process.env.SITE_URL) ?? "http://localhost:4321").replace(/\/+$/, ""),
   /** Receives the contact form's messages. Unset: the email of /admin › Infos du site */
   contactEmail: optional(process.env.CONTACT_EMAIL),
-  /** Also email each backup there: a copy that survives the server */
-  backupEmail: optional(process.env.BACKUP_EMAIL),
 });
 
 /** The API's one mailer. MAIL_FROM must be on a domain verified in Resend. */

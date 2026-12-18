@@ -57,7 +57,7 @@ const translate = (status: number, message: string): string => {
   if (status === 409 && message === "Cette valeur existe déjà") return "Cette adresse de page est déjà utilisée par une autre offre.";
   if (/validation failed/i.test(message)) return `Champ invalide : ${message.replace(/^.*validation failed:\s*/i, "")}`;
   // Messages written in French by the API (consent, upload formats…) are kept
-  if (/[àâçéèêëîïôûùüÿœ]/i.test(message)) return message;
+  if (/[àâçéèêëîïôûùüÿœ’]/i.test(message)) return message;
   return `Erreur ${status} : ${message}`;
 };
 

@@ -257,6 +257,12 @@ d'ombre » des §1–8 valent pour le site public et ne s'appliquent pas à l'ad
 composants dans `src/components/admin/`, rubriques (nom, explication, couleur, icône, où ça s'affiche) dans
 `src/lib/admin/sections.ts`, champs dans `src/lib/admin/schemas.ts`.
 
+**Densité** (D46) : la base des rem de l'admin est `--admin-root-size` (87,5 % = 14 px) sur `<html class="admin-html">` ;
+tout l'admin (textes, marges, cartes) suit. Les cibles tactiles gardent `--tap-min` (44 px, en px exprès). Titres de
+bandeau en `text-h3`, titres de carte et de section en `text-lead`. Blocs ajoutés : `.admin-choice` (choix radio en
+carte, cadre indigo quand coché), `.admin-facts` (libellés en capitales + valeur), `.admin-table` (tableau dans une
+carte, défile en largeur sur mobile), `.admin-grid-2` (formulaire sur deux colonnes dès 48 rem), `.admin-chip--danger`.
+
 **Palette** (contrastes mesurés)
 | Token | Valeur | Usage |
 |---|---|---|

@@ -45,13 +45,33 @@ userRouter.post("/", async (req, res) => {
 
 userRouter.delete("/:id", async (req, res) => {
   if (!isValidObjectId(req.params.id)) throw new HttpError(400, "Invalid id");
-  if (req.params.id === req.user?.id) throw new HttpError(400, "Vous ne pouvez pas supprimer votre propre compte.");
+  if (req.params.id === req.user?.id) throw new HttpError(400, "Vous ne pouvez pas supprimer votre propre compte, c’est celui que vous utilisez.");
   const target = await User.findById(req.params.id);
   if (!target) throw new HttpError(404, "Not found");
   if (!canManageRole(req.user?.role, target.role))
     throw new HttpError(403, "Seul un compte développeur peut supprimer ce compte.");
   await target.deleteOne();
   res.status(204).send();
+});
+
+/** Changes the signed-in account's name and email. The current password is asked, as for a password change. */
+userRouter.put("/me", async (req, res) => {
+  const body = (req.body ?? {}) as Record<string, unknown>;
+  const username = text(body.username);
+  const email = text(body.email).toLowerCase();
+  const current = typeof body.currentPassword === "string" ? body.currentPassword : "";
+  if (!username || !EMAIL.test(email)) throw new HttpError(400, "Nom d’utilisateur et e-mail valide obligatoires.");
+
+  const user = await User.findById(req.user?.id).select("+passwordHash");
+  if (!user) throw new HttpError(404, "Not found");
+  if (!(await bcrypt.compare(current, user.passwordHash))) throw new HttpError(400, "Ce n’est pas votre mot de passe actuel.");
+  if (await User.exists({ _id: { $ne: user._id }, $or: [{ email }, { username }] }))
+    throw new HttpError(409, "Un autre compte utilise déjà cet e-mail ou ce nom d’utilisateur.");
+
+  user.username = username;
+  user.email = email;
+  await user.save();
+  res.json(user);
 });
 
 /** Changes the signed-in account's password, signs it out everywhere else, and returns a fresh token for this tab. */
@@ -65,7 +85,7 @@ userRouter.put("/me/password", async (req, res) => {
   const user = await User.findById(req.user?.id).select("+passwordHash +sessionVersion");
   if (!user) throw new HttpError(404, "Not found");
   // 400, not 401: a 401 would send /admin back to the login page
-  if (!(await bcrypt.compare(current, user.passwordHash))) throw new HttpError(400, "Le mot de passe actuel est incorrect.");
+  if (!(await bcrypt.compare(current, user.passwordHash))) throw new HttpError(400, "Ce n’est pas votre mot de passe actuel.");
 
   user.passwordHash = await hashPassword(next);
   user.sessionVersion = (user.sessionVersion ?? 0) + 1;
