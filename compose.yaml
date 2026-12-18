@@ -55,6 +55,13 @@ services:
       BACKUP_CRON: ${BACKUP_CRON:-0 3 * * *}
       BACKUP_TIMEZONE: ${BACKUP_TIMEZONE:-Europe/Paris}
       BACKUP_RETENTION: ${BACKUP_RETENTION:-14}
+      # E-mails par Resend (D45) : nouvelles demandes, mot de passe oublié, copies des sauvegardes.
+      # Sans RESEND_API_KEY, rien ne part : les e-mails sont écrits dans les logs de l'API
+      SITE_URL: ${SITE_URL:-https://umut.example}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      MAIL_FROM: ${MAIL_FROM:-umut. <onboarding@resend.dev>}
+      CONTACT_EMAIL: ${CONTACT_EMAIL:-}
+      BACKUP_EMAIL: ${BACKUP_EMAIL:-}
     volumes:
       # Les photos envoyées depuis /admin survivent aux redéploiements
       - uploads:/app/uploads

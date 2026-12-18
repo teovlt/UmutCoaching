@@ -9,7 +9,13 @@ export const backupRouter = (backups: BackupService, schedule: { cron: string; t
   router.use(requireAuth, requireRole(["dev"]));
 
   router.get("/", async (_req, res) => {
-    res.json({ enabled: backups.enabled, schedule, retention: backups.retention, backups: await backups.list() });
+    res.json({
+      enabled: backups.enabled,
+      schedule,
+      retention: backups.retention,
+      emailsCopies: backups.emailsCopies,
+      backups: await backups.list(),
+    });
   });
 
   router.post("/", async (_req, res) => {

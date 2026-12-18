@@ -1,0 +1,74 @@
+---
+// « Mot de passe oublié ? » (D45): asks for the account's email, the API
+// sends a one-hour link to /admin/nouveau-mot-de-passe. The answer is the
+// same whether the email has an account or not.
+import AdminField from "@/components/admin/AdminField.astro";
+import AdminIcon from "@/components/admin/AdminIcon.astro";
+import AdminLayout from "@/layouts/AdminLayout.astro";
+
+export const prerender = true;
+---
+
+<AdminLayout title="Mot de passe oublié" bare>
+  <div class="admin-login">
+    <p class="admin-brand admin-login__brand">
+      umut<span class="admin-brand__dot">.</span>
+      <span class="admin-brand__tag">mon site</span>
+    </p>
+    <div class="admin-login__card">
+      <span class="admin-bubble admin-bubble--xl admin-bubble--primary admin-login__wave">
+        <AdminIcon name="key" class="admin-icon admin-icon--lg" />
+      </span>
+      <div class="admin-login__intro">
+        <h1 class="admin-login__title">Mot de passe oublié ?</h1>
+        <p class="admin-login__lead">
+          Indiquez l’e-mail de votre compte : vous recevrez un lien pour choisir un nouveau mot de passe.
+        </p>
+      </div>
+      <form data-forgot class="admin-login__form" novalidate>
+        <AdminField label="Votre e-mail" name="email" id="forgot-email" type="email" autocomplete="email" required />
+        <div data-error role="alert" class="admin-alert admin-alert--error empty:hidden"></div>
+        <button type="submit" class="admin-btn admin-btn--primary admin-btn--lg admin-btn--block">
+          M’envoyer le lien
+          <AdminIcon name="mail" />
+        </button>
+      </form>
+      <div data-sent class="admin-alert admin-alert--success" role="status" hidden>
+        <AdminIcon name="check" />
+        <p>
+          <strong>C’est envoyé.</strong> Si un compte utilise cet e-mail, un lien vient d’y partir. Il marche une heure.
+          Pensez à regarder dans les indésirables.
+        </p>
+      </div>
+      <p class="admin-help admin-login__help"><a href="/admin/connexion">Retour à la connexion</a></p>
+    </div>
+  </div>
+</AdminLayout>
+
+<script>
+  import { api, errorText } from "@/scripts/admin/api";
+  import { clearError, showError } from "@/scripts/admin/feedback";
+
+  const form = document.querySelector<HTMLFormElement>("[data-forgot]") as HTMLFormElement;
+  const error = form.querySelector<HTMLElement>("[data-error]") as HTMLElement;
+  const sent = document.querySelector<HTMLElement>("[data-sent]") as HTMLElement;
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    clearError(error);
+    if (!form.reportValidity()) return;
+    const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+    if (submit) submit.disabled = true;
+    try {
+      await api("/auth/forgot-password", { method: "POST", json: { email: new FormData(form).get("email") } });
+      form.hidden = true;
+      sent.hidden = false;
+      sent.tabIndex = -1;
+      sent.focus();
+    } catch (err) {
+      showError(error, errorText(err));
+    } finally {
+      if (submit) submit.disabled = false;
+    }
+  });
+</script>

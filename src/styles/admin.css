@@ -503,6 +503,11 @@
 .admin-alert .admin-icon {
   margin-top: 0.125rem;
 }
+.admin-alert--success {
+  border-color: var(--color-admin-success);
+  background: var(--color-admin-success-tint);
+  color: var(--color-admin-success-ink);
+}
 
 /* ---------- Bandeau de rubrique ------------------------------------------- */
 .admin-hero {

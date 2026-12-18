@@ -1,0 +1,82 @@
+---
+// Page of the emailed link (D45): /admin/nouveau-mot-de-passe?token=…
+// Sets the new password; the account is then signed out everywhere and goes
+// back to the login page.
+import AdminField from "@/components/admin/AdminField.astro";
+import AdminIcon from "@/components/admin/AdminIcon.astro";
+import AdminLayout from "@/layouts/AdminLayout.astro";
+import { MIN_PASSWORD_LENGTH } from "@/lib/admin/roles";
+
+export const prerender = true;
+---
+
+<AdminLayout title="Nouveau mot de passe" bare>
+  <div class="admin-login">
+    <p class="admin-brand admin-login__brand">
+      umut<span class="admin-brand__dot">.</span>
+      <span class="admin-brand__tag">mon site</span>
+    </p>
+    <div class="admin-login__card">
+      <span class="admin-bubble admin-bubble--xl admin-bubble--primary admin-login__wave">
+        <AdminIcon name="key" class="admin-icon admin-icon--lg" />
+      </span>
+      <div class="admin-login__intro">
+        <h1 class="admin-login__title">Nouveau mot de passe</h1>
+        <p class="admin-login__lead">Choisissez votre nouveau mot de passe, puis reconnectez-vous avec.</p>
+      </div>
+      <form data-reset class="admin-login__form" novalidate>
+        <AdminField
+          label="Nouveau mot de passe"
+          name="password"
+          id="reset-password"
+          type="password"
+          autocomplete="new-password"
+          help={`Au moins ${MIN_PASSWORD_LENGTH} caractères. Une petite phrase est plus facile à retenir qu’un code compliqué.`}
+          required
+        />
+        <div data-error role="alert" class="admin-alert admin-alert--error empty:hidden"></div>
+        <button type="submit" class="admin-btn admin-btn--primary admin-btn--lg admin-btn--block">
+          Enregistrer
+          <AdminIcon name="check" />
+        </button>
+      </form>
+      <p class="admin-help admin-login__help"><a href="/admin/mot-de-passe-oublie">Demander un nouveau lien</a></p>
+    </div>
+  </div>
+</AdminLayout>
+
+<script>
+  import { MIN_PASSWORD_LENGTH } from "@/lib/admin/roles";
+  import { LOGIN_PATH, api, clearToken, errorText } from "@/scripts/admin/api";
+  import { clearError, showError } from "@/scripts/admin/feedback";
+
+  const form = document.querySelector<HTMLFormElement>("[data-reset]") as HTMLFormElement;
+  const error = form.querySelector<HTMLElement>("[data-error]") as HTMLElement;
+  const token = new URLSearchParams(location.search).get("token") ?? "";
+  // The token stays out of the address bar (and of the history) once read
+  history.replaceState(null, "", location.pathname);
+
+  if (!token) showError(error, "ce lien n’est pas complet. Demandez-en un nouveau.");
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    clearError(error);
+    if (!form.reportValidity()) return;
+    const password = String(new FormData(form).get("password") ?? "");
+    if (password.length < MIN_PASSWORD_LENGTH) {
+      showError(error, `le mot de passe doit faire au moins ${MIN_PASSWORD_LENGTH} caractères.`);
+      return;
+    }
+    const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+    if (submit) submit.disabled = true;
+    try {
+      await api("/auth/reset-password", { method: "POST", json: { token, password } });
+      clearToken();
+      location.replace(`${LOGIN_PATH}?reset=1`);
+    } catch (err) {
+      showError(error, errorText(err));
+    } finally {
+      if (submit) submit.disabled = false;
+    }
+  });
+</script>

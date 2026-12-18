@@ -10,6 +10,9 @@ const userSchema = new Schema(
     role: { type: String, enum: roles, default: "admin", required: true },
     // Part of every token: raising it (password change) signs the account out everywhere
     sessionVersion: { type: Number, default: 0, select: false },
+    // « Mot de passe oublié » : SHA-256 of the emailed token (never the token itself) and when it stops working
+    resetTokenHash: { type: String, select: false },
+    resetTokenExpires: { type: Date, select: false },
   },
   {
     timestamps: true,
@@ -20,6 +23,8 @@ const userSchema = new Schema(
         delete ret.__v;
         delete ret.passwordHash;
         delete ret.sessionVersion;
+        delete ret.resetTokenHash;
+        delete ret.resetTokenExpires;
         return ret;
       },
     },

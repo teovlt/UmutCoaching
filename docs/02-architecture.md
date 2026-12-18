@@ -134,7 +134,8 @@ avec un style propre à l'admin, simple et coloré, pensé pour Umut (D34, `docs
 Routes (statiques, `prerender = true` ; les données sont chargées dans le navigateur après connexion) :
 `/admin/connexion` · `/admin` (accueil : bienvenue, cartes des rubriques, « Comment ça marche ? ») · `/admin/messages` ·
 `/admin/programmes` · `/admin/faq` · `/admin/temoignages` · `/admin/photos` · `/admin/videos` · `/admin/infos` · `/admin/mentions-legales` ·
-`/admin/comptes` · `/admin/sauvegardes`.
+`/admin/comptes` · `/admin/sauvegardes` · `/admin/mot-de-passe-oublie` · `/admin/nouveau-mot-de-passe` (lien reçu par
+e-mail, D45).
 Les rubriques (nom, explication, couleur, icône, où ça s'affiche) sont décrites une fois dans `src/lib/admin/sections.ts`
 (menu, cartes de l'accueil, bandeau de chaque page). Les champs des formulaires sont décrits une seule fois dans
 `src/lib/admin/schemas.ts` (`help` visible, `tip` dans la bulle « ? », `group` = carte, `lang` = traduction repliée ;

@@ -32,7 +32,7 @@ const passwordHelp = `Au moins ${MIN_PASSWORD_LENGTH} caractères. Une petite ph
           Changer mon mot de passe
         </h2>
         <p class="admin-form-card__text">
-          Vos autres appareils seront déconnectés : reconnectez-vous avec le nouveau mot de passe.
+          Vos autres appareils seront déconnectés : reconnectez-vous avec le nouveau mot de passe.
         </p>
       </div>
       <form data-password-form class="admin-form-card__fields" novalidate>
@@ -70,7 +70,7 @@ const passwordHelp = `Au moins ${MIN_PASSWORD_LENGTH} caractères. Une petite ph
           Ajouter un compte
         </h2>
         <p class="admin-form-card__text">
-          Pour donner l’accès à quelqu’un de confiance. Envoyez-lui son mot de passe en privé : il pourra le changer ici dès
+          Pour donner l’accès à quelqu’un de confiance. Envoyez-lui son mot de passe en privé : il pourra le changer ici dès
           sa première connexion.
         </p>
       </div>
@@ -92,7 +92,7 @@ const passwordHelp = `Au moins ${MIN_PASSWORD_LENGTH} caractères. Une petite ph
             name="role"
             id="create-role"
             as="select"
-            help="Développeur : accès à tout, y compris les sauvegardes. Administrateur : le contenu, les messages et les comptes."
+            help="Développeur : accès à tout, y compris les sauvegardes. Administrateur : le contenu, les messages et les comptes."
             options={[
               { value: "admin", label: "Administrateur (le client)" },
               { value: "dev", label: "Développeur" },
@@ -166,8 +166,8 @@ const passwordHelp = `Au moins ${MIN_PASSWORD_LENGTH} caractères. Une petite ph
 
   const removeUser = async (user: AdminUser) => {
     const sure = await confirmAction({
-      title: `Supprimer le compte de ${user.username} ?`,
-      text: "Cette personne ne pourra plus se connecter. Rien d’autre n’est effacé : le contenu du site reste tel quel.",
+      title: `Supprimer le compte de ${user.username} ?`,
+      text: "Cette personne ne pourra plus se connecter. Rien d’autre n’est effacé : le contenu du site reste tel quel.",
       confirm: "Oui, supprimer",
     });
     if (!sure) return;
@@ -179,7 +179,7 @@ const passwordHelp = `Au moins ${MIN_PASSWORD_LENGTH} caractères. Une petite ph
       status.focus();
       toast("success", "Compte supprimé ✓");
     } catch (err) {
-      toast("error", `Oups, ça n’a pas marché : ${errorText(err)}`);
+      toast("error", `Oups, ça n’a pas marché : ${errorText(err)}`);
     }
   };
 
@@ -259,6 +259,6 @@ const passwordHelp = `Au moins ${MIN_PASSWORD_LENGTH} caractères. Une petite ph
     })
     .catch((err) => {
       status.textContent = "";
-      toast("error", `Oups, les comptes n’ont pas pu être chargés : ${errorText(err)}`);
+      toast("error", `Oups, les comptes n’ont pas pu être chargés : ${errorText(err)}`);
     });
 </script>

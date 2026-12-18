@@ -18,6 +18,10 @@ export const prerender = true;
         <h1 class="admin-login__title">Bienvenue !</h1>
         <p class="admin-login__lead">Connectez-vous pour modifier votre site : textes, services, photos, vidéos et messages.</p>
       </div>
+      <div data-reset-done class="admin-alert admin-alert--success" role="status" hidden>
+        <AdminIcon name="check" />
+        <p><strong>Mot de passe changé.</strong> Connectez-vous avec le nouveau.</p>
+      </div>
       <form data-login class="admin-login__form" novalidate>
         <AdminField
           label="Votre e-mail ou identifiant"
@@ -40,9 +44,7 @@ export const prerender = true;
           <AdminIcon name="arrowRight" />
         </button>
       </form>
-      <p class="admin-help admin-login__help">
-        Mot de passe oublié ? Demandez à votre développeur de vous en créer un nouveau.
-      </p>
+      <p class="admin-help admin-login__help"><a href="/admin/mot-de-passe-oublie">Mot de passe oublié ?</a></p>
     </div>
   </div>
 </AdminLayout>
@@ -58,6 +60,11 @@ export const prerender = true;
   };
 
   if (getToken()) location.replace(next());
+
+  // Back from /admin/nouveau-mot-de-passe
+  if (new URLSearchParams(location.search).has("reset")) {
+    document.querySelector<HTMLElement>("[data-reset-done]")?.removeAttribute("hidden");
+  }
 
   const form = document.querySelector<HTMLFormElement>("[data-login]") as HTMLFormElement;
   const error = form.querySelector<HTMLElement>("[data-error]") as HTMLElement;

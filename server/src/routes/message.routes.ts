@@ -3,7 +3,10 @@ import rateLimit from "express-rate-limit";
 import { isValidObjectId } from "mongoose";
 import { requireAuth } from "../middleware/auth.middleware.js";
 import { HttpError } from "../middleware/error.middleware.js";
+import { emailConfig, mailer } from "../email/mailer.js";
+import { contactEmail } from "../email/templates.js";
 import { Message } from "../models/Message.js";
+import { getSettings } from "../models/Settings.js";
 
 // Contact form on /reserver: public, so rate limited and with a honeypot
 const sendLimiter = rateLimit({
@@ -26,7 +29,7 @@ messageRouter.post("/", sendLimiter, async (req, res) => {
     res.status(201).json({ ok: true });
     return;
   }
-  await Message.create({
+  const message = await Message.create({
     name: text(body.name),
     email: text(body.email),
     phone: text(body.phone),
@@ -34,7 +37,21 @@ messageRouter.post("/", sendLimiter, async (req, res) => {
     message: text(body.message),
   });
   res.status(201).json({ ok: true });
+  // The message is saved and in /admin: the email is a notice, its failure only gets logged
+  void notify(message).catch((error) => console.error("Contact message saved, but emailing it failed:", error));
 });
+
+/** Emails the request to CONTACT_EMAIL, or else to the email of /admin › Infos du site, Reply-To the visitor. */
+const notify = async (message: { name: string; email: string; phone?: string | null; goal?: string | null; message: string }) => {
+  const { contactEmail: configured, siteUrl } = emailConfig();
+  const to = configured || (await getSettings()).email;
+  if (!to) {
+    console.warn("Contact message saved, but no CONTACT_EMAIL nor site email is set: no email was sent.");
+    return;
+  }
+  const fields = { name: message.name, email: message.email, phone: message.phone ?? "", goal: message.goal ?? "", message: message.message };
+  await mailer.send({ to, replyTo: message.email, ...contactEmail(fields, `${siteUrl}/admin/messages`) });
+};
 
 messageRouter.get("/", requireAuth, async (_req, res) => {
   res.json(await Message.find().sort({ createdAt: -1 }));

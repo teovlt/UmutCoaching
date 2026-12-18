@@ -27,7 +27,7 @@ export const prerender = true;
       <div data-disabled role="alert" class="admin-alert admin-alert--error" hidden>
         <AdminIcon name="alert" />
         <p>
-          <strong>Sauvegardes désactivées :</strong> la variable <code>BACKUP_ENCRYPTION_KEY</code> n’est pas définie sur
+          <strong>Sauvegardes désactivées :</strong> la variable <code>BACKUP_ENCRYPTION_KEY</code> n’est pas définie sur
           le serveur (normal en développement). Voir « Sauvegardes » dans le README.
         </p>
       </div>
@@ -88,7 +88,7 @@ export const prerender = true;
       link.click();
       URL.revokeObjectURL(url);
     } catch (err) {
-      toast("error", `Oups, le téléchargement n’a pas marché : ${errorText(err)}`);
+      toast("error", `Oups, le téléchargement n’a pas marché : ${errorText(err)}`);
     } finally {
       button.disabled = false;
     }
@@ -127,7 +127,7 @@ export const prerender = true;
       list.append(li);
     }
     const when = data.schedule
-      ? `Automatique : « ${data.schedule.cron} » (${data.schedule.timezone}).`
+      ? `Automatique : « ${data.schedule.cron} » (${data.schedule.timezone}).`
       : "Pas de sauvegarde automatique.";
     status.textContent = `${data.backups.length} sauvegarde${data.backups.length > 1 ? "s" : ""}, ${data.retention} gardées au plus. ${when}`;
   };
@@ -137,7 +137,7 @@ export const prerender = true;
       .then(render)
       .catch((err) => {
         status.textContent = "";
-        toast("error", `Oups, les sauvegardes n’ont pas pu être chargées : ${errorText(err)}`);
+        toast("error", `Oups, les sauvegardes n’ont pas pu être chargées : ${errorText(err)}`);
       });
 
   runButton.addEventListener("click", async () => {
@@ -147,7 +147,7 @@ export const prerender = true;
       toast("success", `Sauvegarde faite ✓ ${made.documentCount} documents, ${size(made.sizeBytes)}.`);
       await load();
     } catch (err) {
-      toast("error", `Oups, la sauvegarde n’a pas marché : ${errorText(err)}`);
+      toast("error", `Oups, la sauvegarde n’a pas marché : ${errorText(err)}`);
     } finally {
       runButton.disabled = false;
     }
@@ -162,5 +162,5 @@ export const prerender = true;
       document.querySelector<HTMLElement>("[data-screen]")?.removeAttribute("hidden");
       void load();
     })
-    .catch((err) => toast("error", `Oups : ${errorText(err)}`));
+    .catch((err) => toast("error", `Oups : ${errorText(err)}`));
 </script>

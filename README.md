@@ -45,7 +45,7 @@ pnpm dev               # http://localhost:4321 · styleguide : /styleguide
 1. **DNS** : un enregistrement `A` (ou `CNAME`) du sous-domaine, par ex. `umut.mondomaine.fr`, vers l'IP du VPS.
 2. **Base** : créer une base **Mongo** dans le même projet Dokploy (utiliser son URI interne) ou une base Atlas (autoriser l'IP du VPS dans _Network Access_).
 3. Application **Compose** pointant sur ce dépôt (branche `main`, fichier **`compose.yaml`**).
-4. Onglet **Environment** : coller `.env.example` et remplir `SITE_URL` (l'URL du sous-domaine, en `https://`), `MONGODB_URI`, `JWT_SECRET` et `BACKUP_ENCRYPTION_KEY` (chacun `openssl rand -hex 32`, deux valeurs différentes). **Copier `BACKUP_ENCRYPTION_KEY` dans un gestionnaire de mots de passe** (voir [Sauvegardes](#sauvegardes)).
+4. Onglet **Environment** : coller `.env.example` et remplir `SITE_URL` (l'URL du sous-domaine, en `https://`), `MONGODB_URI`, `JWT_SECRET` et `BACKUP_ENCRYPTION_KEY` (chacun `openssl rand -hex 32`, deux valeurs différentes). **Copier `BACKUP_ENCRYPTION_KEY` dans un gestionnaire de mots de passe** (voir [Sauvegardes](#sauvegardes)). Puis les variables Resend (voir [E-mails](#e-mails)).
 5. Onglet **Domains** : le sous-domaine, **Service Name = `nginx`**, **Container Port = `80`**, HTTPS activé (Let's Encrypt).
 6. Déployer. `nginx` est branché sur le réseau `dokploy-network` (déclaré dans `compose.yaml`) pour que Traefik le joigne — sans lui, « Bad Gateway ». `web` et `api` restent sur le réseau interne de la stack.
 7. Après le premier déploiement, dans l'onglet **Terminal** du conteneur `api` (ou en SSH, `docker compose exec`) :
@@ -81,6 +81,11 @@ Dans `/admin` › **Comptes**, chacun change son mot de passe (ses autres appare
 des comptes `admin` ; seul un `dev` gère les comptes `dev`. Personne ne peut supprimer son propre compte, et il n'y a pas
 d'inscription publique.
 
+**Mot de passe oublié ?** sur `/admin/connexion` envoie par e-mail un lien (valable une heure, une seule fois) vers
+`/admin/nouveau-mot-de-passe` ; le nouveau mot de passe déconnecte le compte partout. La réponse est la même que l'e-mail
+ait un compte ou non, et chaque IP peut demander 3 fois toutes les 15 minutes. Il faut Resend (voir [E-mails](#e-mails)) ;
+sans clé, le lien est écrit dans les logs de l'API.
+
 `seed:user` crée un compte, ou, si l'e-mail existe déjà, lui donne un nouveau mot de passe et un rôle (et le déconnecte
 partout) : c'est la façon de rentrer après un mot de passe perdu, et de passer en `dev` un compte créé avant les rôles.
 
@@ -98,7 +103,8 @@ sauvegarde qui fuit ne se lit pas sans la clé.
   chaque clic sur **Sauvegarder maintenant** dans `/admin` › Sauvegardes (comptes `dev`).
 - **Où** : le volume `backups`, en `umut-<date>.umbk`. Les `BACKUP_RETENTION` plus récentes sont gardées (14).
   `docker compose down -v` **efface la base des volumes et les sauvegardes**.
-- **Hors du serveur** : téléchargez-en une de temps en temps depuis `/admin` › Sauvegardes. Une sauvegarde qui n'existe
+- **Hors du serveur** : avec `BACKUP_EMAIL`, chaque sauvegarde y est aussi envoyée par Resend (au-delà de 25 Mo, elle reste
+  seulement sur le serveur). Sinon, téléchargez-en une de temps en temps depuis `/admin` › Sauvegardes. Une sauvegarde qui n'existe
   que sur le serveur ne survit pas au serveur.
 - **Pas dedans** : les photos et vidéos envoyées (volume `uploads`) ; les sauvegarder à part (Dokploy, T5).
 - Sans `BACKUP_ENCRYPTION_KEY` (développement), les sauvegardes sont désactivées ; en production, `compose.yaml` l'exige.
@@ -120,3 +126,29 @@ docker compose restart api
 Sans `--replace`, le script refuse de toucher une collection qui contient déjà des documents. Avec, il demande de taper
 le nom de la base avant d'effacer les documents actuels des collections de la sauvegarde. En développement :
 `cd server && pnpm backup:restore <fichier> [--check | --replace]`.
+
+## E-mails
+
+L'API envoie ses e-mails par [Resend](https://resend.com) (D45) :
+
+- chaque demande du formulaire « Réserver » à `CONTACT_EMAIL` (vide : l'e-mail de `/admin` › Infos du site), avec
+  l'adresse du visiteur en *Reply-To* : répondre à l'e-mail lui répond. La demande est aussi dans `/admin` › Messages ;
+- les liens « Mot de passe oublié ? » ;
+- une copie chiffrée de chaque sauvegarde à `BACKUP_EMAIL`, si elle est renseignée.
+
+**Sans `RESEND_API_KEY`, rien ne part** : chaque e-mail est écrit dans les logs de l'API (`docker compose logs api`, ou le
+terminal de `pnpm dev`), ce qui suffit en développement. Un échec d'envoi est journalisé avec l'erreur de Resend.
+
+### Configurer Resend
+
+1. Sur [resend.com](https://resend.com), **Domains → Add Domain** : le domaine du site, ou mieux un sous-domaine comme
+   `mail.mondomaine.fr` pour ne pas toucher aux réglages de la boîte mail. Ajouter chez le registrar les enregistrements
+   DNS affichés (MX et TXT SPF sur `send.<domaine>`, TXT DKIM sur `resend._domainkey.<domaine>`), puis **Verify**.
+2. Recommandé : un enregistrement DMARC, `_dmarc.<domaine>` TXT `v=DMARC1; p=none;`.
+3. **API Keys → Create API Key**, permission **Sending access**, limitée à ce domaine : la copier dans `RESEND_API_KEY`
+   (elle n'est affichée qu'une fois).
+4. `MAIL_FROM` sur le domaine vérifié (ex. `umut. <contact@mail.mondomaine.fr>`), `CONTACT_EMAIL` = la boîte d'Umut,
+   `BACKUP_EMAIL` = la vôtre. Redéployer.
+
+Avant la vérification du domaine, on peut tester avec `MAIL_FROM=umut. <onboarding@resend.dev>` : Resend ne livre alors
+qu'à l'adresse de votre propre compte Resend. Le tableau de bord Resend (**Emails**) montre chaque envoi et son statut.

@@ -2,6 +2,8 @@ import { mkdir, readdir, readFile, rm, stat, writeFile } from "node:fs/promises"
 import path from "node:path";
 import { Cron } from "croner";
 import mongoose from "mongoose";
+import { emailConfig, mailer } from "../email/mailer.js";
+import { backupEmail } from "../email/templates.js";
 import { createEncryptedBackup, isValidBackupKey } from "./archive.js";
 
 export interface BackupFile {
@@ -11,6 +13,9 @@ export interface BackupFile {
 }
 
 export type BackupTrigger = "scheduled" | "manual";
+
+/** Resend refuses more than 40 MB once base64-encoded: stay well under it. */
+export const MAX_EMAILED_BYTES = 25 * 1024 * 1024;
 
 /** "umut-2026-12-08T03-00-00Z.umbk": sorts by date, safe in any file system and URL. */
 const FILE_PATTERN = /^umut-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}Z(-\d+)?\.umbk$/;
@@ -50,6 +55,7 @@ type BackupConfig = ReturnType<typeof backupConfig>;
 
 /** Encrypted backups of the whole database in BACKUP_DIR. Restoring: src/scripts/restoreBackup.ts. */
 export const createBackupService = ({ key, dir, retention }: BackupConfig) => {
+  const emailTo = emailConfig().backupEmail;
   const list = async (): Promise<BackupFile[]> => {
     let names: string[];
     try {
@@ -82,7 +88,7 @@ export const createBackupService = ({ key, dir, retention }: BackupConfig) => {
   };
 
   /** Makes a backup now. @throws when backups are disabled or the export fails. */
-  const run = async (trigger: BackupTrigger, now = new Date()): Promise<BackupFile & { documentCount: number }> => {
+  const run = async (trigger: BackupTrigger, now = new Date()): Promise<BackupFile & { documentCount: number; emailed: boolean }> => {
     if (!key) throw new Error("Backups are disabled: BACKUP_ENCRYPTION_KEY is unset");
     const db = mongoose.connection.db;
     if (!db) throw new Error("Not connected to MongoDB");
@@ -95,11 +101,30 @@ export const createBackupService = ({ key, dir, retention }: BackupConfig) => {
     await writeFile(path.join(dir, name), encrypted, { mode: 0o600 });
     await prune();
 
-    console.log(`Backup ${name} (${trigger}): ${documentCount} documents, ${formatSize(encrypted.length)}`);
-    return { name, sizeBytes: encrypted.length, createdAt: now.toISOString(), documentCount };
+    let emailed = false;
+    if (emailTo && mailer.delivers) {
+      if (encrypted.length > MAX_EMAILED_BYTES) {
+        console.warn(`Backup ${name} is too large to email (${formatSize(encrypted.length)}): kept on the server only`);
+      } else {
+        try {
+          await mailer.send({
+            to: emailTo,
+            ...backupEmail(name, documentCount, formatSize(encrypted.length)),
+            attachments: [{ filename: name, content: encrypted }],
+          });
+          emailed = true;
+        } catch (error) {
+          // The file is safe on the server: the email copy failing must not fail the backup
+          console.error(`Backup ${name} saved, but emailing it failed:`, error);
+        }
+      }
+    }
+
+    console.log(`Backup ${name} (${trigger}): ${documentCount} documents, ${formatSize(encrypted.length)}${emailed ? ", emailed" : ""}`);
+    return { name, sizeBytes: encrypted.length, createdAt: now.toISOString(), documentCount, emailed };
   };
 
-  return { enabled: Boolean(key), retention, list, read, run };
+  return { enabled: Boolean(key), retention, emailsCopies: Boolean(emailTo && mailer.delivers), list, read, run };
 };
 
 export type BackupService = ReturnType<typeof createBackupService>;
