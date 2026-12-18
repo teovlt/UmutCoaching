@@ -98,6 +98,42 @@ export const requireLogin = () => {
 
 export const errorText = (err: unknown) => (err instanceof Error ? err.message : "Une erreur est survenue.");
 
+/**
+ * Sends a file to the API like `api`, but through XMLHttpRequest so the
+ * upload progress can be shown (fetch has no upload progress). `onProgress`
+ * gets 0…1 while the file is sent, then null once it is on the server and
+ * the API is still preparing it (compression).
+ */
+export const upload = <T = unknown>(path: string, body: FormData, onProgress: (sent: number | null) => void): Promise<T> =>
+  new Promise<T>((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", `/api${path}`);
+    const token = getToken();
+    if (token) xhr.setRequestHeader("Authorization", `Bearer ${token}`);
+    xhr.upload.addEventListener("progress", (event) => {
+      if (event.lengthComputable) onProgress(event.loaded / event.total);
+    });
+    xhr.upload.addEventListener("load", () => onProgress(null));
+    xhr.addEventListener("error", () => reject(new ApiError(0, translate(0, ""))));
+    xhr.addEventListener("load", () => {
+      if (xhr.status === 401 && token) {
+        clearToken();
+        goToLogin();
+        reject(new ApiError(401, "Session expirée."));
+        return;
+      }
+      let data: { message?: string } = {};
+      try {
+        data = JSON.parse(xhr.responseText || "{}");
+      } catch {
+        // Not JSON (nginx error page): the status says enough
+      }
+      if (xhr.status < 200 || xhr.status >= 300) reject(new ApiError(xhr.status, translate(xhr.status, data.message ?? xhr.statusText)));
+      else resolve(data as T);
+    });
+    xhr.send(body);
+  });
+
 // The signed-in account, asked once per page (the layout and the screen share
 // the answer). Its role decides what /admin shows; the API checks it anyway.
 let me: Promise<import("@/lib/admin/roles").AdminUser> | undefined;

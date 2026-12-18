@@ -341,7 +341,7 @@ export const videoFields: FieldDef[] = [
     label: "La vidéo",
     group: { title: "Votre vidéo" },
     help: "Vidéo de votre téléphone (MP4 ou MOV), 300 Mo max. Seulement vos vidéos, avec l’accord des personnes filmées.",
-    tip: "Choisissez une vidéo de votre téléphone. Elle est raccourcie à 90 secondes, allégée, et le son est gardé : sur le site, elle démarre sans le son, avec un bouton pour l’activer. L’envoi peut prendre une ou deux minutes : gardez la page ouverte.",
+    tip: "Une vidéo de votre téléphone. Elle est raccourcie à 90 secondes et allégée, le son est gardé. Sur le site, elle démarre sans le son, avec un bouton pour l’activer.\nUne barre montre l’avancement de l’envoi : gardez la page ouverte jusqu’au bout.",
   },
   {
     kind: "text",

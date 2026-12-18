@@ -101,6 +101,10 @@ const fallbackSrc = fallbackPhoto ? (await getImage({ src: fallbackPhoto.src, wi
             Retirer la photo
           </button>
           <p class="admin-media__status" data-image-status role="status" />
+          <div class="admin-upload-progress hidden" data-upload-progress>
+            <progress max="100" aria-label="Avancement de l’envoi"></progress>
+            <span class="admin-upload-progress__value" data-upload-percent aria-hidden="true"></span>
+          </div>
         </div>
       </div>
       <AdminField
@@ -142,6 +146,10 @@ const fallbackSrc = fallbackPhoto ? (await getImage({ src: fallbackPhoto.src, wi
             Retirer la vidéo
           </button>
           <p class="admin-media__status" data-video-status role="status" />
+          <div class="admin-upload-progress hidden" data-upload-progress>
+            <progress max="100" aria-label="Avancement de l’envoi"></progress>
+            <span class="admin-upload-progress__value" data-upload-percent aria-hidden="true"></span>
+          </div>
         </div>
       </div>
       {field.help && <p class="admin-help">{field.help}</p>}

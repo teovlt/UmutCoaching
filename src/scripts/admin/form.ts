@@ -1,7 +1,7 @@
 // Fills an /admin form from an API document and reads it back as JSON,
 // following the field list of src/lib/admin/schemas.ts.
 import type { FieldDef } from "@/lib/admin/schemas";
-import { api, errorText } from "./api";
+import { errorText, upload } from "./api";
 
 type Doc = Record<string, unknown>;
 
@@ -28,6 +28,34 @@ const SEPARATOR = " | ";
 /** The checkboxes of a `checks` field (they share its name) */
 const checkboxes = (form: HTMLFormElement, name: string) =>
   [...form.querySelectorAll<HTMLInputElement>(`input[type="checkbox"][name="${name}"]`)];
+
+/**
+ * The progress bar of a photo / video field: `show(0…1)` while the file is
+ * sent, `show(null)` while the API prepares it (moving bar, no percentage),
+ * `hide()` at the end.
+ */
+const progressBar = (box: HTMLElement) => {
+  const wrap = box.querySelector<HTMLElement>("[data-upload-progress]");
+  const bar = wrap?.querySelector("progress");
+  const percent = wrap?.querySelector<HTMLElement>("[data-upload-percent]");
+  return {
+    show(sent: number | null) {
+      if (!wrap || !bar) return;
+      wrap.classList.remove("hidden");
+      if (sent === null) {
+        bar.removeAttribute("value");
+        if (percent) percent.textContent = "";
+      } else {
+        const value = Math.round(sent * 100);
+        bar.value = value;
+        if (percent) percent.textContent = `${value} %`;
+      }
+    },
+    hide() {
+      wrap?.classList.add("hidden");
+    },
+  };
+};
 
 type VideoFile = { url?: string; poster?: string; width?: number; height?: number; audio?: boolean };
 const videoKeys = ["url", "poster", "width", "height", "audio"] as const;
@@ -168,17 +196,23 @@ export const setupImages = (form: HTMLFormElement) => {
     file?.addEventListener("change", async () => {
       const chosen = file.files?.[0];
       if (!chosen) return;
-      say("Envoi de la photo en cours… patientez quelques secondes.");
+      say("Envoi de la photo en cours…");
       const data = new FormData();
       data.append("file", chosen);
+      const progress = progressBar(box);
+      progress.show(0);
       try {
-        const { url } = await api<{ url: string }>("/uploads", { method: "POST", body: data });
+        const { url } = await upload<{ url: string }>("/uploads", data, (sent) => {
+          progress.show(sent);
+          if (sent === null) say("Photo reçue, préparation en cours…");
+        });
         urlInput.value = url;
         showImage(form, name, url);
         say("Photo prête ✓ N’oubliez pas de cliquer sur «\u202fEnregistrer\u202f» en bas.");
       } catch (err) {
         say(`Oups, ça n’a pas marché\u202f: ${errorText(err)}`);
       } finally {
+        progress.hide();
         file.value = "";
       }
     });
@@ -236,17 +270,25 @@ export const setupVideos = (form: HTMLFormElement) => {
         file.value = "";
         return;
       }
-      say(`Envoi et compression en cours (${Math.ceil(chosen.size / (1024 * 1024))} Mo)… Cela peut prendre une ou deux minutes, gardez la page ouverte.`);
+      say(`Envoi de la vidéo en cours (${Math.ceil(chosen.size / (1024 * 1024))} Mo)… Gardez la page ouverte.`);
       // No save while the file is still being prepared
       if (submit) submit.disabled = true;
       const data = new FormData();
       data.append("file", chosen);
+      const progress = progressBar(box);
+      progress.show(0);
       try {
-        set(await api<VideoFile>("/uploads/video", { method: "POST", body: data }));
+        set(
+          await upload<VideoFile>("/uploads/video", data, (sent) => {
+            progress.show(sent);
+            if (sent === null) say("Vidéo reçue, compression en cours… Cela peut prendre une minute, gardez la page ouverte.");
+          }),
+        );
         say("Vidéo prête ✓ N’oubliez pas de cliquer sur «\u202fEnregistrer\u202f» en bas.");
       } catch (err) {
         say(`Oups, ça n’a pas marché\u202f: ${errorText(err)}`);
       } finally {
+        progress.hide();
         file.value = "";
         if (submit) submit.disabled = false;
       }

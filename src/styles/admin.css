@@ -1302,6 +1302,73 @@
   font-weight: 700;
 }
 
+/* Upload progress: percentage while the file is sent, then a moving bar
+   while the API prepares it (no value = indeterminate) */
+.admin-upload-progress {
+  display: flex;
+  width: 100%;
+  max-width: 22rem;
+  align-items: center;
+  gap: 0.75rem;
+}
+.admin-upload-progress progress {
+  flex: 1;
+  min-width: 0;
+  height: 0.75rem;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--color-admin-primary-tint);
+  appearance: none;
+  accent-color: var(--color-admin-primary);
+}
+.admin-upload-progress progress::-webkit-progress-bar {
+  border-radius: var(--radius-full);
+  background: var(--color-admin-primary-tint);
+}
+.admin-upload-progress progress::-webkit-progress-value {
+  border-radius: var(--radius-full);
+  background: var(--color-admin-primary);
+  transition: width var(--duration-fast) linear;
+}
+.admin-upload-progress progress::-moz-progress-bar {
+  border-radius: var(--radius-full);
+  background: var(--color-admin-primary);
+}
+.admin-upload-progress progress:indeterminate {
+  background: linear-gradient(90deg, var(--color-admin-primary-tint) 0 35%, var(--color-admin-primary) 35% 65%, var(--color-admin-primary-tint) 65%)
+    0 0 / 200% 100% var(--color-admin-primary-tint);
+  animation: admin-progress-move 1.2s linear infinite;
+}
+.admin-upload-progress progress:indeterminate::-webkit-progress-bar {
+  background: transparent;
+}
+.admin-upload-progress progress:indeterminate::-moz-progress-bar {
+  background: transparent;
+}
+@keyframes admin-progress-move {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-upload-progress progress:indeterminate {
+    animation: none;
+    background: var(--color-admin-primary);
+    opacity: 0.6;
+  }
+}
+.admin-upload-progress__value {
+  min-width: 3.5ch;
+  font-size: var(--text-small);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
 /* Traductions repliées */
 .admin-translations {
   border: 2px dashed var(--color-admin-primary);
@@ -1464,6 +1531,12 @@
 }
 .admin-tip:not(.admin-field__head *, .admin-media__legend *) .admin-tip__bubble {
   max-width: min(20rem, calc(100vw - 3rem));
+}
+/* In a photo / video box the bubble is placed against the short legend
+   (« La vidéo »): give it its own width, else it is one word per line */
+.admin-media__legend .admin-tip__bubble {
+  width: min(26rem, calc(100vw - 3rem));
+  max-width: none;
 }
 
 .admin-tip:hover > .admin-tip__bubble,
