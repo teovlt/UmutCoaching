@@ -2276,3 +2276,21 @@
   color: var(--color-admin-soft);
   text-align: center;
 }
+
+/* ---------- Transition entre pages --------------------------------------------
+   La transition du site (global.css) fait glisser toute la page. Dans l'admin,
+   le menu latéral et la barre du haut restent fixes : seul le contenu bouge. */
+.admin-sidebar {
+  view-transition-name: admin-sidebar;
+}
+.admin-topbar {
+  view-transition-name: admin-topbar;
+}
+::view-transition-group(admin-sidebar),
+::view-transition-old(admin-sidebar),
+::view-transition-new(admin-sidebar),
+::view-transition-group(admin-topbar),
+::view-transition-old(admin-topbar),
+::view-transition-new(admin-topbar) {
+  animation: none;
+}
