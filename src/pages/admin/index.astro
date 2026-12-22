@@ -27,7 +27,7 @@ const steps = [
     <header class="admin-welcome">
       <div class="admin-welcome__text">
         <p class="admin-welcome__kicker">Votre espace privé</p>
-        <h1 class="admin-welcome__title">Bonjour Umut <span aria-hidden="true">👋</span></h1>
+        <h1 class="admin-welcome__title">Bonjour<span data-greet-name></span> <span aria-hidden="true">👋</span></h1>
         <p class="admin-welcome__lead">
           Bienvenue dans les coulisses de votre site. D’ici, vous changez vous-même vos textes, vos photos, vos vidéos et vos
           services, sans rien installer et sans rien casser.
@@ -160,9 +160,19 @@ const steps = [
 
 <script>
   import { adminIconSvg } from "@/components/admin/icons";
-  import { api, errorText, requireLogin } from "@/scripts/admin/api";
+  import { api, currentUser, errorText, requireLogin } from "@/scripts/admin/api";
 
   requireLogin();
+
+  // Greets the account that is signed in, not always "Umut" (audit E2)
+  currentUser()
+    .then(({ username }) => {
+      const name = document.querySelector<HTMLElement>("[data-greet-name]");
+      if (name && username) name.textContent = ` ${username.charAt(0).toUpperCase()}${username.slice(1)}`;
+    })
+    .catch(() => {
+      // "Bonjour" alone is fine; a 401 already sends back to the login
+    });
 
   type Item = { visible?: boolean; consent?: boolean; hero?: boolean; file?: { url?: string } };
   type Message = { id: string; name: string; goal?: string; message?: string; read: boolean; createdAt: string };

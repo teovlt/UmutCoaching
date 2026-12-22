@@ -20,7 +20,7 @@ const { lang } = Astro.locals;
 const t = ui[lang];
 // Left column on desktop: a small card to ask Umut directly
 const settings = await getSettings(lang);
-const whatsapp = whatsappHref(settings.phone);
+const whatsapp = whatsappHref(settings.phone, t.whatsappText);
 const copy = {
   fr: { title: "Vous ne trouvez pas votre réponse\u202f?", text: "Écrivez-moi, je vous réponds sous 24\u00a0h, avec plaisir.", write: "M'écrire", whatsapp: "WhatsApp" },
   en: { title: "Can't find your answer?", text: "Write to me, I'll gladly reply within 24\u00a0h.", write: "Write to me", whatsapp: "WhatsApp" },
@@ -30,14 +30,13 @@ const copy = {
 
 {faqs.length > 0 && (
   <section class="section" aria-labelledby="faq-title">
-    <div class="container-site grid gap-10 lg:grid-cols-12 lg:gap-8">
+    <div class="container-site flex flex-col gap-4">
+      <SectionLabel label={t.sectionLabels.questions} />
+      <div class="grid gap-10 lg:grid-cols-12 lg:gap-8">
       <div class="flex flex-col gap-8 lg:col-span-4">
-        <div class="flex flex-col gap-4">
-          <SectionLabel label={t.sectionLabels.questions} />
-          <h2 id="faq-title" class="text-h2">
-            {t.faq.title}
-          </h2>
-        </div>
+        <h2 id="faq-title" class="text-h2">
+          {t.faq.title}
+        </h2>
         <aside class="flex flex-col gap-5 border border-line bg-white p-6 lg:sticky lg:top-24">
           <div class="flex items-center gap-4">
             <div class="size-16 shrink-0 overflow-hidden border border-line">
@@ -78,6 +77,7 @@ const copy = {
             <p class="max-w-[62ch] pb-6 whitespace-pre-line text-mesure">{faq.answer}</p>
           </details>
         ))}
+      </div>
       </div>
     </div>
   </section>

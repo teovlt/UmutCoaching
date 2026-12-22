@@ -2,8 +2,8 @@
 // docs/03-design-system.md § Carte comparative (D42): the visible programmes
 // side by side, each with the same list of comparison rows (src/lib/compare.ts):
 // ✓ when the offer includes it (ticked in /admin › Services), a grey dash
-// otherwise. Where a price would sit, the offer's own measure (its duration) in
-// big mono, and its price only once one is entered (D31). The featured programme
+// otherwise. First who it is for (« pour qui », audit C3), then the duration
+// and format as small facts, the price only once one is entered (D31). The featured programme
 // (one at most) gets a graphite frame, the RecommendedTag and the cobalt booking
 // button; the others a secondary button to their page. No photo: the data is
 // the picture. Used on the home page and on /programmes.
@@ -30,16 +30,9 @@ const { lang } = Astro.locals;
 const t = ui[lang];
 const featuredId = programmes.find((p) => p.featured)?.id;
 
-// "45–75 min" → big "45–75" + "min"; "12 semaines" → "12" + "semaines"
-const measure = (duration: string) => {
-  const match = duration.trim().match(/^(\d(?:[\d\s–\-+.,/]*\d)?)\s*(\D.*)?$/);
-  return match ? { big: match[1] ?? "", unit: match[2] ?? "" } : { big: "", unit: duration.trim() };
-};
-
 const cards = programmes.map((p) => ({
   ...p,
   isFeatured: p.id === featuredId,
-  measure: measure(p.duration),
   price: priceText(p, lang),
   rows: compareKeys.map((key) => ({ label: t.programs.compare[key], included: (p.compare ?? []).includes(key) })),
 }));
@@ -53,24 +46,34 @@ const cards = programmes.map((p) => ({
       <li class:list={["programs-card card relative flex flex-col p-6 md:p-8", p.isFeatured && "is-featured"]}>
         {p.isFeatured && <RecommendedTag class="programs-badge bg-white" />}
 
+        <!-- Who it is for comes first: that is what decides (audit C3) -->
         <div class="flex flex-col gap-3">
           <div class="flex items-start justify-between gap-4">
             <Heading class="text-h3">{p.title}</Heading>
             {p.status && <StatusBadge status={p.status} />}
           </div>
-          {p.summary && <p class="text-small text-mesure">{p.summary}</p>}
+          {(p.audience || p.summary) && (
+            <div class="flex flex-col gap-1">
+              {p.audience && <p class="font-mono text-micro text-mesure uppercase">{t.programs.forWho}</p>}
+              <p class="text-small">{p.audience || p.summary}</p>
+            </div>
+          )}
         </div>
 
-        <div class="mt-6 flex flex-col gap-1 border-t border-line pt-6">
-          {(p.measure.big || p.measure.unit) && (
-            <p class="flex flex-wrap items-baseline gap-x-2">
-              {p.measure.big && <span class="whitespace-nowrap font-mono text-data-xl font-bold">{p.measure.big}</span>}
-              {p.measure.unit && <span class="font-mono text-small text-mesure">{p.measure.unit}</span>}
-            </p>
+        <!-- The duration is a fact, not a headline: minutes and weeks don't compare -->
+        <dl class="mt-6 grid grid-cols-2 gap-4 border-t border-line pt-6">
+          {p.duration && (
+            <div class="flex flex-col gap-1">
+              <dt class="font-mono text-micro text-mesure uppercase">{t.programs.duration}</dt>
+              <dd class="font-mono text-small font-bold">{p.duration}</dd>
+            </div>
           )}
-          <p class="font-mono text-label text-mesure uppercase">{t.formats[p.format]}</p>
-          {p.price && <p class="mt-2 font-mono font-bold">{p.price}</p>}
-        </div>
+          <div class="flex flex-col gap-1">
+            <dt class="font-mono text-micro text-mesure uppercase">{t.programs.formatLabel}</dt>
+            <dd class="font-mono text-small font-bold">{t.formats[p.format]}</dd>
+          </div>
+          {p.price && <dd class="col-span-2 font-mono font-bold">{p.price}</dd>}
+        </dl>
 
         <ul class="mt-6 flex flex-col gap-3 border-t border-line pt-6">
           {p.rows.map((row) => (
@@ -131,7 +134,7 @@ const cards = programmes.map((p) => ({
   .programs-card.is-featured {
     outline: 1px solid var(--color-graphite);
   }
-  /* Same rows in every card (title, measure, list, buttons) line up */
+  /* Same rows in every card (title, facts, list, buttons) line up */
   @media (min-width: 64rem) {
     .programs-card {
       display: grid;

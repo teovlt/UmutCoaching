@@ -1,8 +1,13 @@
 ---
-// /reserver — no online calendar for now (D16): steps and direct contacts on
-// the left, the contact form (POST /api/messages) on the right. When Umut sets
-// a booking link in /admin, it shows up as an extra link (no embed, D7).
+// /reserver — no online calendar for now (D16). Audit D2/D3/D5: a compact
+// header with the WhatsApp button (Umut's real channel), the form right under
+// it (POST /api/messages) with the goal as chips and an optional message, a
+// thank-you panel once sent; beside it his photo, the direct contacts and the
+// steps. When Umut sets a booking link in /admin, it shows up as an extra link
+// (no embed, D7).
 import { umut } from "@/data/umut";
+import UmutPicture from "@/components/ui/UmutPicture.astro";
+import { ui } from "@/i18n/ui";
 import SocialLinks from "@/components/ui/SocialLinks.astro";
 import PageHeader from "@/components/sections/PageHeader.astro";
 import Button from "@/components/ui/Button.astro";
@@ -15,15 +20,16 @@ import { whatsappHref } from "@/lib/format";
 import { localePath } from "@/i18n/config";
 
 const { lang } = Astro.locals;
+const t = ui[lang];
 const settings = await getSettings(lang);
 const copy = {
   fr: {
-    title: "Réserver une séance",
+    title: "Demander un rendez-vous",
     description:
-      "Réservez votre première séance de coaching musculation avec umut. : formulaire, WhatsApp, téléphone ou e-mail, réponse sous 24 h.",
+      "Demandez votre première séance de coaching musculation avec umut.\u202f: WhatsApp, formulaire, téléphone ou e-mail, réponse sous 24\u00a0h.",
     label: "réserver",
     heading: "On commence quand vous voulez.",
-    lead: "Écrivez-moi par WhatsApp, téléphone, e-mail ou avec le formulaire : je vous réponds sous 24 h.",
+    lead: "Écrivez-moi sur WhatsApp ou avec le formulaire\u202f: je vous réponds sous 24\u00a0h pour fixer ensemble votre première séance.",
     phone: "Téléphone",
     email: "E-mail",
     steps: [
@@ -44,27 +50,31 @@ const copy = {
     name: "Nom",
     emailHelp: "→ réponse sous 24 h",
     phoneHelp: "Facultatif, pour un rappel ou WhatsApp.",
-    goal: "Objectif",
-    goalPlaceholder: "Choisir (facultatif)",
     message: "Message",
     website: "Site web",
     privacyBefore: "Vos informations servent uniquement à vous répondre. Voir la ",
     privacyLink: "politique de confidentialité",
     send: "Envoyer ma demande",
+    orForm: "ou remplir le formulaire",
+    goalLegend: "Votre objectif",
+    goalHelp: "Facultatif\u202f: un ou deux mots suffisent pour commencer.",
+    successTitle: "Merci, c'est bien reçu\u202f!",
+    successText: "Je vous réponds sous 24\u00a0h, par e-mail ou par téléphone, pour fixer votre première séance. Pour aller plus vite\u202f:",
+    socialsLabel: "réseaux",
+    photoAlt: "Umut",
     noscript: "Le formulaire a besoin de JavaScript. Écrivez directement par WhatsApp, téléphone ou e-mail.",
     msgRequired: "J'ai besoin de cette information pour vous répondre.",
     msgEmail: "Format attendu : nom@exemple.fr",
     msgFailed: "L'envoi n'a pas abouti. Réessayez ou écrivez directement à umut.coachsportif@gmail.com.",
-    msgSent: "Merci, c'est bien reçu ! Je vous réponds sous 24 h.",
     msgSending: "Envoi…",
     msgTooMany: "Trop de messages envoyés. Réessayez plus tard ou écrivez directement par e-mail.",
   },
   en: {
-    title: "Book a session",
-    description: "Book your first strength coaching session with umut.: form, WhatsApp, phone or e-mail, reply within 24 h.",
+    title: "Request a session",
+    description: "Request your first strength coaching session with umut.: WhatsApp, form, phone or e-mail, reply within 24 h.",
     label: "book",
     heading: "Let's start whenever you're ready.",
-    lead: "Write to me by WhatsApp, phone, e-mail or with the form: I reply within 24 h.",
+    lead: "Message me on WhatsApp or use the form: I reply within 24\u00a0h to set up your first session together.",
     phone: "Phone",
     email: "E-mail",
     steps: [
@@ -85,27 +95,31 @@ const copy = {
     name: "Name",
     emailHelp: "→ reply within 24 h",
     phoneHelp: "Optional, for a call back or WhatsApp.",
-    goal: "Goal",
-    goalPlaceholder: "Choose (optional)",
     message: "Message",
     website: "Website",
     privacyBefore: "Your details are only used to reply to you. See the ",
     privacyLink: "privacy policy",
     send: "Send my request",
+    orForm: "or fill in the form",
+    goalLegend: "Your goal",
+    goalHelp: "Optional: a word or two is enough to start.",
+    successTitle: "Thank you, it's received!",
+    successText: "I'll reply within 24\u00a0h, by e-mail or phone, to set up your first session. To go faster:",
+    socialsLabel: "social",
+    photoAlt: "Umut",
     noscript: "The form needs JavaScript. Write directly by WhatsApp, phone or e-mail.",
     msgRequired: "This field is needed to reply to you.",
     msgEmail: "Expected format: name@example.com",
     msgFailed: "Sending failed. Try again or write directly to umut.coachsportif@gmail.com.",
-    msgSent: "Received. I will reply within 24 h.",
     msgSending: "Sending…",
     msgTooMany: "Too many messages sent. Try again later or write directly by e-mail.",
   },
   tr: {
-    title: "Seans ayırt",
-    description: "umut. ile ilk fitness koçluğu seansınızı ayırtın: form, WhatsApp, telefon veya e-posta, 24 saat içinde yanıt.",
+    title: "Randevu isteyin",
+    description: "umut. ile ilk fitness koçluğu seansınızı isteyin: WhatsApp, form, telefon veya e-posta, 24 saat içinde yanıt.",
     label: "rezervasyon",
-    heading: "Seans ayırt.",
-    lead: "WhatsApp, telefon veya e-posta ile · 24 saat içinde yanıt.",
+    heading: "Ne zaman isterseniz başlayalım.",
+    lead: "Bana WhatsApp'tan veya formla yazın: ilk seansınızı birlikte planlamak için 24 saat içinde yanıt veriyorum.",
     phone: "Telefon",
     email: "E-posta",
     steps: [
@@ -126,28 +140,31 @@ const copy = {
     name: "Ad",
     emailHelp: "→ 24 saat içinde yanıt",
     phoneHelp: "İsteğe bağlı, geri arama veya WhatsApp için.",
-    goal: "Hedef",
-    goalPlaceholder: "Seçin (isteğe bağlı)",
     message: "Mesaj",
     website: "Web sitesi",
     privacyBefore: "Bilgileriniz yalnızca size yanıt vermek için kullanılır. Bkz. ",
     privacyLink: "gizlilik politikası",
     send: "Talebimi gönder",
+    orForm: "veya formu doldurun",
+    goalLegend: "Hedefiniz",
+    goalHelp: "İsteğe bağlı: başlamak için bir iki kelime yeterli.",
+    successTitle: "Teşekkürler, mesajınız ulaştı!",
+    successText: "İlk seansınızı planlamak için 24 saat içinde e-posta veya telefonla yanıt veriyorum. Daha hızlısı için:",
+    socialsLabel: "sosyal medya",
+    photoAlt: "Umut",
     noscript: "Form için JavaScript gerekiyor. Doğrudan WhatsApp, telefon veya e-posta ile yazın.",
     msgRequired: "Size yanıt verebilmem için bu alan gerekli.",
     msgEmail: "Beklenen biçim: ad@ornek.com",
     msgFailed: "Gönderilemedi. Tekrar deneyin veya doğrudan umut.coachsportif@gmail.com adresine yazın.",
-    msgSent: "Alındı. 24 saat içinde yanıt veriyorum.",
     msgSending: "Gönderiliyor…",
     msgTooMany: "Çok fazla mesaj gönderildi. Daha sonra tekrar deneyin veya doğrudan e-posta ile yazın.",
   },
 }[lang];
 
 const digits = isPlaceholder(settings.phone) ? "" : settings.phone.replace(/[^\d+]/g, "");
-const whatsapp = whatsappHref(settings.phone);
-// WhatsApp sits with the networks, left of Instagram, not in the direct contacts
-const socials = whatsapp ? [{ label: "WhatsApp", url: whatsapp }, ...settings.socials] : settings.socials;
+const whatsapp = whatsappHref(settings.phone, t.whatsappText);
 const contacts = [
+  whatsapp && { label: t.direct.whatsapp, value: t.direct.write, href: whatsapp, external: true },
   digits && { label: copy.phone, value: settings.phone, href: `tel:${digits}`, external: false },
   !isPlaceholder(settings.email) && { label: copy.email, value: settings.email, href: `mailto:${settings.email}`, external: false },
 ].filter((c): c is { label: string; value: string; href: string; external: boolean } => Boolean(c));
@@ -161,55 +178,24 @@ const goals = copy.goals.map((label, i) => ({ value: frenchGoals[i] ?? label, la
 ---
 
 <BaseLayout title={copy.title} description={copy.description}>
-  <PageHeader index="04" label={copy.label} title={copy.heading} lead={copy.lead} image={umut.dos.src} uploaded={settings.photos.bannerBooking} focus="50% 35%" />
+  <PageHeader index="04" label={copy.label} title={copy.heading} lead={copy.lead}>
+    <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
+      {whatsapp && (
+        <Button variant="dark" href={whatsapp} attrs={{ target: "_blank", rel: "noopener" }}>
+          {t.direct.write}
+          <span aria-hidden="true">&#x2197;&#xFE0E;</span>
+          <span class="sr-only">({t.footer.newTab})</span>
+        </Button>
+      )}
+      <Button variant="ghost" href="#contact">
+        {copy.orForm} ↓
+      </Button>
+    </div>
+  </PageHeader>
 
   <section class="section">
     <div class="container-site grid items-start gap-12 lg:grid-cols-12 lg:gap-8">
-      <div class="flex flex-col gap-12 lg:col-span-5">
-        <div class="flex flex-col gap-6">
-          <SectionLabel label={copy.stepsLabel} as="h2" />
-          <ol data-stagger class="flex flex-col border-t border-graphite">
-            {steps.map((step) => (
-              <li class="flex gap-5 border-b border-line py-5">
-                <span class="font-mono text-label font-bold">{step.index}</span>
-                <div class="flex flex-col gap-1">
-                  <h3 class="font-bold">{step.title}</h3>
-                  <p class="text-small text-mesure">{step.text}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </div>
-
-        <div class="flex flex-col gap-6">
-          <SectionLabel label={copy.directLabel} as="h2" />
-          <ul class="flex flex-col border-t border-graphite">
-            {contacts.map((c) => (
-              <li class="border-b border-line">
-                <a
-                  href={c.href}
-                  class="flex min-h-14 flex-wrap items-center justify-between gap-x-4 py-3 text-graphite no-underline hover:underline"
-                  {...(c.external ? { target: "_blank", rel: "noopener" } : {})}
-                >
-                  <span class="label-mono text-mesure">{c.label}</span>
-                  <span class="font-mono text-small font-bold">{c.value}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-          <SocialLinks socials={socials} withLabel />
-          <p class="font-mono text-label text-mesure">{settings.hours}</p>
-          {settings.bookingUrl && (
-            <div>
-              <Button variant="ghost" href={settings.bookingUrl} attrs={{ target: "_blank", rel: "noopener" }}>
-                {copy.agenda}
-              </Button>
-            </div>
-          )}
-        </div>
-      </div>
-
-      <div id="contact" class="card scroll-mt-24 p-6 sm:p-8 lg:col-span-6 lg:col-start-7">
+      <div id="contact" class="card scroll-mt-24 p-6 sm:p-8 lg:col-span-7">
         <form
           data-contact
           action="/api/messages"
@@ -220,7 +206,6 @@ const goals = copy.goals.map((label, i) => ({ value: frenchGoals[i] ?? label, la
           data-msg-required={copy.msgRequired}
           data-msg-email={copy.msgEmail}
           data-msg-failed={copy.msgFailed}
-          data-msg-sent={copy.msgSent}
           data-msg-sending={copy.msgSending}
           data-msg-too-many={copy.msgTooMany}
         >
@@ -231,11 +216,25 @@ const goals = copy.goals.map((label, i) => ({ value: frenchGoals[i] ?? label, la
             </h2>
             <p class="font-mono text-micro text-mesure">{copy.required}</p>
           </div>
-          <Field label={copy.name} name="name" required autocomplete="name" />
-          <Field label={copy.email} name="email" type="email" required autocomplete="email" help={copy.emailHelp} />
+          <div class="grid gap-6 sm:grid-cols-2">
+            <Field label={copy.name} name="name" required autocomplete="name" />
+            <Field label={copy.email} name="email" type="email" required autocomplete="email" help={copy.emailHelp} />
+          </div>
           <Field label={copy.phone} name="phone" type="tel" autocomplete="tel" help={copy.phoneHelp} />
-          <Field label={copy.goal} name="goal" as="select" placeholder={copy.goalPlaceholder} options={goals} />
-          <Field label={copy.message} name="message" as="textarea" required rows={5} />
+          <!-- The goal as chips: one tap instead of a dropdown (audit D5) -->
+          <fieldset class="flex flex-col gap-3" aria-describedby="goal-help">
+            <legend class="label-mono mb-3">{copy.goalLegend}</legend>
+            <div class="flex flex-wrap gap-2">
+              {goals.map((goal) => (
+                <label class="goal-chip">
+                  <input type="radio" name="goal" value={goal.value} class="sr-only" />
+                  <span>{goal.label}</span>
+                </label>
+              ))}
+            </div>
+            <p id="goal-help" class="font-mono text-micro text-mesure">{copy.goalHelp}</p>
+          </fieldset>
+          <Field label={copy.message} name="message" as="textarea" rows={4} />
           <!-- Honeypot: hidden from people and assistive tech, filled by bots -->
           <div class="hidden" aria-hidden="true">
             <label for="field-website">{copy.website}</label>
@@ -257,10 +256,111 @@ const goals = copy.goals.map((label, i) => ({ value: frenchGoals[i] ?? label, la
             <p class="font-mono text-small text-mesure">{copy.noscript}</p>
           </noscript>
         </form>
+
+        <!-- Shown instead of the form once the message is sent -->
+        <div data-form-success hidden class="flex flex-col gap-5">
+          <h2 class="text-h3" tabindex="-1" data-success-title>{copy.successTitle}</h2>
+          <p class="text-mesure">{copy.successText}</p>
+          {whatsapp && (
+            <div>
+              <Button variant="dark" href={whatsapp} attrs={{ target: "_blank", rel: "noopener" }}>
+                {t.direct.write}
+                <span aria-hidden="true">&#x2197;&#xFE0E;</span>
+                <span class="sr-only">({t.footer.newTab})</span>
+              </Button>
+            </div>
+          )}
+        </div>
       </div>
+
+      <aside class="flex flex-col gap-10 lg:col-span-5">
+        <div class="relative aspect-[3/2] overflow-hidden border border-line">
+          <UmutPicture
+            uploaded={settings.photos.bannerBooking}
+            fallback={umut.bilan}
+            sizes="(min-width: 1024px) 40vw, 100vw"
+            class="absolute inset-0 h-full"
+          />
+        </div>
+
+        <div class="flex flex-col gap-6">
+          <SectionLabel label={copy.directLabel} as="h2" />
+          <ul class="flex flex-col border-t border-graphite">
+            {contacts.map((c) => (
+              <li class="border-b border-line">
+                <a
+                  href={c.href}
+                  class="flex min-h-14 flex-wrap items-center justify-between gap-x-4 py-3 text-graphite no-underline hover:underline"
+                  {...(c.external ? { target: "_blank", rel: "noopener" } : {})}
+                >
+                  <span class="label-mono text-mesure">{c.label}</span>
+                  <span class="font-mono text-small font-bold">
+                    {c.value}
+                    {c.external && <span class="font-sans" aria-hidden="true"> &#x2197;&#xFE0E;</span>}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <SocialLinks socials={settings.socials} withLabel />
+          <p class="font-mono text-label text-mesure">{settings.hours}</p>
+          {settings.bookingUrl && (
+            <div>
+              <Button variant="ghost" href={settings.bookingUrl} attrs={{ target: "_blank", rel: "noopener" }}>
+                {copy.agenda}
+              </Button>
+            </div>
+          )}
+        </div>
+
+        <div class="flex flex-col gap-6">
+          <SectionLabel label={copy.stepsLabel} as="h2" />
+          <ol class="flex flex-col border-t border-graphite">
+            {steps.map((step) => (
+              <li class="flex gap-5 border-b border-line py-5">
+                <span class="font-mono text-label font-bold">{step.index}</span>
+                <div class="flex flex-col gap-1">
+                  <h3 class="font-bold">{step.title}</h3>
+                  <p class="text-small text-mesure">{step.text}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </aside>
     </div>
   </section>
 </BaseLayout>
+
+<style>
+  /* Goal chips: 44 px targets, graphite once chosen, focus ring on the chip */
+  .goal-chip span {
+    display: inline-flex;
+    min-height: var(--tap-min);
+    align-items: center;
+    padding-inline: 1rem;
+    border: var(--border);
+    background: var(--color-white);
+    font-size: var(--text-small);
+    cursor: pointer;
+    transition:
+      background-color var(--duration-fast) ease,
+      border-color var(--duration-fast) ease,
+      color var(--duration-fast) ease;
+  }
+  .goal-chip:hover span {
+    border-color: var(--color-graphite);
+  }
+  .goal-chip input:checked + span {
+    border-color: var(--color-graphite);
+    background: var(--color-graphite);
+    color: var(--color-white);
+  }
+  .goal-chip input:focus-visible + span {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-offset);
+  }
+</style>
 
 <script>
   // Contact form: field checks with the microcopy of docs/04-contenu.md, then
@@ -297,14 +397,13 @@ const goals = copy.goals.map((label, i) => ({ value: frenchGoals[i] ?? label, la
   };
 
   // Messages in the page's language, from the form's data-msg-* attributes
-  type Messages = { required: string; email: string; failed: string; sent: string; sending: string; tooMany: string };
+  type Messages = { required: string; email: string; failed: string; sending: string; tooMany: string };
   const messagesOf = (form: HTMLFormElement): Messages => {
     const d = form.dataset;
     return {
       required: d.msgRequired ?? "",
       email: d.msgEmail ?? "",
       failed: d.msgFailed ?? "",
-      sent: d.msgSent ?? "",
       sending: d.msgSending ?? "",
       tooMany: d.msgTooMany ?? "",
     };
@@ -322,7 +421,7 @@ const goals = copy.goals.map((label, i) => ({ value: frenchGoals[i] ?? label, la
   for (const form of document.querySelectorAll<HTMLFormElement>("form[data-contact]")) {
     const status = form.querySelector<HTMLElement>("[data-form-status]") as HTMLElement;
     const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]') as HTMLButtonElement;
-    const controls = [...form.querySelectorAll<Control>("input:not([name=website]), textarea, select")];
+    const controls = [...form.querySelectorAll<Control>("input:not([name=website]):not([type=radio]), textarea, select")];
     const msg = messagesOf(form);
 
     // Re-check a field once it has been flagged, as the user corrects it
@@ -353,8 +452,14 @@ const goals = copy.goals.map((label, i) => ({ value: frenchGoals[i] ?? label, la
           throw new Error(res.status === 429 ? msg.tooMany : msg.failed);
         }
         form.reset();
-        status.className = "font-mono text-small font-bold text-success";
-        status.textContent = msg.sent;
+        status.textContent = "";
+        // Thank-you panel in place of the form, focus moved to its title
+        const success = form.parentElement?.querySelector<HTMLElement>("[data-form-success]");
+        if (success) {
+          form.hidden = true;
+          success.hidden = false;
+          success.querySelector<HTMLElement>("[data-success-title]")?.focus();
+        }
       } catch (err) {
         status.className = "font-mono text-small text-danger";
         // A TypeError is a network failure: no message worth showing

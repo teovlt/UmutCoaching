@@ -42,7 +42,8 @@ const isGhost = variant === "ghost";
 const showArrow = icon === "arrow" || size === "icon";
 
 const base = isGhost
-  ? "group inline-flex min-h-11 items-center font-mono font-bold text-cobalt-500 no-underline decoration-1 underline-offset-4 hover:text-cobalt-500 hover:underline on-dark:text-cobalt-400 on-dark:hover:text-cobalt-300"
+  ? // Graphite at rest, cobalt only on hover (audit B1: the cobalt stays rare)
+    "group inline-flex min-h-11 items-center font-mono font-bold text-graphite no-underline decoration-1 underline-offset-4 hover:text-cobalt-500 hover:underline on-dark:text-white on-dark:hover:text-cobalt-300"
   : "group inline-flex items-center justify-center gap-2.5 rounded-none font-bold no-underline transition-colors duration-120 ease-labo";
 
 const sizes: Record<Size, string> = {

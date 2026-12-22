@@ -2039,6 +2039,11 @@
    marges et cartes d'un coup. Les cibles tactiles gardent 44 px (--tap-min, en px). */
 .admin-html {
   font-size: var(--admin-root-size);
+  /* Plancher de lisibilité (audit A5/E1) : sur la base de 14 px, les labels
+     (12 → 10,5 px) et les micro-textes (11 → 9,6 px) passent sous 12 px.
+     Ils remontent à 0,875rem = 12,25 px, comme sur le site. */
+  --text-label: var(--admin-text-min);
+  --text-micro: var(--admin-text-min);
 }
 .admin-main {
   padding: clamp(1rem, 0.5rem + 2vw, 2rem);

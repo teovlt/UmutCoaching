@@ -11,7 +11,7 @@ import ProgrammePhoto from "@/components/ui/ProgrammePhoto.astro";
 import SectionLabel from "@/components/ui/SectionLabel.astro";
 import SquareList from "@/components/ui/SquareList.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import { getFaqs, getProgramme, getSettings } from "@/lib/api";
+import { getFaqs, getProgramme, getProgrammes, getSettings } from "@/lib/api";
 import { priceText, pricingConditions } from "@/lib/format";
 import { localePath } from "@/i18n/config";
 import { ui } from "@/i18n/ui";
@@ -19,8 +19,15 @@ import { ui } from "@/i18n/ui";
 const slug = Astro.params.slug ?? "";
 const { lang } = Astro.locals;
 const t = ui[lang];
-const [programme, faqs, settings] = await Promise.all([getProgramme(slug, lang), getFaqs(slug, lang), getSettings(lang)]);
+const [programme, faqs, settings, programmes] = await Promise.all([
+  getProgramme(slug, lang),
+  getFaqs(slug, lang),
+  getSettings(lang),
+  getProgrammes(lang),
+]);
 if (!programme) return Astro.rewrite(localePath(lang, "/404"));
+// The other visible offers, to compare without going back (audit C3)
+const others = programmes.filter((other) => other.slug !== programme.slug && other.visible);
 const copy = {
   fr: {
     audience: "Pour qui",
@@ -35,6 +42,7 @@ const copy = {
     steps: "Déroulé.",
     priceLabel: "conditions",
     priceTitle: "Conditions.",
+    others: "les autres services",
   },
   en: {
     audience: "Who it's for",
@@ -49,6 +57,7 @@ const copy = {
     steps: "How it works.",
     priceLabel: "terms",
     priceTitle: "Terms.",
+    others: "the other services",
   },
   tr: {
     audience: "Kimler için",
@@ -63,6 +72,7 @@ const copy = {
     steps: "Süreç.",
     priceLabel: "koşullar",
     priceTitle: "Koşullar.",
+    others: "diğer hizmetler",
   },
 }[lang];
 
@@ -156,11 +166,7 @@ const jsonLd = {
         <h2 id="tarif-title" class="text-h2">
           {copy.priceTitle}
         </h2>
-        <ul class="flex flex-col gap-2 font-mono text-label text-mesure">
-          {pricingConditions(settings).map((condition) => (
-            <li>{condition}</li>
-          ))}
-        </ul>
+        <SquareList items={pricingConditions(settings)} class="gap-y-2 text-small text-mesure" />
       </div>
       {/* The price card only once Umut sets a price in /admin (D31) */}
       {priceText(p, lang) && (
@@ -172,5 +178,27 @@ const jsonLd = {
   </section>
 
   <Faq faqs={faqs} />
+
+  {others.length > 0 && (
+    <nav class="border-t border-line" aria-label={copy.others}>
+      <div class="container-site flex flex-col gap-4 py-10">
+        <p class="label-mono text-mesure">{copy.others}</p>
+        <ul class="grid border-t border-graphite sm:grid-cols-2">
+          {others.map((other) => (
+            <li class="border-b border-line">
+              <a
+                href={localePath(lang, `/programmes/${other.slug}`)}
+                class="flex min-h-14 items-center justify-between gap-4 py-4 pr-4 font-bold text-graphite no-underline hover:underline"
+              >
+                <span>{other.title}</span>
+                <span class="font-mono text-small text-mesure">{other.duration} →</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </nav>
+  )}
+
   <CtaBand />
 </BaseLayout>

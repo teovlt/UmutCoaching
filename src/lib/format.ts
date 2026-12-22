@@ -40,9 +40,16 @@ export const pricingConditions = (s: { pricingTerms: string[]; legal: Pick<Legal
   ...(isPlaceholder(s.legal.vat) ? [] : [s.legal.vat]),
 ];
 
-/** WhatsApp link for a French phone number ("06 31…" → "https://wa.me/33631…"), or undefined */
-export const whatsappHref = (phone: string): string | undefined => {
+/** WhatsApp link for a French phone number ("06 31…" → "https://wa.me/33631…"), or undefined.
+ *  With `text`, the chat opens with that message already typed (audit D3). */
+export const whatsappHref = (phone: string, text?: string): string | undefined => {
   if (isPlaceholder(phone)) return undefined;
   const digits = phone.replace(/[^\d+]/g, "").replace(/^\+/, "").replace(/^0/, "33");
-  return digits ? `https://wa.me/${digits}` : undefined;
+  if (!digits) return undefined;
+  return text ? `https://wa.me/${digits}?text=${encodeURIComponent(text)}` : `https://wa.me/${digits}`;
 };
+
+/** Non-breaking hyphen before a French inverted pronoun, so a title never
+ *  breaks as « Pourquoi suis- / je… » ("suis-je", "peut-on", "dit-il"…) */
+export const keepHyphens = (text: string): string =>
+  text.replace(/-(?=(?:t-)?(?:je|tu|il|elle|on|nous|vous|ils|elles|ce)\b)/gi, "\u2011");

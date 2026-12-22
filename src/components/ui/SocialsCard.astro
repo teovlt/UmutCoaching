@@ -123,19 +123,19 @@ const curve = "M 0 236 C 200 236, 300 200, 420 176 S 720 130, 840 96 S 1080 44, 
     transform: translateY(-50%);
   }
   /* Drawn once the box comes into view (motion only) */
-  :global(.motion) .socials-curve-line {
+  :global(.reveal) .socials-curve-line {
     stroke-dasharray: 1;
     stroke-dashoffset: 1;
     transition: stroke-dashoffset 1.2s var(--ease-labo) 0.2s;
   }
-  :global(.motion) .socials-curve-end {
+  :global(.reveal) .socials-curve-end {
     opacity: 0;
     transition: opacity var(--duration-base) var(--ease-labo) 1.3s;
   }
-  :global(.motion .is-in) .socials-curve-line {
+  :global(.reveal .is-in) .socials-curve-line {
     stroke-dashoffset: 0;
   }
-  :global(.motion .is-in) .socials-curve-end {
+  :global(.reveal .is-in) .socials-curve-end {
     opacity: 1;
   }
 

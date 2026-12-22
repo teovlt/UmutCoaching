@@ -18,7 +18,7 @@ const { photos } = settings;
 const conditions = pricingConditions(settings);
 const copy = {
   fr: {
-    title: "Programmes",
+    title: "Services",
     description:
       "Les offres de coaching umut. : coaching individuel en salle et coaching en ligne, chacune avec un bilan de départ et un programme ajusté chaque semaine.",
     heading: "Trouvez la formule qui vous convient.",
@@ -26,7 +26,7 @@ const copy = {
     offers: "Offres",
   },
   en: {
-    title: "Programmes",
+    title: "Services",
     description:
       "umut. coaching offers: one-to-one coaching at the gym and online coaching, each with a starting assessment and a programme adjusted every week.",
     heading: "Find the option that suits you.",
@@ -34,7 +34,7 @@ const copy = {
     offers: "Offers",
   },
   tr: {
-    title: "Programlar",
+    title: "Hizmetler",
     description:
       "umut. koçluk teklifleri: salonda birebir koçluk ve online koçluk; her biri başlangıç değerlendirmesi ve her hafta güncellenen bir programla.",
     heading: "Size uyan formülü bulun.",
@@ -46,7 +46,7 @@ const t = ui[lang];
 ---
 
 <BaseLayout title={copy.title} description={copy.description}>
-  <PageHeader index="01" label={t.sectionLabels.programmes} title={copy.heading} lead={copy.lead} image={umut.miroir.src} uploaded={photos.bannerServices} focus="50% 40%" />
+  <PageHeader index="01" label={t.sectionLabels.programmes} title={copy.heading} lead={copy.lead} image={umut.seance.src} uploaded={photos.bannerServices} focus="50% 40%" />
 
   <section class="section" aria-label={copy.offers}>
     <div class="container-site flex flex-col gap-10">

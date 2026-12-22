@@ -9,7 +9,6 @@ import CtaBand from "@/components/sections/CtaBand.astro";
 import PageHeader from "@/components/sections/PageHeader.astro";
 import Button from "@/components/ui/Button.astro";
 import SectionLabel from "@/components/ui/SectionLabel.astro";
-import Specimen from "@/components/ui/Specimen.astro";
 import SquareList from "@/components/ui/SquareList.astro";
 import Tag from "@/components/ui/Tag.astro";
 import { umut } from "@/data/umut";
@@ -101,7 +100,7 @@ const copy = {
     forLevel: "Vous débutez complètement ou vous vous entraînez déjà un peu : on part de là où vous en êtes, sans jugement.",
     forGoals: "Vos objectifs",
     goals: ["perte de poids", "prise de poids", "prise de muscle", "force", "posture"],
-    seePrograms: "voir les programmes",
+    seePrograms: "voir les services",
   },
   en: {
     title: "Method",
@@ -169,7 +168,7 @@ const copy = {
     forLevel: "You're a complete beginner or you already train a little: we start from where you are, no judgement.",
     forGoals: "Your goals",
     goals: ["weight loss", "weight gain", "muscle gain", "strength", "posture"],
-    seePrograms: "see the programmes",
+    seePrograms: "see the services",
   },
   tr: {
     title: "Yöntem",
@@ -237,7 +236,7 @@ const copy = {
     forLevel: "Tamamen yeni başlıyorsanız ya da biraz antrenman yapıyorsanız: yargılamadan, olduğunuz yerden başlıyoruz.",
     forGoals: "Hedefleriniz",
     goals: ["kilo verme", "kilo alma", "kas kazanımı", "kuvvet", "duruş"],
-    seePrograms: "programları gör",
+    seePrograms: "hizmetleri gör",
   },
 }[lang];
 
@@ -272,7 +271,8 @@ const sheetFull = await getImage({ src: sheetImage, width: sheetImage.width, for
             {copy.journeyTitle}
           </h2>
         </div>
-        <Specimen caption={copy.journeyPhoto} class="hidden sm:flex sm:max-w-sm lg:max-w-none">
+        <!-- Plain photo: the "specimen" frame is kept for Umut's portrait only (audit B3) -->
+        <figure class="hidden flex-col gap-3 sm:flex sm:max-w-sm lg:max-w-none">
           <UmutPicture
             uploaded={photos.methode}
             fallback={umut.souleve}
@@ -280,7 +280,8 @@ const sheetFull = await getImage({ src: sheetImage, width: sheetImage.width, for
             loading="eager"
             class="border border-line object-[60%_55%]"
           />
-        </Specimen>
+          <figcaption class="font-mono text-micro text-mesure uppercase">{copy.journeyPhoto}</figcaption>
+        </figure>
       </div>
       <ol data-stagger class="flex flex-col border-t border-graphite lg:col-span-6 lg:col-start-7">
         {steps.map((step) => (

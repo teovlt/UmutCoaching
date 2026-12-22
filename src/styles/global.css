@@ -153,23 +153,24 @@
    de BaseLayout, et seulement sans prefers-reduced-motion : sans JavaScript,
    ou avec le mouvement réduit, tout est visible et immobile. */
 @layer components {
-  /* -- Apparition au scroll : chaque bloc d'une section monte et se redresse
-     (bascule en X), les éléments d'une liste [data-stagger] en cascade. ----- */
-  .motion main :is(section, header) > .container-site > *,
-  .motion main section.container-site > *,
-  .motion [data-stagger] > * {
+  /* -- Apparition au scroll : chaque bloc d'une section monte de quelques px
+     en fondu, les éléments d'une liste [data-stagger] en cascade. Armé par
+     motion.ts (classe .reveal) une fois ce qui est déjà à l'écran marqué
+     .is-in : sans JS, rien n'est jamais masqué (audit A2, B2). ----------- */
+  .reveal main :is(section, header) > .container-site > *,
+  .reveal main section.container-site > *,
+  .reveal [data-stagger] > * {
     opacity: 0;
-    transform: perspective(var(--perspective)) translate3d(0, var(--reveal-y), 0) rotateX(var(--reveal-tilt));
-    transform-origin: 50% 100%;
+    transform: translate3d(0, var(--reveal-y), 0);
     transition:
       opacity var(--duration-reveal) var(--ease-labo),
       transform var(--duration-reveal) var(--ease-labo);
     transition-delay: calc(var(--i, 0) * var(--stagger));
   }
-  .motion main :is(section, header) > .container-site > .is-in,
-  .motion main section.container-site > .is-in,
-  .motion .is-in[data-stagger] > *,
-  .motion .is-in [data-stagger] > * {
+  .reveal main :is(section, header) > .container-site > .is-in,
+  .reveal main section.container-site > .is-in,
+  .reveal .is-in[data-stagger] > *,
+  .reveal .is-in [data-stagger] > * {
     opacity: 1;
     transform: none;
   }
@@ -187,31 +188,31 @@
     --i: 4;
   }
   /* Une liste attend que son bloc soit arrivé : elle commence juste après */
-  .motion .is-in [data-stagger] > :nth-child(1),
-  .motion .is-in[data-stagger] > :nth-child(1) {
+  .reveal .is-in [data-stagger] > :nth-child(1),
+  .reveal .is-in[data-stagger] > :nth-child(1) {
     transition-delay: var(--stagger);
   }
-  .motion .is-in [data-stagger] > :nth-child(2),
-  .motion .is-in[data-stagger] > :nth-child(2) {
+  .reveal .is-in [data-stagger] > :nth-child(2),
+  .reveal .is-in[data-stagger] > :nth-child(2) {
     transition-delay: calc(2 * var(--stagger));
   }
-  .motion .is-in [data-stagger] > :nth-child(3),
-  .motion .is-in[data-stagger] > :nth-child(3) {
+  .reveal .is-in [data-stagger] > :nth-child(3),
+  .reveal .is-in[data-stagger] > :nth-child(3) {
     transition-delay: calc(3 * var(--stagger));
   }
-  .motion .is-in [data-stagger] > :nth-child(n + 4),
-  .motion .is-in[data-stagger] > :nth-child(n + 4) {
+  .reveal .is-in [data-stagger] > :nth-child(n + 4),
+  .reveal .is-in[data-stagger] > :nth-child(n + 4) {
     transition-delay: calc(4 * var(--stagger));
   }
 
   /* Le filet de « 01 / méthode ——— » se trace quand son bloc arrive */
-  .motion .section-label::after {
+  .reveal .section-label::after {
     transform: scaleX(0);
     transform-origin: left;
     transition: transform var(--duration-reveal) var(--ease-labo) calc(var(--i, 0) * var(--stagger) + 2 * var(--stagger));
   }
-  .motion .is-in .section-label::after,
-  .motion .section-label.is-in::after {
+  .reveal .is-in .section-label::after,
+  .reveal .section-label.is-in::after {
     transform: scaleX(1);
   }
 
@@ -263,14 +264,14 @@
     transform: translate3d(var(--specimen-offset), var(--specimen-offset), var(--specimen-depth));
     pointer-events: none;
   }
-  .motion .specimen-frame {
+  .reveal .specimen-frame {
     transition: transform var(--duration-reveal) var(--ease-labo) calc(3 * var(--stagger));
   }
   /* Avant son arrivée, le cadre est collé à la photo, puis il recule */
-  .motion .specimen-frame {
+  .reveal .specimen-frame {
     transform: translate3d(0, 0, 0);
   }
-  .motion .is-in .specimen-frame {
+  .reveal .is-in .specimen-frame {
     transform: translate3d(var(--specimen-offset), var(--specimen-offset), var(--specimen-depth));
   }
 
@@ -286,6 +287,7 @@
      .motion, s'arrête au survol, au focus ou avec le bouton ; sinon bande
      que l'on fait défiler à la main. -- */
   .photo-strip-viewport {
+    position: relative;
     overflow-x: auto;
     scrollbar-width: none;
   }
@@ -355,95 +357,6 @@
   }
   [data-sound] .video-sound [data-icon="sound"] {
     display: block;
-  }
-
-  /* -- Haltère filaire du bandeau final : des boîtes en filets (barre et
-     disques carrés), qui tourne lentement autour de son axe vertical. Les
-     dimensions d'une boîte (--w, --h, --d, --x) sont des fractions de
-     --dumbbell-size, posées en style par WireDumbbell.astro. -- */
-  .wire-dumbbell {
-    width: var(--dumbbell-size);
-    height: calc(var(--dumbbell-size) * 0.6);
-    perspective: var(--perspective);
-  }
-  .wire-dumbbell-body {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    transform-style: preserve-3d;
-    transform: rotateX(-18deg) rotateY(-28deg);
-  }
-  .motion .wire-dumbbell-body {
-    animation: dumbbell-turn 24s linear infinite;
-  }
-  .wire-box {
-    --bw: calc(var(--w) * var(--dumbbell-size));
-    --bh: calc(var(--h) * var(--dumbbell-size));
-    --bd: calc(var(--d) * var(--dumbbell-size));
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform-style: preserve-3d;
-    transform: translateX(calc(var(--x) * var(--dumbbell-size)));
-  }
-  .wire-box-face {
-    position: absolute;
-    border: 1px solid var(--color-muted);
-  }
-  /* Faces avant / arrière : longueur × hauteur */
-  .wire-box-face:nth-child(-n + 2) {
-    width: var(--bw);
-    height: var(--bh);
-    margin: calc(var(--bh) / -2) 0 0 calc(var(--bw) / -2);
-  }
-  .wire-box-face:nth-child(1) {
-    transform: translateZ(calc(var(--bd) / 2));
-  }
-  .wire-box-face:nth-child(2) {
-    transform: rotateY(180deg) translateZ(calc(var(--bd) / 2));
-  }
-  /* Faces des bouts : profondeur × hauteur */
-  .wire-box-face:nth-child(3),
-  .wire-box-face:nth-child(4) {
-    width: var(--bd);
-    height: var(--bh);
-    margin: calc(var(--bh) / -2) 0 0 calc(var(--bd) / -2);
-  }
-  .wire-box-face:nth-child(3) {
-    transform: rotateY(90deg) translateZ(calc(var(--bw) / 2));
-  }
-  .wire-box-face:nth-child(4) {
-    transform: rotateY(-90deg) translateZ(calc(var(--bw) / 2));
-  }
-  /* Dessus / dessous : longueur × profondeur */
-  .wire-box-face:nth-child(5),
-  .wire-box-face:nth-child(6) {
-    width: var(--bw);
-    height: var(--bd);
-    margin: calc(var(--bd) / -2) 0 0 calc(var(--bw) / -2);
-  }
-  .wire-box-face:nth-child(5) {
-    transform: rotateX(90deg) translateZ(calc(var(--bh) / 2));
-  }
-  .wire-box-face:nth-child(6) {
-    transform: rotateX(-90deg) translateZ(calc(var(--bh) / 2));
-  }
-  /* Le point « . » de umut. sur la poignée : trois carrés croisés, visible
-     sous tous les angles */
-  .wire-dumbbell-dot {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 0.625rem;
-    height: 0.625rem;
-    margin: -0.3125rem;
-    background: var(--color-cobalt-400);
-  }
-  .wire-dumbbell-dot:nth-last-child(2) {
-    transform: rotateY(90deg);
-  }
-  .wire-dumbbell-dot:nth-last-child(1) {
-    transform: rotateX(90deg);
   }
 
   /* -- Menu mobile : le volet graphite descend, le filet du haut se trace en
@@ -564,14 +477,6 @@
     transform: perspective(var(--perspective)) rotateX(-30deg);
   }
 }
-@keyframes dumbbell-turn {
-  from {
-    transform: rotateX(-18deg) rotateY(-28deg);
-  }
-  to {
-    transform: rotateX(-18deg) rotateY(332deg);
-  }
-}
 
 /* -- Transition entre pages (navigation native, sans JavaScript) : l'en-tête
    reste en place, le contenu glisse. ---------------------------------------- */
@@ -621,30 +526,21 @@ body > header {
     font-size: min(var(--text-display), 9svh);
   }
 }
-/* Écran peu haut : on retire les phrases d'accompagnement des chiffres
-   et on raccourcit la citation, le titre et les boutons restent visibles */
-@media (min-width: 64rem) and (max-height: 66rem) {
+/* Écran peu haut : on retire les phrases d'accompagnement des chiffres ; le
+   titre, les boutons et l'avis restent entiers (on ne coupe jamais un avis) */
+@media (min-width: 64rem) and (max-height: 50rem) {
   .hero-fact-text {
     display: none;
-  }
-  .hero-quote {
-    -webkit-line-clamp: 2;
-  }
-}
-/* Écran très peu haut (portable 720 px) : on garde l'essentiel du hero */
-@media (min-width: 64rem) and (max-height: 50rem) {
-  .hero-bars,
-  .hero-reply {
-    display: none;
-  }
-  .hero-quote {
-    -webkit-line-clamp: 1;
   }
 }
 
 /* Carrousel des avis (D37) : défilement natif avec aimantation, sans librairie.
    1 carte et un bout de la suivante sur mobile, 2 sur tablette, 3 sur ordinateur. */
 .carousel {
+  /* Containing block of the absolutely positioned screen-reader texts inside
+     the cards (Stars' "Note : 5 sur 5"): without it they escape the scroller
+     and widen the page to 621 px on a 360 px phone, cutting the mobile menu */
+  position: relative;
   display: grid;
   grid-auto-columns: 85%;
   grid-auto-flow: column;
@@ -771,126 +667,12 @@ body > header {
   color: var(--color-graphite);
 }
 
-/* Écran de chargement (D37) : caché par défaut, montré seulement quand le
-   script de BaseLayout ajoute .is-loading (première page de la visite) */
-.loader {
-  display: none;
-}
-.is-loading .loader {
-  position: fixed;
-  z-index: 100;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  background: var(--color-labo);
-  transition: transform 0.7s var(--ease-labo);
-}
-.is-loading body {
-  overflow: hidden;
-}
-.loader-out .loader {
-  transform: translateY(-100%);
-}
-/* Les mots du titre attendent la fin du chargement pour entrer */
-.is-loading:not(.loader-out) .hero-word {
-  animation-play-state: paused;
-}
-.loader__inner {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1rem;
-}
-.loader__symbol {
-  width: 4.5rem;
-  height: 4.5rem;
-  stroke-width: 8;
-}
-.loader__brackets,
-.loader__curve {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-}
-.loader__brackets {
-  stroke: var(--color-graphite);
-  animation: loader-draw 0.5s var(--ease-labo) forwards;
-}
-.loader__curve {
-  stroke: var(--color-cobalt-500);
-  stroke-linejoin: round;
-  animation: loader-draw 0.5s var(--ease-labo) 0.35s forwards;
-}
-.loader__word {
-  font-size: var(--text-h2);
-  font-weight: 700;
-  letter-spacing: -0.04em;
-  line-height: 1;
-  animation: loader-in 0.5s var(--ease-labo) 0.3s both;
-}
-.loader__tagline {
-  color: var(--color-mesure);
-  font-family: var(--font-mono);
-  font-size: var(--text-label);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  animation: loader-in 0.5s var(--ease-labo) 0.45s both;
-}
-.loader__bar {
-  display: block;
-  width: 10rem;
-  height: 1px;
-  margin-top: 0.5rem;
-  background: var(--color-line);
-}
-.loader__bar span {
-  display: block;
-  height: 100%;
-  background: var(--color-cobalt-500);
-  transform: scaleX(0);
-  transform-origin: left;
-  animation: loader-bar 0.9s var(--ease-labo) forwards;
-}
-@keyframes loader-draw {
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-@keyframes loader-in {
-  from {
-    opacity: 0;
-    transform: translateY(0.5rem);
-  }
-}
-@keyframes loader-bar {
-  to {
-    transform: scaleX(1);
-  }
-}
-
-/* Bannière sombre des pages internes (D37) : photo en noir et blanc, voile
-   graphite plus dense à gauche et en bas, là où est le texte (contraste AA) */
-.page-banner {
-  background: var(--color-graphite);
-}
-.page-banner__photo {
-  filter: grayscale(1) contrast(1.05);
-}
-.page-banner::before {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  background:
-    linear-gradient(to top, var(--color-graphite) 0%, transparent 70%),
-    linear-gradient(to right, var(--color-graphite) 10%, color-mix(in srgb, var(--color-graphite) 55%, transparent) 60%, color-mix(in srgb, var(--color-graphite) 35%, transparent));
-  content: "";
-}
-
 /* Hero (D38) : bouton « Qui suis-je ? » posé en haut à droite de la photo,
-   qui déborde du cadre vers la marge de la page */
+   dans son cadre (audit B8 : rien ne sort de la grille) */
 .hero-about {
   position: absolute;
-  top: 1.5rem;
-  right: -0.75rem;
+  top: 1rem;
+  right: 1rem;
   z-index: 1;
   display: inline-flex;
   min-height: var(--tap-min);
@@ -920,7 +702,7 @@ body > header {
 }
 @media (min-width: 64rem) {
   .hero-about {
-    top: 2rem;
-    right: -1.25rem;
+    top: 1.5rem;
+    right: 1.5rem;
   }
 }

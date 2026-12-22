@@ -3,8 +3,9 @@
 // rule, no shadow. Desktop (≥ 1024): symbol + wordmark on the left; on the
 // right the links (Space Grotesk, cobalt bar under the active one), the
 // language switcher, dark CTA with a cobalt dot (the solid cobalt is kept for
-// the page's main CTA). Below 1024: wordmark, language switcher and the square
-// menu button opening MobileMenu.
+// the page's main CTA). Below 1024: wordmark, language switcher, a short dark
+// booking button (always one tap away, audit D4) and the square menu button
+// opening MobileMenu.
 import SymbolSmall from "@/assets/brand/umut-symbol-small.svg";
 import Button from "@/components/ui/Button.astro";
 import { bookingHref, isActive, mainNav } from "@/data/navigation";
@@ -56,6 +57,12 @@ const t = ui[lang];
       <div class="hidden lg:block">
         <Button variant="dark" dot href={localePath(lang, bookingHref)} class="whitespace-nowrap">
           {t.booking}
+        </Button>
+      </div>
+      <!-- Below 1024 px, the booking button stays one tap away on every screen (audit D4) -->
+      <div class="lg:hidden">
+        <Button variant="dark" size="sm" href={localePath(lang, bookingHref)} class="whitespace-nowrap">
+          {t.bookingShort}
         </Button>
       </div>
       <MobileMenu />

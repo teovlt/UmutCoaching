@@ -175,7 +175,8 @@ export const mountCollection = (root: HTMLElement) => {
         hidden ? "eye" : "eyeOff",
       );
       toggle.addEventListener("click", () => toggleVisible(item));
-      const edit = textButton("Modifier", `Modifier «\u202f${title}\u202f»`, "pencil", "primary");
+      // Secondary: a column of blue buttons drowned the real primary action, « Ajouter » (audit E3)
+      const edit = textButton("Modifier", `Modifier «\u202f${title}\u202f»`, "pencil");
       edit.addEventListener("click", () => openEditor(item, edit));
       const remove = textButton("Supprimer", `Supprimer «\u202f${title}\u202f»`, "trash", "danger-soft");
       remove.addEventListener("click", () => removeItem(item, title));

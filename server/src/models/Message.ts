@@ -8,7 +8,8 @@ const messageSchema = new Schema(
     email: { type: String, required: true, trim: true, lowercase: true, maxlength: 200, match: /^[^\s@]+@[^\s@]+\.[^\s@]+$/ },
     phone: { type: String, default: "", trim: true, maxlength: 40 },
     goal: { type: String, default: "", trim: true, maxlength: 120 },
-    message: { type: String, required: true, trim: true, maxlength: 5000 },
+    // Optional since the form asks for a goal first (audit D5)
+    message: { type: String, default: "", trim: true, maxlength: 5000 },
     read: { type: Boolean, default: false },
   },
   { timestamps: true, toJSON },

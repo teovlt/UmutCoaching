@@ -14,6 +14,9 @@ import WordmarkDark from "@/assets/brand/umut-wordmark-dark.svg";
 import WordmarkMono from "@/assets/brand/umut-wordmark-mono.svg";
 import Wordmark from "@/assets/brand/umut-wordmark.svg";
 
+// Developer reference only: not served on the live site (audit A6)
+if (!import.meta.env.DEV) return Astro.rewrite("/404");
+
 // Class names are written out in full so Tailwind finds them
 const cobalt = [
   { name: "cobalt-50", hex: "#EEF2FD", swatch: "bg-cobalt-50" },

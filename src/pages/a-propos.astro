@@ -148,16 +148,14 @@ const facts = [
       <ul data-stagger class="grid gap-x-8 gap-y-10 sm:grid-cols-3">
         {umutGallery.map((photo) => (
           <li>
-            <Specimen>
-              <Image
-                src={photo.src}
-                alt={photo.alt[lang]}
-                widths={[400, 640, 900]}
-                sizes="(min-width: 640px) 33vw, 100vw"
-                loading="lazy"
-                class="aspect-[4/5] w-full border border-line object-cover"
-              />
-            </Specimen>
+            <Image
+              src={photo.src}
+              alt={photo.alt[lang]}
+              widths={[400, 640, 900]}
+              sizes="(min-width: 640px) 33vw, 100vw"
+              loading="lazy"
+              class="aspect-[4/5] w-full border border-line object-cover"
+            />
           </li>
         ))}
       </ul>

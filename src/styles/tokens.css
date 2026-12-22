@@ -142,7 +142,7 @@
 /* Tokens non-Tailwind (utilisés en CSS natif) */
 :root {
   --gutter: clamp(1.25rem, 0.6rem + 2.8vw, 4rem); /* 20 → 64 px : marge latérale */
-  --section-y: clamp(4rem, 2.8rem + 5vw, 8rem); /* 64 → 128 px : rythme vertical */
+  --section-y: clamp(3.5rem, 2.5rem + 4vw, 6rem); /* 56 → 96 px : rythme vertical (audit D6 : page plus courte) */
   --header-h: 4.75rem; /* 76 px desktop */
   --header-h-mobile: 4rem; /* 64 px mobile */
   --border: 1px solid var(--color-line);
@@ -158,14 +158,13 @@
   --duration-page: 380ms; /* transition entre deux pages               */
   --stagger: 50ms; /* décalage entre éléments d'une même liste  */
   --perspective: 62.5rem; /* 1000 px : profondeur des scènes 3D        */
-  --reveal-y: 1.5rem; /* 24 px : montée d'un bloc qui apparaît     */
-  --reveal-tilt: 8deg; /* bascule d'un bloc qui apparaît (rotateX)  */
+  --reveal-y: 0.75rem; /* 12 px : montée d'un bloc qui apparaît (fondu, sans bascule) */
   --tilt-lift: 1.25rem; /* 20 px : avancée en Z d'une carte survolée */
   --specimen-offset: 1.25rem; /* 20 px : cadre décalé derrière une photo   */
   --specimen-depth: -2rem; /* profondeur du cadre derrière une photo    */
-  --dumbbell-size: 15rem; /* 240 px : haltère filaire du bandeau final */
   --duration-menu: 520ms; /* ouverture du menu mobile (volet)         */
   --duration-menu-out: 280ms; /* fermeture du menu mobile                 */
   --tap-min: 44px;
   --admin-root-size: 87.5%; /* 14 px : base des rem de /admin, plus compacte (D46) */
+  --admin-text-min: 0.875rem; /* 12,25 px sur la base de 14 px : plus petit texte de /admin (audit E1) */
 }

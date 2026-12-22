@@ -1,7 +1,10 @@
 // Scroll reveals and pointer tilt (docs/03-design-system.md §8). The CSS in
 // global.css does the animating; this only flags what entered the viewport
 // and feeds the pointer position to [data-tilt] elements. Runs only when the
-// inline script in BaseLayout armed the page (no reduced motion).
+// inline script in BaseLayout armed the page (no reduced motion). The reveals
+// hide nothing before this script: it first marks what is already on screen,
+// then arms the hiding CSS (class "reveal"), so a slow script never leaves a
+// blank page (audit A2).
 
 declare global {
   interface Window {
@@ -20,6 +23,11 @@ const reveal = () => {
     for (const el of targets) el.classList.add("is-in");
     return;
   }
+  // What is on screen (or above it) is shown at once, without animation
+  for (const el of targets) {
+    if (el.getBoundingClientRect().top < window.innerHeight) el.classList.add("is-in");
+  }
+  document.documentElement.classList.add("reveal");
   const observer = new IntersectionObserver(
     (entries) => {
       for (const entry of entries) {
@@ -34,7 +42,7 @@ const reveal = () => {
     // phone it is already there (or nearly) when it scrolls in
     { rootMargin: "0px 0px 25% 0px" },
   );
-  for (const el of targets) observer.observe(el);
+  for (const el of targets) if (!el.classList.contains("is-in")) observer.observe(el);
 };
 
 const tilt = () => {

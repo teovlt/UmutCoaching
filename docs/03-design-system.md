@@ -98,7 +98,7 @@ Props : `variant: 'primary' | 'dark' | 'secondary' | 'ghost'`, `size: 'md' | 'sm
 | primary | `bg-cobalt-500 text-white` | `bg-cobalt-600` | `bg-cobalt-700` | `border-dashed border-muted text-disabled bg-transparent` |
 | dark | `bg-graphite text-white` | `bg-ink` | `bg-ink` + `translate-y-px` | idem |
 | secondary | `bg-white border border-graphite text-graphite` | `bg-graphite text-white` | | idem |
-| ghost (lien tertiaire) | `font-mono font-bold text-cobalt-500` rendu `[ en savoir plus ]` | soulignement 1 px | | — |
+| ghost (lien tertiaire) | `font-mono font-bold text-graphite` rendu `[ en savoir plus ]` (blanc sur graphite), cobalt au survol seulement (D47) | soulignement 1 px | | — |
 - Hauteurs : md **52 px** (`h-13`, padding x 24), sm **44 px** (mono 13), icon **52×52**.
 - Texte : Grotesk 700 16 px. Flèche `→` SVG 18 px, translate-x 2 px au hover (200 ms).
 - Variante `dark` + pastille : CTA du header desktop (`<span>` 8 px rond `cobalt-400` avant le texte).
@@ -137,11 +137,15 @@ Retirée (D42) : remplacée par la carte comparative `ui/CompareCards.astro` sur
 Comme ProgramCard, prix en `text-data-xl`. `featured` : bordure graphite + tag `Recommandé` (carré cobalt) — **une seule** par grille.
 
 ### Carte comparative `ui/CompareCards.astro` (accueil et `/programmes`, D42)
-`.card` `p-6 md:p-8`, pas de photo. De haut en bas, séparés par des filets `line` : H3 + StatusBadge, résumé ;
-durée en `font-mono text-data-xl` + unité `text-small text-mesure`, format en label mono ; liste de critères
+`.card` `p-6 md:p-8`, pas de photo. De haut en bas, séparés par des filets `line` : H3 + StatusBadge, « pour qui »
+(label mono + champ `audience`, à défaut le résumé) ; durée et format côte à côte en `font-mono text-small` gras sous
+leur label (D47 : des minutes et des semaines ne se comparent pas en gros chiffres) ; liste de critères
 (coche SVG graphite 16 px = inclus, tiret 1 px `muted` + texte `mesure` = non inclus, avec « Inclus : / Non inclus : »
 en `sr-only`) ; bouton pleine largeur en bas. Offre mise en avant : bordure + outline graphite (2 px), `RecommendedTag`
 fond blanc à cheval sur le bord haut, bouton `primary` (le seul cobalt de la section) + lien ghost ; autres : `secondary`.
+
+### Section Méthode de l'accueil `sections/Method.astro` (D48)
+Grille 5 / 7 colonnes. Gauche : liste bordée (filet haut graphite, filets `line`), numéro `font-mono text-data` 700, moment en label mono `mesure`, titre `text-h3`, texte `mesure`. Droite : fiche bordée graphite sur fond blanc, en-tête « fiche de suivi » + « exemple · valeurs fictives » en mono, tableau `text-small` (semaines et chiffres en mono `tabular-nums`, semaine de décharge en italique `mesure`), carré 7 px devant chaque semaine, ligne d'évolution sous un filet graphite (gain en `cobalt-500`, mini-courbe cobalt 2 px). Survol d'une étape ou d'une semaine : les autres lignes à 35 % d'opacité, la phase en `cobalt-50` avec numéro, titre et carré en `cobalt-500`.
 
 ### RecommendedTag `ui/RecommendedTag.astro`
 Tag `Recommandé` (bordure graphite, mono 11 MAJ, carré 7 px `cobalt-500`) : PricingCard et tableau de /tarifs. Une seule offre recommandée par page.
@@ -150,13 +154,13 @@ Tag `Recommandé` (bordure graphite, mono 11 MAJ, carré 7 px `cobalt-500`) : Pr
 Liste à puces carrées 7 px : `tone="cobalt"` pour « Ce qui est inclus » d'une offre, `graphite` ailleurs.
 
 ### PageHeader `sections/PageHeader.astro`
-En-tête des pages internes, fond blanc + filet bas : SectionLabel (numéro de la navigation, absent sur les pages légales), H1 `text-h1`, chapeau `text-lead text-mesure`, slot (méta, CTA).
+En-tête des pages internes, **un seul gabarit** (D47) : fond blanc + filet bas, SectionLabel pleine largeur (numéro de la navigation, absent sur les pages légales), H1 `text-h1` (traits d'union de « pouvez-vous » insécables : `keepHyphens`), chapeau `text-lead text-mesure`, slot (méta, CTA). Photo facultative (`image`, ou `uploaded` depuis `/admin`) **en couleur** à droite sur 5 colonnes, 4:3 sur ordinateur, 3:2 dessous.
 
 ### Avis `sections/Results.astro` (D32)
 Carte blanche `.card`, grand guillemet « en `line`, citation `text-lead`, filet puis initiales sur carré graphite (ou photo 48 px), nom 700 et contexte mono MAJ `mesure`. Métrique éventuelle `cobalt-500` mono (`−8 kg · 16 sem.`). Gabarits « exemple » en dev uniquement.
 
 ### Hero `sections/Hero.astro` (D33)
-Grille « bento » de cases à angles droits, `gap-3`, 4 colonnes dès 1024 px : case titre blanche bordée (`line`) et grand portrait (2 colonnes chacun) ; dessous, case « avis client » `cobalt-50` bordée (label `cobalt-500`, icône guillemets, citation `text-h3`, filet au-dessus du nom) et 2 cases chiffres avec icône (cobalt-500 texte blanc · graphite label `cobalt-400`). Le portrait remplit sa case sans en fixer la hauteur : c'est la case titre qui la donne. Exception assumée à « jamais de grand aplat cobalt » : une case chiffre cobalt de la taille d'une vignette (demande du client, plus de couleur).
+Grille « bento » de cases à angles droits, `gap-3`, 4 colonnes dès 1024 px : case titre blanche bordée (`line`) et grand portrait (2 colonnes chacun, le portrait en premier sur mobile) ; un seul `h1` = les trois mots (« Ajuster. » en cobalt) + « Coach musculation, en salle et en ligne. » en `text-h3` ; deux actions (primary + ghost). Dessous, case blanche bordée : un vrai avis (label `mesure`, guillemets `line`, citation entière) ou, sans avis, « en bref » (qualification + langues + zone, jamais un faux avis) ; puis 2 cases chiffres avec icône (graphite label `cobalt-400` · blanche bordée label `mesure`), sans lien. Plus de case cobalt (D47, retour sur D33 à valider avec Umut).
 
 ### Icon `ui/Icon.astro` (D33)
 Icônes au trait dessinées pour le site : grille 24, trait 2 px, extrémités carrées et angles vifs (`stroke-linecap="square"`, `miter`), couleur `currentColor`, taille `size-6` par défaut. Toujours décoratives (`aria-hidden`) et à côté d'un texte qui dit la même chose. Jeu : `calendar`, `message`, `user`, `globe`, `chart`, `quote`, et pour les étapes de la méthode `measure`, `adjust`, `progress` (D41). Dans le hero, l'icône d'un chiffre suit son unité (sem. → calendrier, h → message…), elle reste juste si Umut modifie ses chiffres.
@@ -166,12 +170,6 @@ Boutons carrés 44 px, filet 1 px graphite (ou `line-dark` sur graphite), pictog
 
 ### Carrousel des avis (D37)
 Défilement horizontal natif avec aimantation (`scroll-snap`), 85 % de largeur par carte sur mobile, 2 sur tablette, 3 sur ordinateur. Flèches carrées 44 px et compteur mono `02 / 04`, masqués quand tout tient. Pas de défilement automatique.
-
-### Bannière de page `PageHeader image` (D37)
-Photo en noir et blanc, voile graphite dégradé (plus dense à gauche et en bas, sous le texte), titre blanc, label en `cobalt-400`. Photo décorative (`alt=""`).
-
-### Écran de chargement `layout/Loader.astro` (D37)
-Fond `labo`, le symbole se dessine (crochets graphite puis courbe cobalt), mot-symbole, devise en mono, barre cobalt 1 px qui se remplit, puis le volet remonte. Première page de la visite seulement ; jamais avec `prefers-reduced-motion` ni sans JS.
 
 ### Stars `ui/Stars.astro` (D35)
 5 étoiles pleines 20 px : obtenues en `star` (#F5B400, token réservé aux étoiles), les autres en `line`. Décoratives : la note est aussi donnée en texte pour les lecteurs d'écran (« Note : 4 sur 5 »). Rien n'est affiché sans note : jamais de score par défaut.
@@ -186,7 +184,10 @@ Bande photo : hauteur fluide 14 → 22 rem, défilement `transform` 70 s, pause 
 `<details>` natif, filets entre items, question Grotesk 700 19, icône `+` qui pivote à 45°, réponse `text-body text-mesure`.
 
 ### CtaBand
-Section `.on-dark` : section-label, H2 blanc, CTA primary cobalt + ghost blanc.
+Section `.on-dark` : section-label pleine largeur, H2 blanc, CTA primary cobalt + ghost blanc ; à droite le « contact direct » (WhatsApp, téléphone, e-mail : lignes 56 px, label mono `muted`, valeur mono blanche, `cobalt-300` au survol). Plus d'haltère 3D (D47).
+
+### SectionLabel : toujours sur sa propre ligne
+Le label d'une section occupe toute la largeur du conteneur (`basis-full` dans un en-tête flex, ou au-dessus de la grille), pour que tous les filets aient la même longueur (D47).
 
 ### Header / MobileMenu / Footer
 Voir `02-architecture.md` § Header. Footer `.on-dark`, 4 colonnes desktop, filets `line-dark`.
@@ -217,18 +218,18 @@ Code : `src/styles/global.css` (fin du fichier), `src/lib/motion.ts`, tokens « 
 - Durées : 120 ms (hover couleur, suivi du pointeur), 200 ms (transform), 450 ms (retour d'inclinaison, zoom photo),
   450 ms (apparition, déclenchée un quart d'écran avant que le bloc arrive : rien ne reste blanc en scrollant vite sur mobile), 380 ms (changement de page), 1,2 s (tracé de courbe). Décalage de cascade `--stagger` 50 ms (au plus 4 crans).
 - Courbe unique : `--ease-labo`. Pas de parallax au scroll, pas de scroll-jacking, pas de lib d'animation.
-- **Apparition au scroll** : chaque bloc enfant direct d'un `.container-site` de section monte et se redresse
-  (`translateY --reveal-y` + `rotateX --reveal-tilt`, perspective `--perspective`), une seule fois. Les listes marquées
-  `data-stagger` (cartes, étapes, galerie) arrivent ensuite en cascade. Le filet des `SectionLabel` se trace.
+- **Apparition au scroll** : chaque bloc enfant direct d'un `.container-site` de section monte de 12 px en fondu
+  (`translateY --reveal-y`, plus de bascule 3D, D47), une seule fois. Les listes marquées `data-stagger` (cartes,
+  étapes, galerie) arrivent ensuite en cascade. Le filet des `SectionLabel` se trace. Le masquage est armé par
+  `motion.ts` (classe `reveal` sur `<html>`) **après** avoir marqué ce qui est déjà à l'écran : sans JS ou avec un
+  script lent, rien n'est jamais caché.
 - **Hero** : les trois mots du H1 basculent depuis l'arrière l'un après l'autre (animation signature de l'accueil).
 - **Inclinaison 3D** `data-tilt` : **photo du hero uniquement** (`<Specimen tilt>`), suit le pointeur (7° max) et avance
   en Z au survol (`--tilt-lift`). Les cartes ne s'inclinent plus (un prix ne doit pas bouger, D26) ; leur photo zoome
   légèrement au survol (`.tilt-zoom`). Souris uniquement, rien au tactile.
 - **Spécimen** `ui/Specimen.astro` : photo posée dans une scène 3D, cadre graphite 1 px flottant derrière elle en
-  profondeur (`--specimen-offset`, `--specimen-depth`), légende mono « fig. 01 — … » (hero, portrait, étapes de /methode ; pas sur la galerie de /a-propos, D26).
-- **Haltère filaire** `ui/WireDumbbell.astro` (remplace le cube, 16/12/2026) : barre et disques carrés en boîtes 3D à
-  filets `muted`, qui tournent lentement autour de l'axe vertical dans le `CtaBand` (≥ 1024 px), le point cobalt-400
-  de « umut. » sur la poignée. Taille : `--dumbbell-size`. Décoratif (`aria-hidden`).
+  profondeur (`--specimen-offset`, `--specimen-depth`), légende mono « fig. 01 — … » (portrait de l'accueil et de /a-propos seulement, D47).
+- **Pas d'écran de chargement ni d'haltère 3D** (retirés, D47) : le premier écran s'affiche tout de suite.
 - **Menu mobile** : le volet graphite descend depuis le haut (`--duration-menu`), son filet bas se trace en
   `cobalt-400`, la croix tourne en place, les liens basculent en 3D (`rotateY`) l'un après l'autre, puis le
   sélecteur de langue et le CTA montent ; à la fermeture (bouton ou Échap) tout remonte (`--duration-menu-out`).

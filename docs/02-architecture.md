@@ -48,8 +48,8 @@ version `/de/`, espace client.
 - Desktop (≥ 1024) : barre 76 px, fond blanc, filet bas 1 px `line`. Logo symbole + wordmark à gauche.
   Liens regroupés à droite avec la langue et le CTA, séparés par un filet (D37) : Space Grotesk 500, sans numéro (D32),
   barre graphite 2 px au survol, lien actif en `cobalt-500` avec barre cobalt.
-  CTA « Réserver une séance » **graphite** avec pastille ronde `cobalt-400` (pour laisser le cobalt plein au CTA du hero).
-- Mobile (< 1024) : barre 64 px, wordmark + bouton menu carré 44 px bordé.
+  CTA « Demander un rendez-vous » **graphite** avec pastille ronde `cobalt-400` (pour laisser le cobalt plein au CTA du hero).
+- Mobile (< 1024) : barre 64 px, wordmark, langue, bouton court `dark` « RDV » (la prise de contact à un geste, D47) + bouton menu carré 44 px bordé.
   Menu ouvert = **plein écran graphite**, liens 26 px Bold (actif en `cobalt-400`),
   sélecteur de langue (3 drapeaux) puis CTA cobalt plein en bas. Échap ferme, focus piégé, `body` non scrollable.
   Le volet descend, les liens basculent en 3D l'un après l'autre, tout remonte à la fermeture (design system §8).
@@ -61,10 +61,10 @@ version `/de/`, espace client.
 
 | # | Section | Contenu | Fond |
 |---|---|---|---|
-| 00 | **Hero** (D33) | Grille « bento ». Case titre : label `Umut Paçal · coach musculation · FR / TR / EN`, H1 « Mesurer. Ajuster. Progresser. » (« Ajuster. » en cobalt), chapeau avec la zone, CTA cobalt + `[ voir les services ]`. À côté : grand portrait, avec le bouton « Qui suis-je ? » vers `/a-propos` en haut à droite, qui déborde du cadre (D38). Dessous : case **avis client** (1er témoignage réel de l'API ; en `pnpm dev` sans avis, un gabarit « exemple » ; en ligne sans avis, une phrase sur le coaching, jamais de faux avis) et **2 chiffres** avec icône (`/admin` › Infos du site, sinon 12 sem. et 24 h). | labo |
+| 00 | **Hero** (D33) | Grille « bento ». Case titre : label `Umut Paçal · coach musculation · FR / TR / EN`, H1 « Mesurer. Ajuster. Progresser. » (« Ajuster. » en cobalt) suivi, dans le même H1, de « Coach musculation, en salle et en ligne. », chapeau avec la zone, CTA cobalt + `[ voir les services ]`. À côté : grand portrait, avec le bouton « Qui suis-je ? » vers `/a-propos` en haut à droite, qui déborde du cadre (D38). Dessous : case **avis client** (1er témoignage réel de l'API ; en `pnpm dev` sans avis, un gabarit « exemple » ; en ligne sans avis, une case « en bref » : qualification, langues, zone, jamais de faux avis) et **2 chiffres** avec icône (`/admin` › Infos du site, sinon 12 sem. et 24 h). | labo |
 | ~~01~~ | ~~Bandeau chiffres~~ | Intégré au bas du hero (D32). | — |
 | 02 | **Services** | « Cartes comparatives » (D42) : les offres côte à côte, même liste de critères dans chaque carte (✓ inclus / tiret gris), cochés dans `/admin` › Services. À la place du prix, la durée en gros chiffre mono (prix seulement s'il est saisi, D31). L'offre « mise en avant » : cadre graphite, `RecommendedTag`, bouton cobalt « Réserver une séance » ; les autres : bouton secondaire vers leur page. Pas de photo. Conditions dessous. | labo |
-| 03 | **Méthode** | « La courbe » (D41) : la courbe du logo se dessine, un petit carré par étape avec sa semaine S01 / S04 / S12 ; dessous Mesurer / Ajuster / Progresser avec leur icône à côté du titre, sans numéro. Survoler une partie de la courbe met son étape en cobalt (et inversement) ; par défaut la dernière. Lien vers `/methode`. Mobile : courbe masquée. Placée après les services (D42). | labo |
+| 03 | **Méthode** | « La fiche » (D48, remplace la courbe de D41) : à gauche les 3 étapes numérotées 01 / 02 / 03 (Mesurer · séance 1 · S01, Ajuster · chaque semaine · S02 → S11, Progresser · semaine 12 · S12) ; à droite un extrait de la fiche de suivi de `/methode` redessiné aux couleurs du site (5 semaines, squat, poids, ressenti, note du coach, ligne d'évolution avec mini-courbe cobalt), **valeurs fictives annoncées** au-dessus du tableau. Survoler une étape allume ses semaines (et inversement), en CSS seul. Lien vers `/methode`. Mobile : poids et ressenti masqués. Placée après les services (D42). | labo |
 | 03c | **Bande photo** | Titre léger « galerie » (D38). Ses photos à la salle, de bord à bord, défilement lent (pause au survol / bouton, statique si mouvement réduit) (D32). | blanc |
 | 04 | **Avis** | Témoignages réels (consentement écrit), cartes blanches. Sans avis : section absente du site ; en `pnpm dev`, 3 gabarits marqués « exemple » (D32). | blanc |
 | ~~02b~~ | ~~Une semaine type~~ | Retirée (D32) : ne collait plus aux 3 services. | — |
@@ -87,10 +87,12 @@ Hero (titre, pour qui, format, durée) → « Ce qui est inclus » (liste à puc
 Retirée (D31) : redirection 301 vers `/programmes`. Si Umut saisit un jour un prix dans `/admin`, il s'affiche sur la carte et la page du service.
 
 ### /reserver
-Colonne gauche : étapes « 1. Choisir un créneau 2. Bilan offert/payant 3. Démarrage ».
-Colonne droite : widget agenda (Cal.com ou Calendly, voir décisions) chargé **au clic** (façade)
-pour ne pas plomber la perf et ne pas déposer de cookies tiers sans action. Fallback : formulaire
-(nom, e-mail, téléphone, objectif `<select>`, message) + mention RGPD.
+Pas d'agenda en ligne pour l'instant (D16) ; un lien s'affiche si Umut en renseigne un (D7). Depuis D47 :
+en-tête court sans photo avec le bouton « Écrire sur WhatsApp » (message prérempli) et un lien vers le formulaire ;
+dessous, à gauche, le formulaire (nom, e-mail, téléphone facultatif, **objectif en puces radio**, message
+**facultatif**) + mention RGPD, remplacé après l'envoi par un panneau de remerciement (focus sur son titre, bouton
+WhatsApp) ; à droite, la photo `bannerBooking` (sinon `bilan`), le contact direct (WhatsApp, téléphone, e-mail),
+les réseaux, les horaires et les 3 étapes.
 
 ## Modèle de contenu (MongoDB via l'API — voir D2/D9 dans `05-decisions.md`)
 

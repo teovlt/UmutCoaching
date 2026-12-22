@@ -1,5 +1,4 @@
 ---
-import Loader from "@/components/layout/Loader.astro";
 import "@/styles/global.css";
 import Footer from "@/components/layout/Footer.astro";
 import Header from "@/components/layout/Header.astro";
@@ -57,39 +56,15 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, "\\u003c") : un
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta name="generator" content={Astro.generator} />
     {jsonLdText && <script type="application/ld+json" set:html={jsonLdText} />}
-    {/* Arms the animations (docs/03-design-system.md §8) before the first
-       paint, so nothing flashes. Not with reduced motion. If the motion
-       script never runs, everything is shown again after 2.5 s. */}
+    {/* Arms the CSS animations (docs/03-design-system.md §8) before the first
+       paint, not with reduced motion. It hides nothing: the scroll reveals are
+       armed later by motion.ts (class "reveal"), once what is already on
+       screen is marked as shown (audit A2). No loading screen (audit B2). */}
     <script is:inline>
-      (() => {
-        if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-        const root = document.documentElement;
-        root.classList.add("motion");
-        // Loading screen (Loader.astro, D37): first page of the visit only
-        try {
-          if (!sessionStorage.getItem("umut-intro")) {
-            sessionStorage.setItem("umut-intro", "1");
-            root.classList.add("is-loading");
-            const start = performance.now();
-            const done = () => {
-              if (!root.classList.contains("is-loading") || root.classList.contains("loader-out")) return;
-              root.classList.add("loader-out");
-              setTimeout(() => root.classList.remove("is-loading", "loader-out"), 700);
-            };
-            addEventListener("load", () => setTimeout(done, Math.max(0, 900 - (performance.now() - start))));
-            setTimeout(done, 2200);
-          }
-        } catch {
-          /* storage blocked: no loading screen */
-        }
-        setTimeout(() => {
-          if (!window.__motion) root.classList.remove("motion");
-        }, 2500);
-      })();
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("motion");
     </script>
   </head>
   <body>
-    <Loader />
     <a
       href="#contenu"
       class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-graphite focus:px-4 focus:py-3 focus:text-white"

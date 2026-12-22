@@ -1,9 +1,13 @@
 ---
 // docs/03-design-system.md §6 CtaBand: graphite band closing every page.
 // The solid cobalt button is fine here: white text on cobalt-500 is 6.6:1.
+// On the right, the direct contacts (WhatsApp, phone, e-mail) instead of a
+// decoration (audit B9): the quickest way to reach Umut, one tap away.
 import Button from "@/components/ui/Button.astro";
 import SectionLabel from "@/components/ui/SectionLabel.astro";
-import WireDumbbell from "@/components/ui/WireDumbbell.astro";
+import { isPlaceholder } from "@/data/site";
+import { getSettings } from "@/lib/api";
+import { whatsappHref } from "@/lib/format";
 import { localePath } from "@/i18n/config";
 import { ui } from "@/i18n/ui";
 
@@ -14,24 +18,54 @@ interface Props {
 const { lang } = Astro.locals;
 const t = ui[lang];
 const { title = t.cta.title } = Astro.props;
+const settings = await getSettings(lang);
+const whatsapp = whatsappHref(settings.phone, t.whatsappText);
+const contacts = [
+  whatsapp && { label: t.direct.whatsapp, value: t.direct.write, href: whatsapp, external: true },
+  !isPlaceholder(settings.phone) && { label: t.direct.phone, value: settings.phone, href: `tel:${settings.phone.replace(/[^+\d]/g, "")}`, external: false },
+  !isPlaceholder(settings.email) && { label: t.direct.email, value: settings.email, href: `mailto:${settings.email}`, external: false },
+].filter((c): c is { label: string; value: string; href: string; external: boolean } => Boolean(c));
 ---
 
 <section class="on-dark section" aria-labelledby="cta-title">
-  <div class="container-site grid items-center gap-8 lg:grid-cols-12">
-    <div class="flex flex-col gap-8 lg:col-span-8">
-      <SectionLabel label={t.sectionLabels.nextStep} />
-      <h2 id="cta-title" class="max-w-[22ch] text-h2">
-        {title}
-      </h2>
-      <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
-        <Button href={localePath(lang, "/reserver")} icon="arrow">
-          {t.booking}
-        </Button>
-        <Button variant="ghost" href={`${localePath(lang, "/reserver")}#contact`}>
-          {t.cta.ask}
-        </Button>
+  <div class="container-site flex flex-col gap-8">
+    <SectionLabel label={t.sectionLabels.nextStep} />
+    <div class="grid items-end gap-10 lg:grid-cols-12 lg:gap-8">
+      <div class="flex flex-col gap-8 lg:col-span-7">
+        <h2 id="cta-title" class="max-w-[22ch] text-h2">
+          {title}
+        </h2>
+        <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
+          <Button href={localePath(lang, "/reserver")} icon="arrow">
+            {t.booking}
+          </Button>
+          <Button variant="ghost" href={`${localePath(lang, "/reserver")}#contact`}>
+            {t.cta.ask}
+          </Button>
+        </div>
       </div>
+      {contacts.length > 0 && (
+        <div class="flex flex-col gap-3 lg:col-span-5">
+          <p class="label-mono text-muted">{t.direct.label}</p>
+          <ul class="flex flex-col border-t border-line-dark">
+            {contacts.map((c) => (
+              <li class="border-b border-line-dark">
+                <a
+                  href={c.href}
+                  class="flex min-h-14 flex-wrap items-center justify-between gap-x-4 py-3 text-white no-underline hover:text-cobalt-300"
+                  {...(c.external ? { target: "_blank", rel: "noopener" } : {})}
+                >
+                  <span class="label-mono text-muted">{c.label}</span>
+                  <span class="font-mono text-small font-bold">
+                    {c.value}
+                    {c.external && <span class="font-sans" aria-hidden="true"> &#x2197;&#xFE0E;</span>}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </div>
-    <WireDumbbell class="hidden justify-self-center lg:col-span-4 lg:col-start-9 lg:block" />
   </div>
 </section>

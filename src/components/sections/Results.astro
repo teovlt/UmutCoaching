@@ -66,13 +66,12 @@ const initials = (name: string) =>
 {reviews.length > 0 && (
   <section id="avis" class="section border-y border-line bg-white" aria-labelledby="resultats-title" data-carousel>
     <div class="container-site flex flex-col gap-12">
-      <div class="flex flex-wrap items-end justify-between gap-6">
-        <div class="flex flex-col gap-4">
-          <SectionLabel label={t.sectionLabels.resultats} />
-          <h2 id="resultats-title" class="text-h2">
+      <!-- Label on its own full-width row: its rule always spans the container (audit B5) -->
+      <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+        <SectionLabel label={t.sectionLabels.resultats} class="basis-full" />
+        <h2 id="resultats-title" class="text-h2">
             {t.results.title}
           </h2>
-        </div>
         <!-- Light carousel (D37): native scroll with snap, the buttons only scroll it -->
         <div class="flex items-center gap-3" data-carousel-nav hidden>
           <span class="font-mono text-label text-mesure tabular-nums" aria-hidden="true" data-carousel-count></span>

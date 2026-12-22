@@ -1,221 +1,233 @@
 ---
 // docs/02-architecture.md § Accueil 02, texts from docs/04-contenu.md (Méthode).
-// « La courbe » (D41): the logo's rising curve crosses the section and draws
-// itself once in view; each step is a small square on it with its week, the
-// icons sit next to the titles. Hovering part of the curve lights up its step
-// in cobalt (and hovering a step lights up its square); by default the last
-// one. Below 768 px the curve is hidden. Without JavaScript or with reduced motion,
-// everything is simply shown.
+// « La fiche » (D48, replaces the curve of D41): the three steps on the left,
+// and on the right an excerpt of the tracking sheet shown on /methode (D39),
+// redrawn in the site's style: five weeks out of twelve, each tagged with the
+// step it belongs to (01 measure, 02 adjust, 03 progress). Hovering a step
+// lights up its weeks, and hovering a week lights up its step (CSS :has, no
+// JavaScript). The values are those of the sheet on /methode: made up, and
+// said so above the table.
 import Button from "@/components/ui/Button.astro";
-import Icon, { type IconName } from "@/components/ui/Icon.astro";
 import SectionLabel from "@/components/ui/SectionLabel.astro";
-import { localePath } from "@/i18n/config";
+import { languages, localePath } from "@/i18n/config";
 import { ui } from "@/i18n/ui";
 
 const { lang } = Astro.locals;
 const t = ui[lang];
 const copy = {
-  fr: { week: "S", span: "semaine 01 → semaine 12" },
-  en: { week: "W", span: "week 01 → week 12" },
-  tr: { week: "H", span: "hafta 01 → hafta 12" },
+  fr: {
+    when: ["séance 1 · S01", "chaque semaine · S02 → S11", "semaine 12 · S12"],
+    sheet: "fiche de suivi",
+    fictive: "exemple · valeurs fictives",
+    caption: "Extrait d'une fiche de suivi d'exemple, valeurs fictives",
+    head: { week: "sem.", squat: "squat", weight: "poids", feel: "ressenti", note: "note du coach" },
+    unit: { kg: "kg", reps: "×" },
+    total: "S01 → S12",
+    notes: ["Bilan de départ", "+2,5 kg au squat", "Semaine de décharge", "Fatigue : on garde les charges", "Bilan : on fixe la suite"],
+  },
+  en: {
+    when: ["session 1 · W01", "every week · W02 → W11", "week 12 · W12"],
+    sheet: "tracking sheet",
+    fictive: "example · made-up values",
+    caption: "Excerpt of an example tracking sheet, made-up values",
+    head: { week: "wk", squat: "squat", weight: "weight", feel: "feel", note: "coach's note" },
+    unit: { kg: "kg", reps: "×" },
+    total: "W01 → W12",
+    notes: ["Starting check-in", "+2.5 kg on squat", "Deload week", "Tired: keeping the weights", "Review: planning what's next"],
+  },
+  tr: {
+    when: ["1. seans · H01", "her hafta · H02 → H11", "12. hafta · H12"],
+    sheet: "takip tablosu",
+    fictive: "örnek · temsili değerler",
+    caption: "Örnek bir takip tablosundan alıntı, temsili değerler",
+    head: { week: "hf.", squat: "squat", weight: "kilo", feel: "his", note: "koçun notu" },
+    unit: { kg: "kg", reps: "×" },
+    total: "H01 → H12",
+    notes: ["Başlangıç değerlendirmesi", "Squat'ta +2,5 kg", "Deload haftası", "Yorgunluk: ağırlıklar aynı", "Değerlendirme: devamı planlanıyor"],
+  },
 }[lang];
 
-// Curve in a 1200 × 280 box; the step squares sit on it (positions in %)
-const W = 1200;
-const H = 280;
-const base = 250;
-const curve = "M 0 236 C 200 236, 300 200, 420 176 S 720 130, 840 96 S 1080 44, 1200 30";
-const icons: IconName[] = ["measure", "adjust", "progress"];
-const points = [
-  { x: 150, y: 226, week: 1 },
-  { x: 620, y: 136, week: 4 },
-  { x: 1090, y: 44, week: 12 },
-];
+const num = new Intl.NumberFormat(languages[lang].intl, { maximumFractionDigits: 1 });
+const signed = new Intl.NumberFormat(languages[lang].intl, { maximumFractionDigits: 1, signDisplay: "always" });
+const weekPrefix = copy.total.charAt(0);
+const week = (n: number) => `${weekPrefix}${String(n).padStart(2, "0")}`;
+
 const steps = t.method.steps.map((step, i) => ({
   ...step,
-  icon: icons[i] ?? "chart",
-  point: points[i] ?? { x: 0, y: 0, week: 1 },
-  last: i === t.method.steps.length - 1,
+  index: String(i + 1).padStart(2, "0"),
+  when: copy.when[i] ?? "",
 }));
-// Hover zones over the curve: each step owns the part of the curve around it
-const mids = points.slice(1).map((p, i) => (((points[i]?.x ?? 0) + p.x) / 2 / W) * 100);
-const zones = [0, ...mids].map((from, i) => ({ from, to: mids[i] ?? 100 }));
-const week = (n: number) => `${copy.week}${String(n).padStart(2, "0")}`;
+
+// Rows of the sheet on /methode (scripts/make-tracking-sheet.mjs), phase = step
+const rows = [
+  { week: 1, squat: [60, 8], weight: 78.4, feel: 3, phase: 0 },
+  { week: 4, squat: [65, 8], weight: 78.1, feel: 4, phase: 1 },
+  { week: 7, squat: [60, 8], weight: 77.9, feel: 5, phase: 1, deload: true },
+  { week: 10, squat: [72.5, 6], weight: 77.5, feel: 3, phase: 1 },
+  { week: 12, squat: [75, 6], weight: 77, feel: 5, phase: 2 },
+].map((row, i) => ({ ...row, note: copy.notes[i] ?? "" }));
+
+// Squat load, the 12 weeks: a small line in the total row
+const loads = [60, 62.5, 62.5, 65, 65, 67.5, 60, 70, 70, 72.5, 72.5, 75];
+const SW = 120;
+const SH = 32;
+const lo = Math.min(...loads) - 2;
+const hi = Math.max(...loads) + 2;
+const spark = loads.map((v, i) => `${((i * SW) / (loads.length - 1)).toFixed(1)},${(SH - ((v - lo) / (hi - lo)) * SH).toFixed(1)}`);
+const first = loads[0] ?? 0;
+const weightDelta = (rows.at(-1)?.weight ?? 0) - (rows[0]?.weight ?? 0);
+const last = loads.at(-1) ?? 0;
 ---
 
 <section class="method section border-t border-line" aria-labelledby="methode-title">
   <div class="container-site flex flex-col gap-10 lg:gap-12">
-    <div class="flex flex-wrap items-end justify-between gap-6">
-      <div class="flex flex-col gap-4">
-        <SectionLabel label={t.sectionLabels.methode} />
-        <h2 id="methode-title" class="max-w-[20ch] text-h2">
-          {t.method.title}
-        </h2>
+    <!-- Label on its own full-width row: its rule always spans the container (audit B5) -->
+    <div class="flex flex-col gap-4">
+      <SectionLabel label={t.sectionLabels.methode} />
+      <h2 id="methode-title" class="max-w-[20ch] text-h2">
+        {t.method.title}
+      </h2>
+    </div>
+
+    <div class="grid items-start gap-10 lg:grid-cols-12 lg:gap-8">
+      <div class="lg:col-span-5">
+        <ol class="flex flex-col border-t border-graphite">
+          {steps.map((step, i) => (
+            <li class="method-step grid grid-cols-[3rem_1fr] gap-x-4 gap-y-2 border-b border-line py-6" data-phase={i}>
+              <span class="method-index font-mono text-data font-bold" aria-hidden="true">
+                {step.index}
+              </span>
+              <div class="flex flex-col gap-2">
+                <p class="font-mono text-label text-mesure uppercase">{step.when}</p>
+                <h3 class="method-title text-h3">{step.title}.</h3>
+                <p class="text-mesure">{step.text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
       </div>
-      <p class="font-mono text-label text-mesure uppercase">{copy.span}</p>
-    </div>
 
-    <!-- The curve (decorative: the steps below say the same). Hovering a part
-         of it lights up its step below, and the other way round (CSS :has) -->
-    <div class="method-curve relative hidden md:block" style={`aspect-ratio: ${W} / ${H}`} aria-hidden="true" data-method-curve>
-      <svg viewBox={`0 0 ${W} ${H}`} class="absolute inset-0 h-full w-full overflow-visible">
-        <path d={`${curve} L ${W} ${base} L 0 ${base} Z`} class="method-area" />
-        <line x1="0" x2={W} y1={base} y2={base} class="method-base" />
-        {[...Array(13).keys()].map((k) => (
-          <line x1={(k * W) / 12} x2={(k * W) / 12} y1={base} y2={base + 8} class="method-base" />
-        ))}
-        {steps.map((step) => (
-          <line x1={step.point.x} x2={step.point.x} y1={step.point.y} y2={base} class="method-drop" />
-        ))}
-        <path d={curve} pathLength="1" class="method-line" />
-      </svg>
-      {steps.map((step, i) => (
-        <span
-          class:list={["method-dot", step.last && "is-last"]}
-          data-step={i}
-          style={`left: ${(step.point.x / W) * 100}%; top: ${(step.point.y / H) * 100}%; --i: ${i}`}
-        >
-          <span class="method-week font-mono text-label">{week(step.point.week)}</span>
-        </span>
-      ))}
-      {zones.map((zone, i) => (
-        <span class="method-zone" data-zone={i} style={`left: ${zone.from}%; width: ${zone.to - zone.from}%`}></span>
-      ))}
-    </div>
-
-    <ol class="grid gap-10 md:grid-cols-3 md:gap-8">
-      {steps.map((step, i) => (
-        <li class:list={["method-step flex flex-col gap-3", step.last && "is-last"]} data-step={i}>
-          <p class="font-mono text-label text-mesure uppercase md:hidden">{week(step.point.week)}</p>
-          <div class="flex items-center gap-3">
-            <Icon name={step.icon} class="method-icon size-7" />
-            <h3 class="method-title text-h3">{step.title}.</h3>
+      <!-- The sheet: what « measure, adjust, progress » looks like in numbers -->
+      <figure class="flex min-w-0 flex-col gap-3 lg:sticky lg:top-[calc(var(--header-h)+2rem)] lg:col-span-7">
+        <div class="border border-graphite bg-white">
+          <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-graphite px-4 py-3 sm:px-5">
+            <span class="label-mono">{copy.sheet}</span>
+            <span class="font-mono text-micro text-mesure uppercase">{copy.fictive}</span>
           </div>
-          <p class="text-mesure">{step.text}</p>
-        </li>
-      ))}
-    </ol>
-
-    <div>
-      <Button variant="ghost" href={localePath(lang, "/methode")}>
-        {t.method.more}
-      </Button>
+          <table class="w-full border-collapse text-left text-small">
+            <caption class="sr-only">{copy.caption}</caption>
+            <thead>
+              <tr class="font-mono text-micro text-mesure uppercase">
+                <th scope="col" class="py-3 pr-3 pl-4 font-normal sm:pl-5">{copy.head.week}</th>
+                <th scope="col" class="px-2 py-3 font-normal sm:px-3">{copy.head.squat}</th>
+                <th scope="col" class="hidden px-3 py-3 font-normal sm:table-cell">{copy.head.weight}</th>
+                <th scope="col" class="hidden px-3 py-3 font-normal md:table-cell">{copy.head.feel}</th>
+                <th scope="col" class="py-3 pr-4 pl-2 font-normal sm:pr-5 sm:pl-3">{copy.head.note}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row) => (
+                <tr class:list={["method-row border-t border-line lg:[&>*]:py-4", row.deload && "text-mesure italic"]} data-phase={row.phase}>
+                  <th scope="row" class="py-3 pr-3 pl-4 text-left font-mono font-bold whitespace-nowrap sm:pl-5">
+                    <span class="method-mark" aria-hidden="true"></span>
+                    {week(row.week)}
+                  </th>
+                  <td class="px-2 py-3 font-mono whitespace-nowrap tabular-nums sm:px-3">
+                    {num.format(row.squat[0] ?? 0)} {copy.unit.reps} {row.squat[1]}
+                  </td>
+                  <td class="hidden px-3 py-3 font-mono whitespace-nowrap tabular-nums sm:table-cell">
+                    {num.format(row.weight)} {copy.unit.kg}
+                  </td>
+                  <td class="hidden px-3 py-3 font-mono tabular-nums md:table-cell">{row.feel}/5</td>
+                  <td class="py-3 pr-4 pl-2 hyphens-auto wrap-break-word sm:pr-5 sm:pl-3">{row.note}</td>
+                </tr>
+              ))}
+            </tbody>
+            <tfoot>
+              <tr class="border-t border-graphite">
+                <th scope="row" class="py-4 pr-3 pl-4 text-left font-mono text-micro font-normal whitespace-nowrap text-mesure uppercase sm:pl-5">
+                  {copy.total}
+                </th>
+                <td class="px-3 py-4 font-mono font-bold whitespace-nowrap text-cobalt-500 tabular-nums">
+                  {signed.format(last - first)} {copy.unit.kg}
+                </td>
+                <td class="hidden px-3 py-4 font-mono font-bold whitespace-nowrap tabular-nums sm:table-cell">
+                  {signed.format(weightDelta)} {copy.unit.kg}
+                </td>
+                <td class="hidden md:table-cell"></td>
+                <td class="py-4 pr-4 pl-3 sm:pr-5">
+                  <svg viewBox={`-2 -4 ${SW + 4} ${SH + 8}`} class="method-spark h-8 w-full max-w-32" aria-hidden="true">
+                    <polyline points={spark.join(" ")} />
+                    <rect x={SW - 3} y={Number(spark.at(-1)?.split(",")[1] ?? 0) - 3} width="6" height="6" />
+                  </svg>
+                </td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+        <div class="pt-3">
+          <Button variant="ghost" href={localePath(lang, "/methode")}>
+            {t.method.more}
+          </Button>
+        </div>
+      </figure>
     </div>
   </div>
 </section>
 
 <style>
-  .method-area {
-    fill: var(--color-white);
+  .method-row,
+  .method-index,
+  .method-title,
+  .method-mark {
+    transition:
+      opacity var(--duration-base) ease,
+      background-color var(--duration-base) ease,
+      color var(--duration-base) ease;
   }
-  .method-base {
-    stroke: var(--color-line);
-    stroke-width: 1;
+
+  /* The step a week belongs to: a small square before the week */
+  .method-mark {
+    display: inline-block;
+    width: 0.4375rem;
+    height: 0.4375rem;
+    margin-right: 0.5rem;
+    background: var(--color-line);
+    vertical-align: 0.1em;
   }
-  .method-drop {
-    stroke: var(--color-line);
-    stroke-width: 1;
-    stroke-dasharray: 3 5;
-  }
-  .method-line {
+
+  .method-spark polyline {
     fill: none;
-    stroke: var(--color-graphite);
-    stroke-width: 3;
+    stroke: var(--color-cobalt-500);
+    stroke-width: 2;
+    vector-effect: non-scaling-stroke;
+  }
+  .method-spark rect {
+    fill: var(--color-cobalt-500);
   }
 
-  /* Small square on the curve, its week above */
-  .method-dot {
-    position: absolute;
-    width: 1rem;
-    height: 1rem;
-    background: var(--color-graphite);
-    transform: translate(-50%, -50%);
-    transition:
-      background-color var(--duration-base) ease,
-      transform var(--duration-base) var(--ease-labo);
+  /* Hovering a step (or a week) dims the rest and lights up that phase */
+  .method:has([data-phase]:hover) .method-row {
+    opacity: 0.35;
   }
-  .method-week {
-    position: absolute;
-    bottom: calc(100% + 0.5rem);
-    left: 50%;
-    color: var(--color-mesure);
-    transform: translateX(-50%);
-    white-space: nowrap;
-  }
-  .method-zone {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    z-index: 1;
-  }
-  .method-icon,
-  .method-title {
-    transition: color var(--duration-base) ease;
-  }
-
-  /* Active step in cobalt: the last one by default, the hovered one otherwise */
-  .method-dot.is-last {
-    background: var(--color-cobalt-500);
-  }
-  .method-step.is-last :is(.method-icon, .method-title) {
-    color: var(--color-cobalt-500);
-  }
-  .method:has(.method-zone:hover, .method-step:hover) .method-dot.is-last {
-    background: var(--color-graphite);
-  }
-  .method:has(.method-zone:hover, .method-step:hover) .method-step.is-last :is(.method-icon, .method-title) {
-    color: inherit;
-  }
-  .method:has([data-zone="0"]:hover, .method-step[data-step="0"]:hover) .method-dot[data-step="0"],
-  .method:has([data-zone="1"]:hover, .method-step[data-step="1"]:hover) .method-dot[data-step="1"],
-  .method:has([data-zone="2"]:hover, .method-step[data-step="2"]:hover) .method-dot[data-step="2"] {
-    background: var(--color-cobalt-500);
-    transform: translate(-50%, -50%) scale(1.35);
-  }
-  .method:has([data-zone="0"]:hover, .method-step[data-step="0"]:hover) .method-step[data-step="0"] :is(.method-icon, .method-title),
-  .method:has([data-zone="1"]:hover, .method-step[data-step="1"]:hover) .method-step[data-step="1"] :is(.method-icon, .method-title),
-  .method:has([data-zone="2"]:hover, .method-step[data-step="2"]:hover) .method-step[data-step="2"] :is(.method-icon, .method-title) {
-    color: var(--color-cobalt-500);
-  }
-
-  /* Draws once in view (opacity / transform / stroke only) */
-  :global(.motion) [data-method-curve] .method-line {
-    stroke-dasharray: 1;
-    stroke-dashoffset: 1;
-    transition: stroke-dashoffset 1.6s var(--ease-labo);
-  }
-  :global(.motion) [data-method-curve] .method-area {
-    opacity: 0;
-    transition: opacity var(--duration-reveal) var(--ease-labo) 0.6s;
-  }
-  :global(.motion) [data-method-curve]:not(.is-drawn) .method-dot {
-    opacity: 0;
-    transform: translate(-50%, -30%) scale(0.6);
-  }
-  :global(.motion) [data-method-curve] .method-dot {
-    transition:
-      opacity var(--duration-slow) var(--ease-labo) calc(0.35s + var(--i) * 0.45s),
-      background-color var(--duration-base) ease,
-      transform var(--duration-base) var(--ease-labo);
-  }
-  :global(.motion) [data-method-curve].is-drawn .method-line {
-    stroke-dashoffset: 0;
-  }
-  :global(.motion) [data-method-curve].is-drawn .method-area {
+  .method:has([data-phase="0"]:hover) [data-phase="0"],
+  .method:has([data-phase="1"]:hover) [data-phase="1"],
+  .method:has([data-phase="2"]:hover) [data-phase="2"] {
     opacity: 1;
   }
-</style>
-
-<script>
-  for (const el of document.querySelectorAll("[data-method-curve]")) {
-    new IntersectionObserver(
-      (entries, observer) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          el.classList.add("is-drawn");
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.35 },
-    ).observe(el);
+  .method:has([data-phase="0"]:hover) .method-row[data-phase="0"],
+  .method:has([data-phase="1"]:hover) .method-row[data-phase="1"],
+  .method:has([data-phase="2"]:hover) .method-row[data-phase="2"] {
+    background: var(--color-cobalt-50);
   }
-</script>
+  .method:has([data-phase="0"]:hover) [data-phase="0"] :is(.method-index, .method-title),
+  .method:has([data-phase="1"]:hover) [data-phase="1"] :is(.method-index, .method-title),
+  .method:has([data-phase="2"]:hover) [data-phase="2"] :is(.method-index, .method-title) {
+    color: var(--color-cobalt-500);
+  }
+  .method:has([data-phase="0"]:hover) [data-phase="0"] .method-mark,
+  .method:has([data-phase="1"]:hover) [data-phase="1"] .method-mark,
+  .method:has([data-phase="2"]:hover) [data-phase="2"] .method-mark {
+    background: var(--color-cobalt-500);
+  }
+</style>

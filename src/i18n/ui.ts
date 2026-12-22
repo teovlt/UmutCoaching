@@ -10,7 +10,12 @@ const fr = {
   homeLabel: "umut. — accueil",
   nav: { methode: "Méthode", programmes: "Services", aPropos: "À propos" },
   mainNavLabel: "Navigation principale",
-  booking: "Réserver une séance",
+  booking: "Demander un rendez-vous",
+  /** Mobile header button: short */
+  bookingShort: "RDV",
+  /** Prefilled WhatsApp message */
+  whatsappText: "Bonjour Umut, je viens de votre site et j'aimerais en savoir plus sur le coaching.",
+  direct: { label: "contact direct", whatsapp: "WhatsApp", phone: "Téléphone", email: "E-mail", write: "Écrire sur WhatsApp" },
   menu: { open: "Ouvrir le menu", close: "Fermer le menu", label: "Menu" },
   language: { label: "Langue", choose: "Choisir la langue" },
   footer: {
@@ -32,7 +37,9 @@ const fr = {
     nextStep: "prochaine étape",
   },
   hero: {
-    kicker: "Umut Paçal · coach musculation · FR / TR / EN",
+    kicker: "Umut Paçal · FR / TR / EN",
+    /** Second line of the <h1>, under the slogan: says what and how (audit C2) */
+    subtitle: "Coach musculation, en salle et en ligne.",
     words: ["Mesurer.", "Ajuster.", "Progresser."],
     /** Around the area served (src/data/site.ts › city) */
     lead: {
@@ -40,7 +47,6 @@ const fr = {
       after: ") et en ligne, à votre rythme. On fait le point ensemble, je vous prépare un programme qui vous ressemble, et on avance semaine après semaine.",
     },
     seePrograms: "voir les services",
-    reply: "→ je vous réponds sous 24 h",
     caption: "fig. 01 — umut. · hors salle",
     facts: [
       { value: "12", unit: "sem.", label: "un programme rien que pour vous" },
@@ -70,6 +76,9 @@ const fr = {
     lead: "Chaque offre commence par un bilan de départ. Ce qui n'est pas inclus est marqué d'un tiret.",
     empty: "Offres [À CONFIRMER]",
     all: "voir le détail des services",
+    forWho: "pour qui",
+    formatLabel: "format",
+    duration: "durée",
     included: "Inclus :",
     notIncluded: "Non inclus :",
     compare: {
@@ -117,7 +126,10 @@ const en: Dict = {
   homeLabel: "umut. — home",
   nav: { methode: "Method", programmes: "Services", aPropos: "About" },
   mainNavLabel: "Main navigation",
-  booking: "Book a session",
+  booking: "Request a session",
+  bookingShort: "Book",
+  whatsappText: "Hi Umut, I found your website and would like to know more about the coaching.",
+  direct: { label: "direct contact", whatsapp: "WhatsApp", phone: "Phone", email: "Email", write: "Message on WhatsApp" },
   menu: { open: "Open the menu", close: "Close the menu", label: "Menu" },
   language: { label: "Language", choose: "Choose the language" },
   footer: {
@@ -139,14 +151,14 @@ const en: Dict = {
     nextStep: "next step",
   },
   hero: {
-    kicker: "Umut Paçal · strength coach · FR / TR / EN",
+    kicker: "Umut Paçal · FR / TR / EN",
+    subtitle: "Strength coach, at the gym and online.",
     words: ["Measure.", "Adjust.", "Progress."],
     lead: {
       before: "I coach you at the gym (",
       after: ") and online, at your own pace. We take stock together, I write a programme that suits you, and we move forward week after week.",
     },
     seePrograms: "see the services",
-    reply: "→ I reply within 24 h",
     caption: "fig. 01 — umut. · outside the gym",
     facts: [
       { value: "12", unit: "wks", label: "a programme made just for you" },
@@ -176,6 +188,9 @@ const en: Dict = {
     lead: "Every option starts with an initial assessment. Anything not included is marked with a dash.",
     empty: "Offers [À CONFIRMER]",
     all: "see the services in detail",
+    forWho: "for whom",
+    formatLabel: "format",
+    duration: "duration",
     included: "Included:",
     notIncluded: "Not included:",
     compare: {
@@ -221,7 +236,10 @@ const tr: Dict = {
   homeLabel: "umut. — ana sayfa",
   nav: { methode: "Yöntem", programmes: "Hizmetler", aPropos: "Hakkımda" },
   mainNavLabel: "Ana menü",
-  booking: "Seans ayırt",
+  booking: "Randevu isteyin",
+  bookingShort: "Randevu",
+  whatsappText: "Merhaba Umut, sitenizden geliyorum ve koçluk hakkında daha fazla bilgi almak istiyorum.",
+  direct: { label: "doğrudan iletişim", whatsapp: "WhatsApp", phone: "Telefon", email: "E-posta", write: "WhatsApp'tan yazın" },
   menu: { open: "Menüyü aç", close: "Menüyü kapat", label: "Menü" },
   language: { label: "Dil", choose: "Dil seçin" },
   footer: {
@@ -243,7 +261,8 @@ const tr: Dict = {
     nextStep: "sonraki adım",
   },
   hero: {
-    kicker: "Umut Paçal · fitness koçu · FR / TR / EN",
+    kicker: "Umut Paçal · FR / TR / EN",
+    subtitle: "Fitness koçu, salonda ve online.",
     words: ["Ölç.", "Ayarla.", "İlerle."],
     lead: {
       before: "Salonda (",
@@ -251,7 +270,6 @@ const tr: Dict = {
         ") ve online fitness koçluğu. Başlangıç değerlendirmesi, her hafta güncellenen bir plan, kilosu kilosuna takip edilen bir ilerleme.",
     },
     seePrograms: "hizmetleri gör",
-    reply: "→ 24 saat içinde size dönüyorum",
     caption: "fig. 01 — umut. · salon dışında",
     facts: [
       { value: "12", unit: "hafta", label: "sadece size özel bir program" },
@@ -281,6 +299,9 @@ const tr: Dict = {
     lead: "Her teklif bir başlangıç değerlendirmesiyle başlar. Dahil olmayanlar bir çizgiyle işaretlenmiştir.",
     empty: "Teklifler [À CONFIRMER]",
     all: "hizmetlerin detayını gör",
+    forWho: "kimin için",
+    formatLabel: "biçim",
+    duration: "süre",
     included: "Dahil:",
     notIncluded: "Dahil değil:",
     compare: {

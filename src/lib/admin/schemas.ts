@@ -584,8 +584,8 @@ const banner = (name: string, label: string, page: string, fallback: string, gro
   fallback,
   label,
   ...(group ? { group } : {}),
-  help: `Le grand bandeau sombre en haut de la page « ${page} ».`,
-  tip: "La photo passe en noir et blanc sous un voile sombre, avec le titre de la page par-dessus. Choisissez une photo large (horizontale) où le sujet n’est pas au bord.",
+  help: `La photo en haut de la page « ${page} », à côté du titre.`,
+  tip: "Elle s’affiche en couleur, à côté du titre sur ordinateur et dessous sur téléphone, recadrée en format horizontal. Choisissez une photo nette où vous êtes bien visible, au centre.",
 });
 
 export const photoFields: FieldDef[] = [
@@ -615,7 +615,7 @@ export const photoFields: FieldDef[] = [
     help: "À côté de votre présentation.",
     tip: "La photo à côté de votre parcours. Idéalement vous en train de coacher.",
   },
-  banner("bannerAbout", "Bandeau « À propos »", "À propos", "hero"),
+  banner("bannerAbout", "Photo du haut « À propos »", "À propos", "hero"),
   {
     kind: "image",
     name: "photos.methode",
@@ -625,9 +625,16 @@ export const photoFields: FieldDef[] = [
     help: "La grande photo verticale au milieu de la page.",
     tip: "Une photo de vous en action (un mouvement, une séance). Plutôt verticale.",
   },
-  banner("bannerMethod", "Bandeau « Méthode »", "Méthode", "projecteur"),
-  banner("bannerServices", "Bandeau « Services »", "Services", "miroir", { title: "Pages « Services » et « Réserver »" }),
-  banner("bannerBooking", "Bandeau « Réserver »", "Réserver une séance", "dos"),
+  banner("bannerMethod", "Photo du haut « Méthode »", "Méthode", "projecteur"),
+  banner("bannerServices", "Photo du haut « Services »", "Services", "seance", { title: "Pages « Services » et « Réserver »" }),
+  {
+    kind: "image",
+    name: "photos.bannerBooking",
+    fallback: "bilan",
+    label: "Photo de la page « Réserver »",
+    help: "À côté de vos coordonnées (WhatsApp, téléphone, e-mail).",
+    tip: "Une photo où l’on vous voit bien, idéalement souriant ou en train de répondre à un message : elle rassure avant d’écrire.",
+  },
 ];
 
 export type SettingsSection = "infos" | "photos" | "legal";
