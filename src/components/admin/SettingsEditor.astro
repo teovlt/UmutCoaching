@@ -55,6 +55,12 @@ const fields = settingsFields[settings];
       .then((settings) => {
         fillForm(form, fields, settings);
         status.textContent = "Modifiez ce que vous voulez, puis cliquez sur « Enregistrer ».";
+        // Shortcut of the documentation (/admin/infos#infos-phone): go to that field
+        const target = document.getElementById(location.hash.slice(1));
+        if (target && form.contains(target)) {
+          target.scrollIntoView({ block: "center", behavior: "instant" });
+          target.focus({ preventScroll: true });
+        }
       })
       .catch((err) => {
         status.textContent = "";

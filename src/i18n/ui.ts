@@ -8,7 +8,7 @@ import type { Lang } from "./config";
 const fr = {
   skipLink: "Aller au contenu",
   homeLabel: "umut. — accueil",
-  nav: { methode: "Méthode", programmes: "Services", aPropos: "À propos" },
+  nav: { methode: "Méthode", programmes: "Services", avis: "Avis", aPropos: "À propos" },
   mainNavLabel: "Navigation principale",
   booking: "Demander un rendez-vous",
   /** Mobile header button: short */
@@ -91,7 +91,7 @@ const fr = {
       technique: "Correction de la technique en direct",
     },
   },
-  results: { title: "Ce qu'ils en disent.", photoOf: (name: string) => `Photo de ${name}` },
+  results: { title: "Ce qu'ils en disent.", photoOf: (name: string) => `Photo de ${name}`, before: "avant", after: "après" },
   metricsLabel: "Chiffres clés",
   about: {
     defaultTitle: "Pourquoi suis-je devenu coach\u202f?",
@@ -124,7 +124,7 @@ export type Dict = typeof fr;
 const en: Dict = {
   skipLink: "Skip to content",
   homeLabel: "umut. — home",
-  nav: { methode: "Method", programmes: "Services", aPropos: "About" },
+  nav: { methode: "Method", programmes: "Services", avis: "Reviews", aPropos: "About" },
   mainNavLabel: "Main navigation",
   booking: "Request a session",
   bookingShort: "Book",
@@ -203,7 +203,7 @@ const en: Dict = {
       technique: "Live technique correction",
     },
   },
-  results: { title: "What they say.", photoOf: (name: string) => `Photo of ${name}` },
+  results: { title: "What they say.", photoOf: (name: string) => `Photo of ${name}`, before: "before", after: "after" },
   metricsLabel: "Key figures",
   about: {
     defaultTitle: "Why I became a coach",
@@ -234,7 +234,7 @@ const en: Dict = {
 const tr: Dict = {
   skipLink: "İçeriğe geç",
   homeLabel: "umut. — ana sayfa",
-  nav: { methode: "Yöntem", programmes: "Hizmetler", aPropos: "Hakkımda" },
+  nav: { methode: "Yöntem", programmes: "Hizmetler", avis: "Yorumlar", aPropos: "Hakkımda" },
   mainNavLabel: "Ana menü",
   booking: "Randevu isteyin",
   bookingShort: "Randevu",
@@ -314,7 +314,7 @@ const tr: Dict = {
       technique: "Tekniğin yerinde düzeltilmesi",
     },
   },
-  results: { title: "Onlar ne diyor?", photoOf: (name: string) => `${name} fotoğrafı` },
+  results: { title: "Onlar ne diyor?", photoOf: (name: string) => `${name} fotoğrafı`, before: "önce", after: "sonra" },
   metricsLabel: "Temel rakamlar",
   about: {
     defaultTitle: "Neden koç oldum?",

@@ -96,12 +96,38 @@ export const fillForm = (form: HTMLFormElement, fields: FieldDef[], doc: Doc) =>
         ? value.map((row: Doc) => field.keys.map((key) => String(row?.[key] ?? "")).join(SEPARATOR)).join("\n")
         : "";
     else el.value = value === undefined || value === null ? "" : String(value);
+    // A value missing from an older document: keep the first option selected
+    if (el instanceof HTMLSelectElement && el.selectedIndex < 0) el.selectedIndex = 0;
   }
+  updateConditions(form);
+};
+
+/** Shows the `showIf` fields that match their select. The others are disabled
+ *  too, so a hidden required field never blocks the form */
+const updateConditions = (form: HTMLFormElement) => {
+  for (const box of form.querySelectorAll<HTMLElement>("[data-show-if]")) {
+    const shown = control(form, box.dataset.showIf as string)?.value === box.dataset.showValue;
+    box.hidden = !shown;
+    for (const el of box.querySelectorAll<HTMLInputElement | HTMLButtonElement>("input, textarea, select, button")) el.disabled = !shown;
+  }
+};
+
+/** Follows the selects that `showIf` fields depend on */
+export const setupConditions = (form: HTMLFormElement) => {
+  form.addEventListener("change", (event) => {
+    if (event.target instanceof HTMLSelectElement) updateConditions(form);
+  });
 };
 
 export const readForm = (form: HTMLFormElement, fields: FieldDef[]): Doc => {
   const doc: Doc = {};
   for (const field of fields) {
+    // Choice not selected: its photos and consent are cleared, not kept
+    // unseen in the public API
+    if (field.showIf && control(form, field.showIf.name)?.value !== field.showIf.value) {
+      setPath(doc, field.name, field.kind === "image" ? { url: "", alt: "" } : field.kind === "checkbox" ? false : null);
+      continue;
+    }
     if (field.kind === "video") {
       const read = (key: string) => control(form, `${field.name}.${key}`)?.value ?? "";
       setPath(doc, field.name, {

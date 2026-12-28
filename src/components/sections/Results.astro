@@ -5,7 +5,9 @@
 // (`pnpm dev`) three templates marked "exemple" show the layout so it can be
 // designed before Umut's first reviews arrive (target: 3).
 import SectionLabel from "@/components/ui/SectionLabel.astro";
+import ReviewPhotos from "@/components/ui/ReviewPhotos.astro";
 import Stars from "@/components/ui/Stars.astro";
+import { reviewPhotos } from "@/lib/reviews";
 import type { Temoignage } from "@/lib/types";
 import { ui } from "@/i18n/ui";
 
@@ -21,34 +23,68 @@ const templates = {
   fr: {
     example: "exemple",
     items: [
-      { name: "Prénom N.", context: "Coaching one to one", quote: "Exemple d'avis : ce que le client venait chercher, comment se passaient les séances et ce qui a changé pour lui." },
-      { name: "Prénom N.", context: "Coaching complet · 12 sem.", quote: "Exemple d'avis : le suivi chaque semaine, les échanges par message, la séance du mois en présentiel." },
-      { name: "Prénom N.", context: "Programme de musculation", quote: "Exemple d'avis : un programme clair, adapté à son matériel, qu'il a suivi en autonomie." },
+      {
+        name: "Prénom N.",
+        context: "Coaching one to one",
+        quote: "Exemple d'avis : ce que le client venait chercher, comment se passaient les séances et ce qui a changé pour lui.",
+      },
+      {
+        name: "Prénom N.",
+        context: "Coaching complet · 12 sem.",
+        quote: "Exemple d'avis : le suivi chaque semaine, les échanges par message, la séance du mois en présentiel.",
+      },
+      {
+        name: "Prénom N.",
+        context: "Programme de musculation",
+        quote: "Exemple d'avis : un programme clair, adapté à son matériel, qu'il a suivi en autonomie.",
+      },
     ],
   },
   en: {
     example: "example",
     items: [
-      { name: "First name L.", context: "One-to-one coaching", quote: "Example review: what the client came for, how the sessions went and what changed for them." },
-      { name: "First name L.", context: "Full coaching · 12 wks", quote: "Example review: the weekly follow-up, the messages, the monthly in-person session." },
-      { name: "First name L.", context: "Training programme", quote: "Example review: a clear programme, suited to their equipment, followed on their own." },
+      {
+        name: "First name L.",
+        context: "One-to-one coaching",
+        quote: "Example review: what the client came for, how the sessions went and what changed for them.",
+      },
+      {
+        name: "First name L.",
+        context: "Full coaching · 12 wks",
+        quote: "Example review: the weekly follow-up, the messages, the monthly in-person session.",
+      },
+      {
+        name: "First name L.",
+        context: "Training programme",
+        quote: "Example review: a clear programme, suited to their equipment, followed on their own.",
+      },
     ],
   },
   tr: {
     example: "örnek",
     items: [
-      { name: "Ad S.", context: "Birebir koçluk", quote: "Örnek yorum: danışanın ne aradığı, seansların nasıl geçtiği ve onun için neyin değiştiği." },
+      {
+        name: "Ad S.",
+        context: "Birebir koçluk",
+        quote: "Örnek yorum: danışanın ne aradığı, seansların nasıl geçtiği ve onun için neyin değiştiği.",
+      },
       { name: "Ad S.", context: "Tam koçluk · 12 hafta", quote: "Örnek yorum: haftalık takip, mesajlaşma, aylık yüz yüze seans." },
-      { name: "Ad S.", context: "Ağırlık antrenmanı programı", quote: "Örnek yorum: ekipmanına uygun, kendi başına uyguladığı net bir program." },
+      {
+        name: "Ad S.",
+        context: "Ağırlık antrenmanı programı",
+        quote: "Örnek yorum: ekipmanına uygun, kendi başına uyguladığı net bir program.",
+      },
     ],
   },
 }[lang];
 
-type Review = { name: string; context: string; quote: string; metric?: string; rating?: number | null; photo?: { url: string; alt: string } };
+type Review = Pick<Temoignage, "name" | "context" | "quote"> & Partial<Temoignage>;
 const demo = import.meta.env.DEV && temoignages.length === 0;
 // Every review, the hero one included: « voir tous les avis » in the hero
 // scrolls here (D37). Templates show 5 stars (dev only, never live)
 const reviews: Review[] = demo ? templates.items.map((item) => ({ ...item, rating: 5 })) : temoignages;
+// Next to cards with photos, a text-only review gets a larger, centred quote
+const somePhotos = reviews.some((item) => reviewPhotos(item));
 const nav = {
   fr: { prev: "Avis précédent", next: "Avis suivant", list: "Avis clients, faites défiler" },
   en: { prev: "Previous review", next: "Next review", list: "Client reviews, scroll" },
@@ -64,58 +100,72 @@ const initials = (name: string) =>
 ---
 
 {reviews.length > 0 && (
-  <section id="avis" class="section border-y border-line bg-white" aria-labelledby="resultats-title" data-carousel>
+  <section id="avis" class="section -scroll-mt-4 border-y border-line bg-white" aria-labelledby="resultats-title" data-carousel>
     <div class="container-site flex flex-col gap-12">
       <!-- Label on its own full-width row: its rule always spans the container (audit B5) -->
       <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
         <SectionLabel label={t.sectionLabels.resultats} class="basis-full" />
         <h2 id="resultats-title" class="text-h2">
-            {t.results.title}
-          </h2>
+          {t.results.title}
+        </h2>
         <!-- Light carousel (D37): native scroll with snap, the buttons only scroll it -->
         <div class="flex items-center gap-3" data-carousel-nav hidden>
           <span class="font-mono text-label text-mesure tabular-nums" aria-hidden="true" data-carousel-count></span>
-          <button type="button" class="carousel-btn" aria-label={nav.prev} data-carousel-prev>←</button>
-          <button type="button" class="carousel-btn" aria-label={nav.next} data-carousel-next>→</button>
+          <button type="button" class="carousel-btn" aria-label={nav.prev} data-carousel-prev>
+            ←
+          </button>
+          <button type="button" class="carousel-btn" aria-label={nav.next} data-carousel-next>
+            →
+          </button>
         </div>
       </div>
-      <ul class="carousel" aria-label={nav.list} tabindex="0" data-carousel-track>
-        {reviews.map((item) => (
-          <li class="carousel__item">
-            <figure class="review card flex h-full flex-col gap-6 p-6 lg:p-8">
-              <div class="flex items-start justify-between gap-4">
-                <Stars rating={item.rating} />
-                <span class="review-mark" aria-hidden="true">
-                  «
-                </span>
-              </div>
-              {item.metric && <p class="font-mono text-data font-bold text-cobalt-500">{item.metric}</p>}
-              <blockquote class="text-lead">{item.quote}</blockquote>
-              <figcaption class="mt-auto flex items-center gap-4 border-t border-line pt-5">
-                {item.photo?.url ? (
-                  <img
-                    src={item.photo.url}
-                    alt={item.photo.alt || t.results.photoOf(item.name)}
-                    width="96"
-                    height="96"
-                    loading="lazy"
-                    decoding="async"
-                    class="size-12 object-cover"
-                  />
-                ) : (
-                  <span class="grid size-12 shrink-0 place-items-center bg-graphite font-mono text-label font-bold text-white" aria-hidden="true">
-                    {initials(item.name)}
-                  </span>
-                )}
-                <span class="flex flex-col">
-                  <span class="font-bold">{item.name}</span>
-                  {item.context && <span class="font-mono text-micro text-mesure uppercase">{item.context}</span>}
-                </span>
-                {demo && <span class="ml-auto self-start border border-line px-2 py-1 font-mono text-micro text-mesure uppercase">{templates.example}</span>}
-              </figcaption>
-            </figure>
-          </li>
-        ))}
+      <!-- One or two reviews fill the row instead of leaving empty columns (D51) -->
+      <ul
+        class:list={["carousel", reviews.length < 3 && `carousel--${reviews.length}`]}
+        aria-label={nav.list}
+        tabindex="0"
+        data-carousel-track
+      >
+        {reviews.map((item) => {
+          const photos = reviewPhotos(item);
+          const alone = reviews.length === 1;
+          return (
+            <li class="carousel__item">
+              <figure class:list={["review card flex h-full flex-col", photos && alone && "md:grid md:grid-cols-2"]}>
+                {photos && <ReviewPhotos photos={photos} name={item.name} fill={alone} />}
+                <div class="flex flex-1 flex-col gap-6 p-6 lg:p-8">
+                  <div class="flex items-start justify-between gap-4">
+                    <Stars rating={item.rating} />
+                    <span class="review-mark ml-auto" aria-hidden="true">
+                      «
+                    </span>
+                  </div>
+                  {item.metric && <p class="font-mono text-data font-bold text-cobalt-500">{item.metric}</p>}
+                  <blockquote class:list={[!photos && somePhotos ? "my-auto text-h3" : "text-lead"]}>{item.quote}</blockquote>
+                  <figcaption class="mt-auto flex items-center gap-4 border-t border-line pt-5">
+                    {!photos && (
+                      <span
+                        class="grid size-12 shrink-0 place-items-center bg-graphite font-mono text-label font-bold text-white"
+                        aria-hidden="true"
+                      >
+                        {initials(item.name)}
+                      </span>
+                    )}
+                    <span class="flex flex-col">
+                      <span class="font-bold">{item.name}</span>
+                      {item.context && <span class="font-mono text-micro text-mesure uppercase">{item.context}</span>}
+                    </span>
+                    {demo && (
+                      <span class="ml-auto self-start border border-line px-2 py-1 font-mono text-micro text-mesure uppercase">
+                        {templates.example}
+                      </span>
+                    )}
+                  </figcaption>
+                </div>
+              </figure>
+            </li>
+          );
+        })}
       </ul>
     </div>
   </section>

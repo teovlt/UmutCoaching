@@ -5,7 +5,7 @@
 import { defineMiddleware } from "astro:middleware";
 import { splitLocale } from "@/i18n/config";
 
-const UNTRANSLATED = /^\/(admin|api|styleguide|_astro|_image)(\/|$)/;
+const UNTRANSLATED = /^\/(admin|api|styleguide|_astro|_image|og|robots\.txt|sitemap\.xml)(\/|$)/;
 
 export const onRequest = defineMiddleware((context, next) => {
   const { lang, path } = splitLocale(context.url.pathname);

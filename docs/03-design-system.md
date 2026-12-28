@@ -157,7 +157,8 @@ Liste à puces carrées 7 px : `tone="cobalt"` pour « Ce qui est inclus » d'un
 En-tête des pages internes, **un seul gabarit** (D47) : fond blanc + filet bas, SectionLabel pleine largeur (numéro de la navigation, absent sur les pages légales), H1 `text-h1` (traits d'union de « pouvez-vous » insécables : `keepHyphens`), chapeau `text-lead text-mesure`, slot (méta, CTA). Photo facultative (`image`, ou `uploaded` depuis `/admin`) **en couleur** à droite sur 5 colonnes, 4:3 sur ordinateur, 3:2 dessous.
 
 ### Avis `sections/Results.astro` (D32)
-Carte blanche `.card`, grand guillemet « en `line`, citation `text-lead`, filet puis initiales sur carré graphite (ou photo 48 px), nom 700 et contexte mono MAJ `mesure`. Métrique éventuelle `cobalt-500` mono (`−8 kg · 16 sem.`). Gabarits « exemple » en dev uniquement.
+Carte blanche `.card`, grand guillemet « en `line`, citation `text-lead`, filet puis nom 700 (précédé des initiales sur carré graphite si l'avis n'a pas de photo) et contexte mono MAJ `mesure`. Métrique éventuelle `cobalt-500` mono (`−8 kg · 16 sem.`). Gabarits « exemple » en dev uniquement.
+Photos (`ui/ReviewPhotos.astro`, D51) en haut de la carte, bord à bord, cadre 5:4 identique dans tous les cas : une photo, ou avant / après côte à côte (séparés par 1 px `line`) avec étiquettes mono MAJ « avant » (blanc) et « après » (graphite).
 
 ### Hero `sections/Hero.astro` (D33)
 Grille « bento » de cases à angles droits, `gap-3`, 4 colonnes dès 1024 px : case titre blanche bordée (`line`) et grand portrait (2 colonnes chacun, le portrait en premier sur mobile) ; un seul `h1` = les trois mots (« Ajuster. » en cobalt) + « Coach musculation, en salle et en ligne. » en `text-h3` ; deux actions (primary + ghost). Dessous, case blanche bordée : un vrai avis (label `mesure`, guillemets `line`, citation entière) ou, sans avis, « en bref » (qualification + langues + zone, jamais un faux avis) ; puis 2 cases chiffres avec icône (graphite label `cobalt-400` · blanche bordée label `mesure`), sans lien. Plus de case cobalt (D47, retour sur D33 à valider avec Umut).
@@ -169,7 +170,7 @@ Icônes au trait dessinées pour le site : grille 24, trait 2 px, extrémités c
 Boutons carrés 44 px, filet 1 px graphite (ou `line-dark` sur graphite), pictogramme du réseau dessiné au trait 2 px, nom du réseau à côté (`withLabel`) ou en `aria-label`. Inversion au survol. Un réseau sans URL n'est pas affiché comme lien.
 
 ### Carrousel des avis (D37)
-Défilement horizontal natif avec aimantation (`scroll-snap`), 85 % de largeur par carte sur mobile, 2 sur tablette, 3 sur ordinateur. Flèches carrées 44 px et compteur mono `02 / 04`, masqués quand tout tient. Pas de défilement automatique.
+Défilement horizontal natif avec aimantation (`scroll-snap`), 85 % de largeur par carte sur mobile, 2 sur tablette, 3 sur ordinateur. Flèches carrées 44 px et compteur mono `02 / 04`, masqués quand tout tient. Pas de défilement automatique. Avec 1 ou 2 avis, les cartes occupent toute la rangée (D51) ; un avis seul avec photo met la photo à gauche du texte dès 768 px.
 
 ### Stars `ui/Stars.astro` (D35)
 5 étoiles pleines 20 px : obtenues en `star` (#F5B400, token réservé aux étoiles), les autres en `line`. Décoratives : la note est aussi donnée en texte pour les lecteurs d'écran (« Note : 4 sur 5 »). Rien n'est affiché sans note : jamais de score par défaut.
@@ -301,5 +302,8 @@ ombres `--shadow-admin-sm|md|lg`.
 - **Retours** (`src/scripts/admin/feedback.ts`) : toast vert « C'est enregistré, c'est en ligne ✓ » (disparaît
   après 6 s), rouge « Oups, ça n'a pas marché : … » (reste jusqu'à fermeture) ; encadré d'erreur dans les
   formulaires ; fenêtre de confirmation native `<dialog>` pour les suppressions (« Non, garder » a le focus).
+- **Documentation** (D50) : `DocHowTo` (un « comment faire » replié : étapes, remarques, boutons) et `DocFields` (cases d'un
+  formulaire, lues dans `schemas.ts`), classes `.admin-doc-*`. Changer le fonctionnement d'un écran = mettre à jour son
+  guide dans `src/lib/admin/documentation.ts`. La case visée par un raccourci est encadrée en indigo (`:target`).
 - **États vides** : encadré en pointillés qui dit quoi faire (« Cliquez sur « Ajouter un avis »… »).
 

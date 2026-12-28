@@ -7,13 +7,15 @@
 // the panel drops in like a shutter, the links tip in one after the other in
 // 3D, and everything goes back up on close. Still with reduced motion.
 import Button from "@/components/ui/Button.astro";
-import { bookingHref, isActive, mainNav } from "@/data/navigation";
+import { bookingHref, isActive } from "@/data/navigation";
 import { localePath } from "@/i18n/config";
 import { ui } from "@/i18n/ui";
+import { getMainNav } from "@/lib/api";
 import LangSwitcher from "./LangSwitcher.astro";
 
 const { lang, path } = Astro.locals;
 const t = ui[lang];
+const mainNav = await getMainNav();
 ---
 
 <div class="lg:hidden" data-mobile-menu>
@@ -132,6 +134,24 @@ const t = ui[lang];
       setOpen(true);
     });
     closeButton.addEventListener("click", close);
+    // Link to a section of this page (« Avis »): nothing reloads, so close the
+    // menu first, then scroll (the page is locked while it is open)
+    dialog.addEventListener("click", (event) => {
+      const link = (event.target as Element).closest<HTMLAnchorElement>("a[href*='#']");
+      if (!link || link.pathname !== location.pathname) return;
+      const target = document.getElementById(link.hash.slice(1));
+      if (!target) return;
+      event.preventDefault();
+      dialog.addEventListener(
+        "close",
+        () => {
+          history.pushState(null, "", link.hash);
+          target.scrollIntoView();
+        },
+        { once: true },
+      );
+      close();
+    });
     // Escape: animate instead of closing at once
     dialog.addEventListener("cancel", (event) => {
       event.preventDefault();

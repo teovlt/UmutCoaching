@@ -5,7 +5,8 @@ import { type AdminIconName, adminIconSvg } from "@/components/admin/icons";
 import { type CollectionKey, collectionFields } from "@/lib/admin/schemas";
 import { api, errorText, requireLogin } from "./api";
 import { clearError, confirmAction, showError, toast } from "./feedback";
-import { fillForm, readForm, setupImages, setupVideos } from "./form";
+import { reviewPhotos } from "@/lib/reviews";
+import { fillForm, readForm, setupConditions, setupImages, setupVideos } from "./form";
 
 type Item = Record<string, unknown> & { id: string; visible?: boolean };
 
@@ -19,13 +20,13 @@ const price = (item: Item) => {
 };
 
 // Title and small labels of each list row
-const describe: Record<CollectionKey, (item: Item) => { title: string; meta: string[]; thumb?: string }> = {
+const describe: Record<CollectionKey, (item: Item) => { title: string; meta: string[]; thumbs?: string[] }> = {
   photos: (item) => {
     const image = item.image as { url?: string; alt?: string } | undefined;
     return {
       title: image?.alt || "Photo sans description",
       meta: [image?.url ? "" : "pas encore de fichier", image?.alt ? "" : "ajoutez une description"],
-      ...(image?.url ? { thumb: image.url } : {}),
+      ...(image?.url ? { thumbs: [image.url] } : {}),
     };
   },
   programmes: (item) => ({
@@ -40,22 +41,27 @@ const describe: Record<CollectionKey, (item: Item) => { title: string; meta: str
     title: String(item.title),
     meta: [(item.file as { url?: string } | undefined)?.url ? "vidéo prête" : "pas encore de fichier vidéo", item.link ? "lien Instagram / TikTok" : ""],
   }),
-  temoignages: (item) => ({
-    title: String(item.name),
-    meta: [
-      item.hero ? "en haut de l’accueil" : "",
-      typeof item.rating === "number" ? `${"★".repeat(item.rating)} ${item.rating}/5` : "",
-      String(item.context ?? ""),
-      item.consentDate ? `accord du ${new Date(String(item.consentDate)).toLocaleDateString("fr-FR")}` : "",
-    ],
-  }),
+  temoignages: (item) => {
+    const photos = reviewPhotos(item as Parameters<typeof reviewPhotos>[0]);
+    return {
+      title: String(item.name),
+      meta: [
+        item.hero ? "en haut de l’accueil" : "",
+        typeof item.rating === "number" ? `${"★".repeat(item.rating)} ${item.rating}/5` : "",
+        String(item.context ?? ""),
+        photos?.kind === "pair" ? "photos avant / après" : "",
+        item.consentDate ? `accord du ${new Date(String(item.consentDate)).toLocaleDateString("fr-FR")}` : "",
+      ],
+      ...(photos ? { thumbs: photos.kind === "pair" ? [photos.before.url, photos.after.url] : [photos.photo.url] } : {}),
+    };
+  },
 };
 
 // Values of a new item before Umut fills the form
 const defaults: Record<CollectionKey, Record<string, unknown>> = {
   programmes: { format: "salle", currency: "EUR", status: "", visible: true },
   faqs: { pages: ["accueil"], visible: true },
-  temoignages: { consent: false, visible: true },
+  temoignages: { consent: false, photoMode: "photo", visible: true },
   videos: { visible: true },
   photos: { visible: true },
 };
@@ -138,7 +144,7 @@ export const mountCollection = (root: HTMLElement) => {
     }
 
     items.forEach((item, index) => {
-      const { title, meta, thumb } = describe[key](item);
+      const { title, meta, thumbs } = describe[key](item);
       const hidden = item.visible === false;
       const li = document.createElement("li");
       li.dataset.id = item.id;
@@ -190,13 +196,18 @@ export const mountCollection = (root: HTMLElement) => {
       arrows.className = "admin-row__arrows";
       arrows.append(up, down);
       actions.append(arrows, edit, toggle, remove);
-      if (thumb) {
-        const img = document.createElement("img");
-        img.className = "admin-row__thumb";
-        img.src = thumb;
-        img.alt = "";
-        img.loading = "lazy";
-        li.append(position, img, text, actions);
+      if (thumbs?.length) {
+        // One photo, or before / after side by side in the same square
+        const box = document.createElement("span");
+        box.className = "admin-row__thumb";
+        for (const src of thumbs) {
+          const img = document.createElement("img");
+          img.src = src;
+          img.alt = "";
+          img.loading = "lazy";
+          box.append(img);
+        }
+        li.append(position, box, text, actions);
       } else li.append(position, text, actions);
       list.append(li);
     });
@@ -291,6 +302,7 @@ export const mountCollection = (root: HTMLElement) => {
   root.querySelector<HTMLElement>("[data-add]")?.addEventListener("click", (event) => openEditor(null, event.currentTarget as HTMLElement));
   setupImages(form);
   setupVideos(form);
+  setupConditions(form);
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -325,4 +337,12 @@ export const mountCollection = (root: HTMLElement) => {
   });
 
   load();
+
+  // Shortcut of the documentation (/admin/faq#ajouter): open the empty form
+  // right away, once (a reload must not open it again)
+  const add = root.querySelector<HTMLElement>("[data-add]");
+  if (location.hash === "#ajouter" && add) {
+    history.replaceState(history.state, "", location.pathname + location.search);
+    openEditor(null, add);
+  }
 };

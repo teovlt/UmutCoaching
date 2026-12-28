@@ -24,7 +24,8 @@ tout ce qui se mesure est en monospace. Promesse : « Mesurer. Ajuster. Progress
 - Contenu éditable (programmes, tarifs, FAQ, témoignages, photos, infos du site) : **MongoDB via l'API**.
   `src/data/site.ts` garde les valeurs par défaut / placeholders si l'API ne répond pas.
 - Images : `astro:assets` (`<Image />`, AVIF/WebP, dimensions explicites)
-- SEO : `@astrojs/sitemap`, balises meta/OG par page, JSON-LD (voir architecture)
+- SEO : `/sitemap.xml` et `/robots.txt` générés par le site (`src/pages/*.ts` ; toute nouvelle page publique
+  s'ajoute à la liste `pages` du sitemap), balises meta/OG par page, JSON-LD (voir architecture)
 - Hébergement : **VPS avec Dokploy**, `compose.yaml` (services `nginx` → `web` + `api`). Voir `docs/05-decisions.md`
 
 ## Commandes
@@ -56,7 +57,7 @@ src/
   styles/
     tokens.css      SOURCE DE VÉRITÉ des tokens (@theme Tailwind v4)
     global.css      base + classes de marque (.section-label, .card, .on-dark…)
-public/             favicon.svg, og-image, robots.txt
+public/             favicon.svg, og/ (images de partage, scripts/make-og-images.mjs)
 server/             API Express + MongoDB (models/, routes/, seed/)
 Dockerfile, server/Dockerfile, compose.yaml, nginx.conf   déploiement Dokploy
 ```

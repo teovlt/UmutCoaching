@@ -4,6 +4,7 @@
 // If the API is slow or down, every function falls back (empty lists, the
 // [À CONFIRMER] defaults of src/data/site.ts) and logs the error: the site
 // keeps rendering instead of failing.
+import { mainNav } from "@/data/navigation";
 import { PLACEHOLDER, type SiteSettings, site, siteTexts } from "@/data/site";
 import { defaultLang, type Lang } from "@/i18n/config";
 import type { ApiSettings, Faq, GalleryPhoto, Legal, Metric, Programme, SitePhotos, Temoignage, Translations, Video } from "./types";
@@ -60,10 +61,19 @@ const localize = <T extends { i18n?: Translations<object> }>(doc: T, lang: Lang)
 export const getProgrammes = async (lang: Lang = defaultLang) =>
   (await withFallback<Programme[]>("/programmes", [])).map((p) => localize(p, lang));
 
-/** One visible programme, or undefined (the page then answers 404) */
-export const getProgramme = async (slug: string, lang: Lang = defaultLang) => {
-  const programme = await withFallback<Programme | undefined>(`/programmes/slug/${encodeURIComponent(slug)}`, undefined);
-  return programme && localize(programme, lang);
+/** The programmes in French, throwing if the API can't be reached (sitemap) */
+export const getProgrammesOrThrow = () => get<Programme[]>("/programmes");
+
+/** One visible programme; undefined if it does not exist (404), null if the
+ *  API can't be reached (503, so search engines don't drop the page) */
+export const getProgramme = async (slug: string, lang: Lang = defaultLang): Promise<Programme | null | undefined> => {
+  try {
+    return localize(await get<Programme>(`/programmes/slug/${encodeURIComponent(slug)}`), lang);
+  } catch (err) {
+    if (err instanceof NotFoundError) return undefined;
+    console.error(`[api] programme ${slug} unavailable:`, err instanceof Error ? err.message : err);
+    return null;
+  }
 };
 
 /** FAQ entries shown on `page` ("accueil", "tarifs", a programme slug…) */
@@ -73,6 +83,13 @@ export const getFaqs = async (page?: string, lang: Lang = defaultLang) => {
 };
 
 export const getTemoignages = () => withFallback<Temoignage[]>("/temoignages", []);
+
+/** Main menu; « Avis » only when the section is on the home page (reviews
+ *  online, or the templates of `pnpm dev`) */
+export const getMainNav = async () => {
+  const hasReviews = import.meta.env.DEV || (await getTemoignages()).length > 0;
+  return mainNav.filter((item) => item.key !== "avis" || hasReviews);
+};
 
 /** Visible videos that have a file, in Umut's order (home page, D30) */
 export const getVideos = async (lang: Lang = defaultLang) =>

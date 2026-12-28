@@ -17,7 +17,8 @@ export const isLang = (value: string | undefined): value is Lang => (locales as 
 /** "/methode" in `lang`: "/methode", "/en/methode", "/tr" for the home page */
 export const localePath = (lang: Lang, path: string): string => {
   if (lang === defaultLang) return path;
-  return path === "/" ? `/${lang}` : `/${lang}${path}`;
+  // "/" and "/#avis" → "/en", "/en#avis": no trailing slash
+  return path === "/" || path.startsWith("/#") ? `/${lang}${path.slice(1)}` : `/${lang}${path}`;
 };
 
 /** "/en/methode" → { lang: "en", path: "/methode" } */

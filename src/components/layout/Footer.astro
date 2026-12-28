@@ -5,9 +5,9 @@
 // out until it is filled in; a social network without a URL is shown as
 // text, not as a dead link.
 import SocialLinks from "@/components/ui/SocialLinks.astro";
-import { getSettings } from "@/lib/api";
+import { getMainNav, getSettings } from "@/lib/api";
 import { isPlaceholder } from "@/data/site";
-import { bookingHref, legalNav, mainNav } from "@/data/navigation";
+import { bookingHref, legalNav } from "@/data/navigation";
 import { localePath } from "@/i18n/config";
 import { whatsappHref } from "@/lib/format";
 import { ui } from "@/i18n/ui";
@@ -15,6 +15,7 @@ import { ui } from "@/i18n/ui";
 // Edited from /admin; falls back to the site.ts placeholders
 const { lang } = Astro.locals;
 const t = ui[lang];
+const mainNav = await getMainNav();
 const site = await getSettings(lang);
 const year = new Date().getFullYear();
 const phoneHref = isPlaceholder(site.phone) ? undefined : `tel:${site.phone.replace(/[^+\d]/g, "")}`;

@@ -9,7 +9,8 @@
 // - `group`: the field opens a new card with this heading (the following
 //   fields go in it, until the next `group`);
 // - `lang`: translation, tucked into the « Traductions (facultatif) » box;
-// - `placeholder`: grey example inside the empty field.
+// - `placeholder`: grey example inside the empty field;
+// - `showIf`: the field depends on the choice made in a select.
 
 interface Common {
   name: string;
@@ -19,6 +20,8 @@ interface Common {
   group?: { title: string; text?: string };
   lang?: "en" | "tr";
   placeholder?: string;
+  /** Only shown (and saved) while the select `name` has this value */
+  showIf?: { name: string; value: string };
 }
 
 export type FieldDef = Common &
@@ -41,6 +44,9 @@ export type FieldDef = Common &
     /** { url, poster, width, height, audio }: upload to /api/uploads/video, compressed by the API */
     | { kind: "video" }
   );
+
+/** HTML id of a field, so /admin/infos#infos-phone opens on it (documentation shortcuts) */
+export const fieldId = (prefix: string, name: string) => `${prefix}-${name.replace(/\./g, "-")}`;
 
 export type CollectionKey = "programmes" | "faqs" | "temoignages" | "videos" | "photos";
 
@@ -318,18 +324,56 @@ export const temoignageFields: FieldDef[] = [
     tip: "La note que le client vous a donnée lui-même, de 1 à 5. Elle s’affiche en étoiles jaunes au-dessus de son avis. Ne mettez jamais une note qu’il n’a pas donnée.",
   },
   {
-    kind: "checkbox",
-    name: "hero",
-    label: "Afficher cet avis tout en haut de l’accueil",
-    help: "Un seul avis à la fois : cochez votre avis préféré.",
-    tip: "Cet avis apparaît dans le grand encadré bleu clair en haut de la page d’accueil, sous votre photo. Si aucun avis n’est coché, c’est le premier de la liste qui s’affiche.",
+    kind: "select",
+    name: "photoMode",
+    label: "Quelles photos afficher ?",
+    group: { title: "Photos (facultatif)", text: "Une seule photo, ou un avant / après côte à côte. Sans photo, l’avis s’affiche avec le texte seul." },
+    tip: "« Une seule photo » : elle s’affiche en grand au-dessus de l’avis.\n« Avant / après » : les deux photos s’affichent côte à côte, avec les mentions « avant » et « après ».",
+    options: [
+      { value: "photo", label: "Une seule photo" },
+      { value: "avant-apres", label: "Avant / après (2 photos)" },
+    ],
   },
   {
     kind: "image",
     name: "photo",
-    label: "Photo du client (facultatif)",
-    help: "Seulement avec son accord écrit pour la photo aussi.",
-    tip: "Une photo du client, à côté de son avis. Facultatif. Pour une photo avant / après, son accord écrit est indispensable.",
+    label: "Photo du client",
+    showIf: { name: "photoMode", value: "photo" },
+    help: "Seulement avec son accord écrit pour la photo aussi. Décrivez ici ce qu’elle montre.",
+    tip: "Une photo du client, en grand au-dessus de son avis. Facultatif : sans photo, l’avis s’affiche avec ses initiales.",
+  },
+  {
+    kind: "image",
+    name: "before",
+    label: "Photo « avant »",
+    showIf: { name: "photoMode", value: "avant-apres" },
+    help: "Ce que montre la photo, en quelques mots. Ex. : Karim de face, au début du coaching.",
+    tip: "Affichée à gauche. Choisissez une photo en hauteur (portrait), cadrée comme la photo « après » : même distance, même pose.",
+  },
+  {
+    kind: "image",
+    name: "after",
+    label: "Photo « après »",
+    showIf: { name: "photoMode", value: "avant-apres" },
+    help: "Ce que montre la photo, en quelques mots. Ex. : Karim de face, après 16 semaines.",
+    tip: "Affichée à droite. Des photos non retouchées, prises dans les mêmes conditions que la photo « avant ».",
+  },
+  {
+    kind: "checkbox",
+    name: "photoConsent",
+    label: "Le client a accepté par écrit la publication de ses photos avant / après",
+    required: true,
+    showIf: { name: "photoMode", value: "avant-apres" },
+    help: "Obligatoire : son accord pour l’avis ne suffit pas pour ces photos.",
+    tip: "Un message où il dit oui à la publication de ces deux photos sur votre site suffit : gardez-le.",
+  },
+  {
+    kind: "checkbox",
+    name: "hero",
+    label: "Afficher cet avis tout en haut de l’accueil",
+    group: { title: "Affichage" },
+    help: "Un seul avis à la fois : cochez votre avis préféré.",
+    tip: "Cet avis apparaît dans l’encadré en haut de la page d’accueil, sous votre photo. Si aucun avis n’est coché, c’est le premier de la liste qui s’affiche.",
   },
   visible,
 ];

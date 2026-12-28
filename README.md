@@ -40,13 +40,13 @@ pnpm dev               # http://localhost:4321 · styleguide : /styleguide
 
 ## Déploiement sur le VPS
 
-### Avec Dokploy (sous-domaine)
+### Avec Dokploy (umut-coaching.fr)
 
-1. **DNS** : un enregistrement `A` (ou `CNAME`) du sous-domaine, par ex. `umut.mondomaine.fr`, vers l'IP du VPS.
+1. **DNS** : chez le registrar de `umut-coaching.fr`, un enregistrement `A` pour `@` et un pour `www`, vers l'IP du VPS (et supprimer l'éventuel `AAAA` ou `A` de parking).
 2. **Base** : créer une base **Mongo** dans le même projet Dokploy (utiliser son URI interne) ou une base Atlas (autoriser l'IP du VPS dans _Network Access_).
 3. Application **Compose** pointant sur ce dépôt (branche `main`, fichier **`compose.yaml`**).
-4. Onglet **Environment** : coller `.env.example` et remplir `SITE_URL` (l'URL du sous-domaine, en `https://`), `MONGODB_URI`, `JWT_SECRET` et `BACKUP_ENCRYPTION_KEY` (chacun `openssl rand -hex 32`, deux valeurs différentes). **Copier `BACKUP_ENCRYPTION_KEY` dans un gestionnaire de mots de passe** (voir [Sauvegardes](#sauvegardes)). Puis les variables Resend (voir [E-mails](#e-mails)).
-5. Onglet **Domains** : le sous-domaine, **Service Name = `nginx`**, **Container Port = `80`**, HTTPS activé (Let's Encrypt).
+4. Onglet **Environment** : coller `.env.example` et remplir `SITE_URL` (`https://umut-coaching.fr`, sans `www`), `MONGODB_URI`, `JWT_SECRET` et `BACKUP_ENCRYPTION_KEY` (chacun `openssl rand -hex 32`, deux valeurs différentes). **Copier `BACKUP_ENCRYPTION_KEY` dans un gestionnaire de mots de passe** (voir [Sauvegardes](#sauvegardes)). Puis les variables Resend (voir [E-mails](#e-mails)).
+5. Onglet **Domains** : `umut-coaching.fr` **et** `www.umut-coaching.fr` (nginx redirige `www` vers le domaine nu), chacun avec **Service Name = `nginx`**, **Container Port = `80`**, HTTPS activé (Let's Encrypt).
 6. Déployer. `nginx` est branché sur le réseau `dokploy-network` (déclaré dans `compose.yaml`) pour que Traefik le joigne — sans lui, « Bad Gateway ». `web` et `api` restent sur le réseau interne de la stack.
 7. Après le premier déploiement, dans l'onglet **Terminal** du conteneur `api` (ou en SSH, `docker compose exec`) :
    ```bash
@@ -150,12 +150,12 @@ terminal de `pnpm dev`), ce qui suffit en développement. Un échec d'envoi est 
 ### Configurer Resend
 
 1. Sur [resend.com](https://resend.com), **Domains → Add Domain** : le domaine du site, ou mieux un sous-domaine comme
-   `mail.mondomaine.fr` pour ne pas toucher aux réglages de la boîte mail. Ajouter chez le registrar les enregistrements
+   `mail.umut-coaching.fr` pour ne pas toucher aux réglages de la boîte mail. Ajouter chez le registrar les enregistrements
    DNS affichés (MX et TXT SPF sur `send.<domaine>`, TXT DKIM sur `resend._domainkey.<domaine>`), puis **Verify**.
 2. Recommandé : un enregistrement DMARC, `_dmarc.<domaine>` TXT `v=DMARC1; p=none;`.
 3. **API Keys → Create API Key**, permission **Sending access**, limitée à ce domaine : la copier dans `RESEND_API_KEY`
    (elle n'est affichée qu'une fois).
-4. `MAIL_FROM` sur le domaine vérifié (ex. `umut. <contact@mail.mondomaine.fr>`), `CONTACT_EMAIL` = la boîte d'Umut,
+4. `MAIL_FROM` sur le domaine vérifié (ex. `umut. <contact@mail.umut-coaching.fr>`), `CONTACT_EMAIL` = la boîte d'Umut,
    `BACKUP_EMAIL` = la vôtre. Redéployer.
 
 Avant la vérification du domaine, on peut tester avec `MAIL_FROM=umut. <onboarding@resend.dev>` : Resend ne livre alors

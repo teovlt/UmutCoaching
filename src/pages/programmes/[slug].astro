@@ -25,7 +25,14 @@ const [programme, faqs, settings, programmes] = await Promise.all([
   getSettings(lang),
   getProgrammes(lang),
 ]);
-if (!programme) return Astro.rewrite(localePath(lang, "/404"));
+if (!programme) {
+  const notFound = await Astro.rewrite(localePath(lang, "/404"));
+  if (programme === undefined) return notFound;
+  // API down: temporary, so not a 404 (search engines would drop the page)
+  const headers = new Headers(notFound.headers);
+  headers.set("Retry-After", "300");
+  return new Response(notFound.body, { status: 503, headers });
+}
 // The other visible offers, to compare without going back (audit C3)
 const others = programmes.filter((other) => other.slug !== programme.slug && other.visible);
 const copy = {

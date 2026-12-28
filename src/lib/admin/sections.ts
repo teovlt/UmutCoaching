@@ -17,6 +17,7 @@ export type AdminSectionKey =
   | "infos"
   | "legal"
   | "comptes"
+  | "documentation"
   | "sauvegardes";
 
 export interface AdminSection {
@@ -144,7 +145,18 @@ export const adminSections: AdminSection[] = [
     color: "primary",
     intro:
       "Les personnes qui peuvent se connecter à cet espace. Modifiez ici votre nom, votre e-mail et votre mot de passe, ou donnez un accès à quelqu’un de confiance en lui créant un compte.",
-    where: "Ces comptes sont privés : ils ne s’affichent nulle part sur le site.",
+    where: "Ces comptes sont privés : ils ne s’affichent nulle part sur le site.",
+  },
+  {
+    key: "documentation",
+    href: "/admin/documentation",
+    label: "Documentation",
+    hint: "Le mode d’emploi, avec des raccourcis",
+    icon: "book",
+    color: "primary",
+    intro:
+      "Le mode d’emploi de votre site, rubrique par rubrique. Cherchez un mot, ou cliquez sur un raccourci pour arriver directement au bon endroit.",
+    where: "Cette page est privée : elle ne s’affiche pas sur le site. La lire ne change rien, vous pouvez cliquer partout.",
   },
   {
     key: "sauvegardes",
@@ -156,7 +168,7 @@ export const adminSections: AdminSection[] = [
     devOnly: true,
     intro:
       "Copies chiffrées de toute la base de données (contenus, messages, comptes), faites automatiquement chaque nuit. Téléchargez-en une de temps en temps pour la garder hors du serveur.",
-    where: "Visible des comptes développeur seulement. Les photos et vidéos envoyées ne sont pas dans ces copies (volume « uploads »).",
+    where: "Visible des comptes développeur seulement. Les photos et vidéos envoyées ne sont pas dans ces copies (volume « uploads »).",
   },
 ];
 

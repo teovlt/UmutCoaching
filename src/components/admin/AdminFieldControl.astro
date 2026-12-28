@@ -64,7 +64,7 @@ const fallbackSrc = fallbackPhoto ? (await getImage({ src: fallbackPhoto.src, wi
       </div>
     </fieldset>
   ) : field.kind === "image" ? (
-    <fieldset class="admin-media" data-image={field.name}>
+    <fieldset id={id} class="admin-media" data-image={field.name}>
       <legend class="admin-media__legend">
         <span class="admin-label">{field.label}</span>
         {field.tip && <Tip text={field.tip} about={field.label} id={`${id}-tip`} />}
