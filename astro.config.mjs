@@ -8,7 +8,7 @@ import { defineConfig } from "astro/config";
 // A page that never changes can opt back into static output with
 // `export const prerender = true`.
 export default defineConfig({
-  site: process.env.SITE_URL ?? "https://umut-coaching.fr",
+  site: process.env.SITE_URL ?? "https://umut-coaching.com",
   output: "server",
   adapter: node({ mode: "standalone" }),
   trailingSlash: "never",

@@ -88,7 +88,7 @@
 | # | Question | Impact | En attendant |
 |---|---|---|---|
 | Q16 | **Mentions légales** : statut (micro-entreprise ?), nom légal, SIRET, adresse, assurance RC pro, TVA (ex. « TVA non applicable, art. 293 B du CGI ») | Page /mentions-legales | Les lignes non remplies sont masquées |
-| Q17 | Nom de domaine **choisi : `umut-coaching.fr`** (28/12/2026) ; reste à l'acheter et à configurer le DNS (README › Déploiement), puis le domaine d'envoi Resend | Canonical, sitemap, e-mail pro | `SITE_URL` vaut déjà `https://umut-coaching.fr` ; `www` redirigé par nginx |
+| Q17 | Nom de domaine **choisi : `umut-coaching.com`** (28/12/2026, d'abord prévu en `.fr`) ; en ligne. Reste à vérifier le domaine d'envoi Resend | Canonical, sitemap, e-mail pro | `SITE_URL` vaut déjà `https://umut-coaching.com` ; `www` redirigé par nginx |
 | Q22 | Relire les textes des pages, réécrits plus chaleureux (D35) | Toutes les pages | En ligne tels quels |
 | Q23 | **Vrais avis clients** avec accord écrit (cible : 3), note en étoiles facultative | Section avis, encadré du hero | Section masquée ; hero : phrase sur le coaching |
 | Q25 | Resend est une société américaine : confirmer avec Umut la mention du transfert hors UE sur `/confidentialite` (ou choisir la région UE de Resend si disponible) et le domaine d'envoi (`MAIL_FROM`) | /confidentialite, e-mails | Resend nommé comme prestataire |
