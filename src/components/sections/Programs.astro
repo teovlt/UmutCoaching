@@ -1,8 +1,8 @@
 ---
-// docs/02-architecture.md § Accueil 02: the « cartes comparatives » (D42,
-// ui/CompareCards.astro) under the section title, then the pricing conditions.
+// docs/02-architecture.md § Accueil 02: the offer cards (D42, D54,
+// ui/OfferCards.astro) under the section title, then the pricing conditions.
 import Button from "@/components/ui/Button.astro";
-import CompareCards from "@/components/ui/CompareCards.astro";
+import OfferCards from "@/components/ui/OfferCards.astro";
 import SectionLabel from "@/components/ui/SectionLabel.astro";
 import SquareList from "@/components/ui/SquareList.astro";
 import type { Settings } from "@/lib/api";
@@ -28,15 +28,11 @@ const conditions = pricingConditions(settings);
     <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
       <SectionLabel label={t.sectionLabels.programmes} class="basis-full" />
       <h2 id="programmes-title" class="text-h2">
-          {t.programs.title}
-        </h2>
+        {t.programs.title}
+      </h2>
       {programmes.length > 0 && <p class="programs-lead text-mesure">{t.programs.lead}</p>}
     </div>
-    {programmes.length > 0 ? (
-      <CompareCards programmes={programmes} />
-    ) : (
-      <p class="font-mono text-small text-mesure">{t.programs.empty}</p>
-    )}
+    {programmes.length > 0 ? <OfferCards programmes={programmes} /> : <p class="font-mono text-small text-mesure">{t.programs.empty}</p>}
     {programmes.length > 0 && (
       <div class="flex flex-col gap-6 border-t border-line pt-6 lg:flex-row lg:items-start lg:justify-between lg:gap-12">
         <!-- Conditions read as text, not as decoration (audit B6) -->

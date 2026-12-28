@@ -131,17 +131,16 @@ Animation `animate-draw` (stroke-dashoffset) déclenchée une fois à l'entrée 
 Usage : hero, page méthode. Données **illustratives** → légende « exemple de suivi ».
 
 ### ~~ProgramCard~~
-Retirée (D42) : remplacée par la carte comparative `ui/CompareCards.astro` sur l’accueil et sur `/programmes`.
+Retirée (D42) : remplacée par la carte d’offre `ui/OfferCards.astro` sur l’accueil et sur `/programmes`.
 
 ### PricingCard
 Comme ProgramCard, prix en `text-data-xl`. `featured` : bordure graphite + tag `Recommandé` (carré cobalt) — **une seule** par grille.
 
-### Carte comparative `ui/CompareCards.astro` (accueil et `/programmes`, D42)
+### Carte d'offre `ui/OfferCards.astro` (accueil et `/programmes`, D42, D54)
 `.card` `p-6 md:p-8`, pas de photo. De haut en bas, séparés par des filets `line` : H3 + StatusBadge, « pour qui »
 (label mono + champ `audience`, à défaut le résumé) ; durée et format côte à côte en `font-mono text-small` gras sous
-leur label (D47 : des minutes et des semaines ne se comparent pas en gros chiffres) ; liste de critères
-(coche SVG graphite 16 px = inclus, tiret 1 px `muted` + texte `mesure` = non inclus, avec « Inclus : / Non inclus : »
-en `sr-only`) ; bouton pleine largeur en bas. Offre mise en avant : bordure + outline graphite (2 px), `RecommendedTag`
+leur label (D47 : des minutes et des semaines ne se comparent pas en gros chiffres) ; liste
+« Ce qui est inclus » de l'offre (champ `includes`, coche SVG graphite 16 px devant chaque élément) ; bouton pleine largeur en bas. Offre mise en avant : bordure + outline graphite (2 px), `RecommendedTag`
 fond blanc à cheval sur le bord haut, bouton `primary` (le seul cobalt de la section) + lien ghost ; autres : `secondary`.
 
 ### Section Méthode de l'accueil `sections/Method.astro` (D48)

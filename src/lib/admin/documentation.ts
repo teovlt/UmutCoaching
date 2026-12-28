@@ -211,7 +211,7 @@ export const guides: Guide[] = [
         steps: [
           "Cliquez sur « Ajouter un service ».",
           "Remplissez au minimum le nom. Le résumé, « Pour qui ? » et « Ce qui est inclus » aident beaucoup le visiteur à choisir.",
-          "Cochez ce que le service comprend : c’est la liste comparée sur les cartes de l’accueil.",
+          "« Ce qui est inclus » s’affiche sur la carte du service et sur sa page. Si vous le modifiez, pensez aussi aux versions anglaise et turque, plus bas dans le formulaire.",
           "Cliquez sur « Enregistrer ». Le service a aussitôt sa carte et sa propre page.",
         ],
         notes: ["Pas encore prêt ? Décochez « Afficher sur le site » avant d’enregistrer, et réaffichez-le plus tard."],
@@ -225,7 +225,9 @@ export const guides: Guide[] = [
           "Pour ne montrer aucun prix, videz « Prix à partir de » et « Texte à la place du prix ».",
           "Cliquez sur « Enregistrer ».",
         ],
-        notes: ["« Texte à la place du prix » (par exemple « sur devis ») passe avant le nombre : s’il est rempli, le nombre ne s’affiche pas."],
+        notes: [
+          "« Texte à la place du prix » (par exemple « sur devis ») passe avant le nombre : s’il est rempli, le nombre ne s’affiche pas.",
+        ],
         links: [{ label: "Ouvrir mes services", href: "/admin/programmes" }],
       },
       {
@@ -238,7 +240,10 @@ export const guides: Guide[] = [
       },
       {
         title: "Indiquer « Complet » ou « Dernières places »",
-        steps: ["Cliquez sur « Modifier », puis choisissez dans « Petite étiquette ».", "Remettez « Aucune » quand ce n’est plus vrai, et enregistrez."],
+        steps: [
+          "Cliquez sur « Modifier », puis choisissez dans « Petite étiquette ».",
+          "Remettez « Aucune » quand ce n’est plus vrai, et enregistrez.",
+        ],
       },
       {
         title: "L’adresse de la page d’un service",
@@ -313,7 +318,9 @@ export const guides: Guide[] = [
       },
       {
         title: "Un client change d’avis",
-        notes: ["S’il ne veut plus apparaître, supprimez son avis. « Masquer » le retire du site tout de suite, mais garde ses mots et ses photos ici."],
+        notes: [
+          "S’il ne veut plus apparaître, supprimez son avis. « Masquer » le retire du site tout de suite, mais garde ses mots et ses photos ici.",
+        ],
       },
     ],
     forms: [collectionForm("temoignages", "Toutes les cases expliquées", "/admin/temoignages")],
@@ -356,7 +363,10 @@ export const guides: Guide[] = [
         ],
       },
     ],
-    forms: [settingsForm("photos", "Toutes les photos des pages"), collectionForm("photos", "Les cases de la galerie", "/admin/photos/galerie")],
+    forms: [
+      settingsForm("photos", "Toutes les photos des pages"),
+      collectionForm("photos", "Les cases de la galerie", "/admin/photos/galerie"),
+    ],
   },
   {
     section: "videos",
@@ -390,7 +400,10 @@ export const guides: Guide[] = [
     howTos: [
       {
         title: "Changer mes coordonnées et mes horaires",
-        steps: ["Modifiez le téléphone, l’e-mail ou les horaires.", "Cliquez sur « Enregistrer » en bas : tout le site est mis à jour d’un coup."],
+        steps: [
+          "Modifiez le téléphone, l’e-mail ou les horaires.",
+          "Cliquez sur « Enregistrer » en bas : tout le site est mis à jour d’un coup.",
+        ],
         notes: [
           "Mettez l’indicatif du pays (+33 ou +41) : le bouton WhatsApp en a besoin.",
           "Cet e-mail est celui que voient les visiteurs. Celui qui sert à vous connecter se change dans « Comptes ».",
@@ -521,7 +534,9 @@ export const problems: HowTo[] = [
   },
   {
     title: "Je vois « [À CONFIRMER] » sur le site",
-    notes: ["Une information manque. Remplissez la case dans « Infos du site » ou « Mentions légales ». L’accueil de cet espace liste l’essentiel de ce qui reste à compléter."],
+    notes: [
+      "Une information manque. Remplissez la case dans « Infos du site » ou « Mentions légales ». L’accueil de cet espace liste l’essentiel de ce qui reste à compléter.",
+    ],
     links: [
       { label: "Infos du site", href: "/admin/infos" },
       { label: "Mentions légales", href: "/admin/mentions-legales" },
@@ -537,7 +552,10 @@ export const problems: HowTo[] = [
   },
   {
     title: "« Fichier trop lourd » ou format refusé",
-    notes: ["Photo : 15 Mo maximum (JPG, PNG, WebP, AVIF, HEIC). Vidéo : 300 Mo maximum (MP4, MOV, WebM).", "Pour une vidéo trop lourde, raccourcissez-la dans votre téléphone, puis renvoyez-la."],
+    notes: [
+      "Photo : 15 Mo maximum (JPG, PNG, WebP, AVIF, HEIC). Vidéo : 300 Mo maximum (MP4, MOV, WebM).",
+      "Pour une vidéo trop lourde, raccourcissez-la dans votre téléphone, puis renvoyez-la.",
+    ],
   },
   {
     title: "« Cette adresse de page est déjà utilisée »",
@@ -545,15 +563,21 @@ export const problems: HowTo[] = [
   },
   {
     title: "« Le serveur ne répond pas »",
-    notes: ["Vérifiez votre connexion internet et réessayez dans un instant. Si cela dure, prévenez votre développeur, avec une capture d’écran."],
+    notes: [
+      "Vérifiez votre connexion internet et réessayez dans un instant. Si cela dure, prévenez votre développeur, avec une capture d’écran.",
+    ],
   },
   {
     title: "On me redemande de me connecter",
-    notes: ["C’est normal : par sécurité, la connexion dure 7 jours. Elle s’arrête aussi quand vous changez votre mot de passe sur un autre appareil."],
+    notes: [
+      "C’est normal : par sécurité, la connexion dure 7 jours. Elle s’arrête aussi quand vous changez votre mot de passe sur un autre appareil.",
+    ],
   },
   {
     title: "« Trop de tentatives »",
-    notes: ["Après plusieurs mots de passe faux, la connexion est bloquée quelques minutes. Attendez un quart d’heure, ou utilisez « Mot de passe oublié ? »."],
+    notes: [
+      "Après plusieurs mots de passe faux, la connexion est bloquée quelques minutes. Attendez un quart d’heure, ou utilisez « Mot de passe oublié ? ».",
+    ],
   },
   {
     title: "J’ai supprimé quelque chose par erreur",

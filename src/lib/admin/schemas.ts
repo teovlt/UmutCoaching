@@ -32,8 +32,6 @@ export type FieldDef = Common &
     | { kind: "date"; required?: boolean }
     | { kind: "select"; options: { value: string; label: string }[] }
     | { kind: "checkbox"; required?: boolean }
-    /** string[]: one checkbox per option, the ticked values */
-    | { kind: "checks"; options: { value: string; label: string }[] }
     /** string[], one item per line */
     | { kind: "lines"; rows?: number }
     /** object[], one item per line, values separated by " | " */
@@ -132,24 +130,8 @@ export const programmeFields: FieldDef[] = [
     kind: "lines",
     name: "includes",
     label: "Ce qui est inclus",
-    help: "Un élément par ligne (appuyez sur Entrée pour passer à la ligne).",
+    help: "Un élément par ligne. Affiché sur la carte du service (accueil et page Services) et sur sa page. Les versions anglaise et turque se modifient plus bas.",
     tip: "La liste de ce que le client reçoit, une chose par ligne. Ex. :\nBilan de départ\nProgramme sur mesure\nCheck-in chaque semaine",
-  },
-  {
-    kind: "checks",
-    name: "compare",
-    label: "Sur la carte de l’accueil, ce service comprend…",
-    help: "Les cartes de l’accueil montrent toutes la même liste : ce qui est coché a une coche ✓, le reste un tiret gris.",
-    tip: "Les cartes de l’accueil se comparent ligne par ligne. Cochez ce que ce service comprend ; ce qui n’est pas coché s’affiche en gris avec un tiret. Ces textes sont déjà traduits en anglais et en turc.",
-    options: [
-      { value: "bilan", label: "Bilan ou questionnaire de départ" },
-      { value: "programme", label: "Programme écrit pour le client" },
-      { value: "cardio", label: "Planification du cardio" },
-      { value: "checkin", label: "Check-in chaque semaine" },
-      { value: "messages", label: "Échanges par message, réponse sous 24 h" },
-      { value: "seance", label: "Séance en salle avec vous" },
-      { value: "technique", label: "Correction de la technique en direct" },
-    ],
   },
   {
     kind: "rows",
@@ -327,7 +309,10 @@ export const temoignageFields: FieldDef[] = [
     kind: "select",
     name: "photoMode",
     label: "Quelles photos afficher ?",
-    group: { title: "Photos (facultatif)", text: "Une seule photo, ou un avant / après côte à côte. Sans photo, l’avis s’affiche avec le texte seul." },
+    group: {
+      title: "Photos (facultatif)",
+      text: "Une seule photo, ou un avant / après côte à côte. Sans photo, l’avis s’affiche avec le texte seul.",
+    },
     tip: "« Une seule photo » : elle s’affiche en grand au-dessus de l’avis.\n« Avant / après » : les deux photos s’affichent côte à côte, avec les mentions « avant » et « après ».",
     options: [
       { value: "photo", label: "Une seule photo" },
@@ -406,9 +391,7 @@ export const videoFields: FieldDef[] = [
     tip: "Si la vidéo est aussi sur Instagram ou TikTok, collez ici son lien (bouton « Partager » puis « Copier le lien » dans l’application).",
   },
   visible,
-  ...translated((lang, language) => [
-    { kind: "text", name: `i18n.${lang}.title`, label: `Description en ${language}`, help: emptyHelp },
-  ]),
+  ...translated((lang, language) => [{ kind: "text", name: `i18n.${lang}.title`, label: `Description en ${language}`, help: emptyHelp }]),
 ];
 
 // Home page gallery, the scrolling photo band (D40)
@@ -422,9 +405,7 @@ export const galleryFields: FieldDef[] = [
     tip: "Plutôt une photo verticale, nette, prise en salle. Seulement vos photos, avec l’accord des personnes qu’on y voit.",
   },
   visible,
-  ...translated((lang, language) => [
-    { kind: "text", name: `i18n.${lang}.alt`, label: `Description en ${language}`, help: emptyHelp },
-  ]),
+  ...translated((lang, language) => [{ kind: "text", name: `i18n.${lang}.alt`, label: `Description en ${language}`, help: emptyHelp }]),
 ];
 
 export const collectionFields: Record<CollectionKey, FieldDef[]> = {

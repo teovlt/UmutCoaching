@@ -1345,7 +1345,12 @@
   background: var(--color-admin-primary);
 }
 .admin-upload-progress progress:indeterminate {
-  background: linear-gradient(90deg, var(--color-admin-primary-tint) 0 35%, var(--color-admin-primary) 35% 65%, var(--color-admin-primary-tint) 65%)
+  background: linear-gradient(
+      90deg,
+      var(--color-admin-primary-tint) 0 35%,
+      var(--color-admin-primary) 35% 65%,
+      var(--color-admin-primary-tint) 65%
+    )
     0 0 / 200% 100% var(--color-admin-primary-tint);
   animation: admin-progress-move 1.2s linear infinite;
 }
@@ -2026,20 +2031,6 @@
   }
   .admin-todo__go {
     display: none;
-  }
-}
-
-/* `checks` field: one checkbox per option (Services › comparison rows, D42) */
-.admin-checks {
-  display: grid;
-  gap: 0 1.5rem;
-}
-.admin-checks .admin-check__label {
-  font-weight: 400;
-}
-@media (min-width: 48rem) {
-  .admin-checks {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
