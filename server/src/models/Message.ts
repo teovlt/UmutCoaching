@@ -15,6 +15,11 @@ const messageSchema = new Schema(
   { timestamps: true, toJSON },
 );
 
+// Kept 3 years at most, as said on /confidentialite (D52): MongoDB deletes
+// older messages by itself
+const THREE_YEARS_S = 3 * 365 * 24 * 60 * 60;
+messageSchema.index({ createdAt: 1 }, { expireAfterSeconds: THREE_YEARS_S });
+
 export type MessageDocument = InferSchemaType<typeof messageSchema>;
 
 export const Message = model("Message", messageSchema);

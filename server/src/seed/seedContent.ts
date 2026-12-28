@@ -201,10 +201,13 @@ const qualification = "Personal Trainer certifié EREPS niveau 4 · Coach platea
 // site as [À CONFIRMER] until set in /admin › Mentions légales
 const pricingTerms = [
   "Bilan de départ inclus dans les offres",
-  "Sans engagement de durée",
   "Annulation gratuite jusqu'à 24 h avant, sinon la séance est due",
   "Paiement en espèces ou par virement",
 ];
+
+// Seeded before 28/12/2026, no longer true for the 12-week offers (D52):
+// removed from the settings even if already seeded
+const retiredTerms = ["Sans engagement de durée", "No minimum commitment", "Süre taahhüdü yok"];
 
 // English and Turkish versions of the content above (docs/05-decisions.md
 // D25), stored under `i18n` and editable in /admin. Same facts, translated.
@@ -438,7 +441,6 @@ const settingsTranslations = {
     aboutTags: ["strength", "muscle-gain", "cutting"],
     pricingTerms: [
       "Starting assessment included in every offer",
-      "No minimum commitment",
       "Free cancellation up to 24 h before, otherwise the session is due",
       "Payment in cash or by bank transfer",
     ],
@@ -464,7 +466,6 @@ const settingsTranslations = {
     aboutTags: ["kuvvet", "kas-kazanımı", "definasyon"],
     pricingTerms: [
       "Başlangıç değerlendirmesi tüm tekliflere dahil",
-      "Süre taahhüdü yok",
       "24 saat öncesine kadar ücretsiz iptal, sonrasında seans ücreti alınır",
       "Nakit veya banka havalesiyle ödeme",
     ],
@@ -578,6 +579,13 @@ const run = async () => {
   fill("pricingTerms", pricingTerms, !settings.pricingTerms?.length);
   fill("legal.qualification", qualification, !settings.legal?.qualification);
   fill("i18n", settingsTranslations, !settings.get("i18n.en.aboutText") || oldAbout);
+  for (const field of ["pricingTerms", "i18n.en.pricingTerms", "i18n.tr.pricingTerms"]) {
+    const terms = [...((settings.get(field) as string[] | undefined) ?? [])];
+    const kept = terms.filter((term) => !retiredTerms.includes(term.trim()));
+    if (kept.length === terms.length) continue;
+    settings.set(field, kept);
+    console.log(`Settings: outdated term removed from ${field}`);
+  }
   await settings.save();
   console.log(filled.length ? `Settings: ${overwrite ? "set" : "filled"} ${filled.join(", ")}` : "Settings: already filled in");
 

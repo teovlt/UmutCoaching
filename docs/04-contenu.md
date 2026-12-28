@@ -109,7 +109,7 @@ H1 : Réserver une séance. Chapeau : Par WhatsApp, téléphone ou e-mail · ré
 Formulaire : H2 ✎ « Écrivez-moi. » · objectifs proposés (publics confirmés) : Perte de poids, Prise de poids, Prise de muscle, Gain de force, Posture, Coaching en ligne, Autre.
 
 ### /mentions-legales, /confidentialite
-Valeurs dans `/admin` › Mentions légales, toutes `[À CONFIRMER]` (Q13, Q16). Durée de conservation des messages : `[À CONFIRMER]` (Q21).
+Valeurs dans `/admin` › Mentions légales, toutes `[À CONFIRMER]` (Q13, Q16). Durée de conservation des messages : 3 ans, puis suppression automatique (D52).
 
 ## Microcopy
 | Contexte | Texte |

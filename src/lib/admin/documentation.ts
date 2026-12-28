@@ -198,7 +198,7 @@ export const guides: Guide[] = [
         title: "Supprimer un message",
         notes: [
           "« Supprimer » efface le message pour de bon. Notez d’abord les coordonnées si vous devez encore répondre.",
-          "Ces messages contiennent des données personnelles : supprimez ceux dont vous n’avez plus besoin.",
+          "Ces messages contiennent des données personnelles : supprimez ceux dont vous n’avez plus besoin. Au bout de 3 ans, ils s’effacent tout seuls.",
         ],
       },
     ],

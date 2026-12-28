@@ -13,6 +13,11 @@ export default defineConfig({
   adapter: node({ mode: "standalone" }),
   trailingSlash: "never",
   vite: {
+    build: {
+      // Scripts always in their own file: the Content-Security-Policy
+      // (src/lib/csp.ts) blocks inline ones. Default limit for the rest
+      assetsInlineLimit: (file) => (/\.m?[jt]s$|astro_type_script/.test(file) ? false : undefined),
+    },
     plugins: [tailwindcss()],
     // In development the API runs apart (cd server && pnpm dev): forward /api
     // there, as nginx does in production, so uploaded images and the admin's

@@ -5,6 +5,7 @@ import Header from "@/components/layout/Header.astro";
 import { site, siteTexts } from "@/data/site";
 import { languages, localePath, locales } from "@/i18n/config";
 import { ui } from "@/i18n/ui";
+import { motionScript } from "@/lib/csp";
 
 interface Props {
   title: string;
@@ -24,7 +25,9 @@ const defaultDescription = {
 }[lang];
 const { title, description = `${siteTexts[lang].tagline} ${defaultDescription}`, noindex = false, jsonLd } = Astro.props;
 // The home page has the area in its title: that is what people search for
-const area = { fr: "Bellegarde-sur-Valserine, Genève", en: "Bellegarde-sur-Valserine, Geneva", tr: "Bellegarde-sur-Valserine, Cenevre" }[lang];
+const area = { fr: "Bellegarde-sur-Valserine, Genève", en: "Bellegarde-sur-Valserine, Geneva", tr: "Bellegarde-sur-Valserine, Cenevre" }[
+  lang
+];
 const fullTitle = title === site.brand ? `${site.brand} — ${suffix} ${area}` : `${title} — ${site.brand} ${suffix}`;
 const canonical = new URL(localePath(lang, path), Astro.site);
 // Same page in the other languages (hreflang), French as x-default
@@ -68,10 +71,9 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, "\\u003c") : un
     {/* Arms the CSS animations (docs/03-design-system.md §8) before the first
        paint, not with reduced motion. It hides nothing: the scroll reveals are
        armed later by motion.ts (class "reveal"), once what is already on
-       screen is marked as shown (audit A2). No loading screen (audit B2). */}
-    <script is:inline>
-      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("motion");
-    </script>
+       screen is marked as shown (audit A2). No loading screen (audit B2).
+       Its text is in csp.ts, which allows it by its hash. */}
+    <script is:inline set:html={motionScript} />
   </head>
   <body>
     <a
