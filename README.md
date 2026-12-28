@@ -15,9 +15,12 @@ Identité **06 « Performance lab » · Bleu cobalt**. Les règles de travail so
 Prérequis : Node ≥ 22.23, pnpm 10, une base MongoDB et **ffmpeg** dans le `PATH` (compression des vidéos envoyées depuis `/admin` › Vidéos ; sinon `FFMPEG_PATH`). L'image Docker de l'API l'installe elle-même.
 
 ```bash
+# Base, si MongoDB n'est pas installé (Docker) : correspond au MONGODB_URI de server/.env.example
+docker run -d --name umut-mongo -p 127.0.0.1:27017:27017 -v umut-mongo:/data/db mongo:8.0
+
 # API
 cd server
-cp .env.example .env   # renseigner MONGODB_URI et JWT_SECRET
+cp .env.example .env   # renseigner JWT_SECRET
 pnpm install
 pnpm seed:user         # crée un compte /admin (interactif) : répondre « dev » pour le vôtre
 pnpm seed:content      # contenu de départ (programmes, FAQ), sans écraser l'existant
@@ -43,11 +46,11 @@ pnpm dev               # http://localhost:4321 · styleguide : /styleguide
 ### Avec Dokploy (umut-coaching.fr)
 
 1. **DNS** : chez le registrar de `umut-coaching.fr`, un enregistrement `A` pour `@` et un pour `www`, vers l'IP du VPS (et supprimer l'éventuel `AAAA` ou `A` de parking).
-2. **Base** : créer une base **Mongo** dans le même projet Dokploy (utiliser son URI interne) ou une base Atlas (autoriser l'IP du VPS dans _Network Access_).
+2. **Base** : rien à créer. MongoDB est le service `mongo` de `compose.yaml` ; ses données sont dans le volume `mongo` (conservé entre les déploiements, effacé par `docker compose down -v`) et aucun port n'est publié.
 3. Application **Compose** pointant sur ce dépôt (branche `main`, fichier **`compose.yaml`**).
-4. Onglet **Environment** : coller `.env.example` et remplir `SITE_URL` (`https://umut-coaching.fr`, sans `www`), `MONGODB_URI`, `JWT_SECRET` et `BACKUP_ENCRYPTION_KEY` (chacun `openssl rand -hex 32`, deux valeurs différentes). **Copier `BACKUP_ENCRYPTION_KEY` dans un gestionnaire de mots de passe** (voir [Sauvegardes](#sauvegardes)). Puis les variables Resend (voir [E-mails](#e-mails)).
+4. Onglet **Environment** : coller `.env.example` et remplir `SITE_URL` (`https://umut-coaching.fr`, sans `www`), `MONGO_PASSWORD`, `JWT_SECRET` et `BACKUP_ENCRYPTION_KEY` (chacun `openssl rand -hex 32`, trois valeurs différentes). **Copier `BACKUP_ENCRYPTION_KEY` dans un gestionnaire de mots de passe** (voir [Sauvegardes](#sauvegardes)). Puis les variables Resend (voir [E-mails](#e-mails)).
 5. Onglet **Domains** : `umut-coaching.fr` **et** `www.umut-coaching.fr` (nginx redirige `www` vers le domaine nu), chacun avec **Service Name = `nginx`**, **Container Port = `80`**, HTTPS activé (Let's Encrypt).
-6. Déployer. `nginx` est branché sur le réseau `dokploy-network` (déclaré dans `compose.yaml`) pour que Traefik le joigne — sans lui, « Bad Gateway ». `web` et `api` restent sur le réseau interne de la stack.
+6. Déployer. `nginx` est branché sur le réseau `dokploy-network` (déclaré dans `compose.yaml`) pour que Traefik le joigne — sans lui, « Bad Gateway ». `web`, `api` et `mongo` restent sur le réseau interne de la stack.
 7. Après le premier déploiement, dans l'onglet **Terminal** du conteneur `api` (ou en SSH, `docker compose exec`) :
    ```bash
    node dist/seed/seedUser.js      # votre compte (rôle « dev »), puis celui d'Umut (« admin »)
@@ -60,7 +63,7 @@ pnpm dev               # http://localhost:4321 · styleguide : /styleguide
 **Dépannage**
 
 - `Bad Gateway` : le domaine n'est pas rattaché au service `nginx` / port `80`, ou l'API ne joint pas MongoDB (voir les logs du service `api`).
-- `querySrv ESERVFAIL` / `ETIMEOUT` : le DNS du VPS ne résout pas les URI `mongodb+srv://` ; utiliser la forme standard `mongodb://hote-00:27017,hote-01:27017,…/umut?ssl=true&replicaSet=…&authSource=admin` (Atlas › _Connect › Drivers_, ancienne version du driver Node).
+- `Authentication failed` dans les logs de `api` : `MONGO_PASSWORD` a changé après le premier démarrage. La base garde le mot de passe d'origine : remettre l'ancienne valeur, ou le changer d'abord dans la base (terminal du conteneur `mongo` : `mongosh -u umut -p`, puis `use admin` et `db.changeUserPassword("umut", passwordPrompt())`).
 
 ### Sans Dokploy
 
@@ -140,7 +143,7 @@ le nom de la base avant d'effacer les documents actuels des collections de la sa
 L'API envoie ses e-mails par [Resend](https://resend.com) (D45) :
 
 - chaque demande du formulaire « Réserver » à `CONTACT_EMAIL` (vide : l'e-mail de `/admin` › Infos du site), avec
-  l'adresse du visiteur en *Reply-To* : répondre à l'e-mail lui répond. La demande est aussi dans `/admin` › Messages ;
+  l'adresse du visiteur en _Reply-To_ : répondre à l'e-mail lui répond. La demande est aussi dans `/admin` › Messages ;
 - les liens « Mot de passe oublié ? » ;
 - une copie chiffrée de chaque sauvegarde, en mode « par e-mail » (`/admin` › Sauvegardes).
 

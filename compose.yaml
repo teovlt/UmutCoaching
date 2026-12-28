@@ -42,8 +42,12 @@ services:
 
   api:
     build: ./server
+    depends_on:
+      mongo:
+        condition: service_healthy
     environment:
-      MONGODB_URI: ${MONGODB_URI:?MONGODB_URI is required}
+      # Service « mongo » ci-dessous, joint par son nom sur le réseau interne
+      MONGODB_URI: mongodb://umut:${MONGO_PASSWORD:?MONGO_PASSWORD is required (openssl rand -hex 32)}@mongo:27017/umut?authSource=admin
       JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required}
       PORT: 4000
       # Traefik + nginx devant l'API
@@ -81,13 +85,36 @@ services:
         aliases:
           - umut-api
 
+  # Base de données (D53) : aucun port publié, seule la stack la joint
+  mongo:
+    image: mongo:8.0
+    environment:
+      # Lus au premier démarrage seulement (volume vide) : changer MONGO_PASSWORD ensuite
+      # ne change pas le mot de passe dans la base, voir README › Dépannage
+      MONGO_INITDB_ROOT_USERNAME: umut
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD:?MONGO_PASSWORD is required (openssl rand -hex 32)}
+    volumes:
+      # Toutes les données du site ; « docker compose down -v » les efface
+      - mongo:/data/db
+    healthcheck:
+      # Par le nom « mongo », pas localhost : pendant l'initialisation, la base n'écoute que sur localhost
+      test: ["CMD", "mongosh", "--quiet", "mongodb://mongo:27017/admin", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 10s
+      retries: 5
+      start_period: 40s
+    restart: unless-stopped
+    networks:
+      - internal
+
 networks:
-  # Réseau propre à la stack : web et api n'y sont joignables que par nginx
+  # Réseau propre à la stack : web, api et mongo n'y sont joignables que par nginx
   internal:
   # Réseau de Traefik (Dokploy) : sans lui, le proxy répond « Bad Gateway »
   dokploy-network:
     external: true
 
 volumes:
+  mongo:
   uploads:
   backups:

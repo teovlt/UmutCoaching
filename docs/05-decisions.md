@@ -55,6 +55,7 @@
 | D19 | Accueil : le bandeau chiffres n'apparaît qu'à partir de **2 chiffres** confirmés (un seul ne fait pas un bandeau ; « réponse sous 24 h » est repris dans le hero). Les photos envoyées depuis `/admin` sont affichées en `<img>` (dimensions fixes 4:5 / 3:2, `object-cover`) et non via `astro:assets` | Les photos viennent de l'API à l'exécution, déjà compressées en WebP ≤ 2000 px par sharp à l'upload ; `astro:assets` ne traite que les images connues au build |
 | D50 | **Documentation dans l'admin** (28/12/2026, demande du développeur) : `/admin/documentation`, le mode d'emploi d'Umut. Recherche (accents ignorés), raccourcis, « Les bases », un guide par rubrique, « En cas de problème ». Textes dans `src/lib/admin/documentation.ts` ; l'explication de chaque case est lue dans `schemas.ts`, donc toujours à jour. Raccourcis : `#ajouter` ouvre le formulaire vide d'une liste, `#infos-phone` (id du champ, `fieldId()`) mène à une case ; un champ renommé fait échouer le build. Guide « Sauvegardes » visible des comptes `dev` seulement | Umut n'est pas à l'aise avec l'informatique : il trouve seul la réponse et arrive directement au bon endroit |
 | D52 | **Conservation des messages, conditions, CSP** (28/12/2026, réponses du développeur) : (1) messages du formulaire gardés **3 ans** (Q21), affiché sur `/confidentialite` et appliqué par un index TTL MongoDB ; hébergeur rempli dans `/admin`. (2) « Sans engagement de durée » retiré des conditions (contredit les offres de 12 semaines) ; `seed:content` le retire aussi d'une base déjà remplie. (3) En-tête **Content-Security-Policy** (`src/lib/csp.ts`) : scripts du site uniquement, aucun script en ligne sauf celui des animations (autorisé par son empreinte) ; en-tête par le middleware, `<meta>` pour `/admin` (pages statiques) ; en production seulement. Tout service tiers ajouté plus tard (statistiques, agenda) doit y être autorisé | RGPD, promesse exacte, protection contre l'injection de scripts |
+| D53 | **MongoDB dans la stack Docker** (28/12/2026, demande du développeur) : service `mongo` (image `mongo:8.0`) dans `compose.yaml`, au lieu d'une base externe (Dokploy ou Atlas). Joint par l'API sous le nom `mongo`, réseau interne seulement, aucun port publié, mot de passe `MONGO_PASSWORD`, données dans le volume `mongo`. `MONGODB_URI` n'est plus à renseigner en production. Les sauvegardes chiffrées (D44) ne changent pas | Un seul déploiement, rien à créer à côté ; la base n'est pas exposée |
 
 ## Questions au client — réponses reçues (Google doc « umut. — What I need for your site », 23/11/2026)
 | # | Question | Réponse |
@@ -94,7 +95,7 @@
 | Q24 | 1 ou 2 portraits de plus, 2–3 lignes « hors de la salle » | Variété des photos, page À propos | Portrait bras croisés utilisé 3 fois |
 
 ## Avant la mise en ligne (technique)
-- Déployer sur le VPS (Dokploy), brancher le domaine, variables d'environnement (`MONGODB_URI`, `JWT_SECRET`, `UPLOAD_DIR`, `SITE_URL`…, voir `.env.example`)
+- Déployer sur le VPS (Dokploy), brancher le domaine, variables d'environnement (`MONGO_PASSWORD`, `JWT_SECRET`, `BACKUP_ENCRYPTION_KEY`, `SITE_URL`…, voir `.env.example`)
 - Créer son compte `dev` puis celui d'Umut en `admin` (`cd server && pnpm seed:user`, ou Umut depuis `/admin` › Comptes) puis `pnpm seed:content` sur la base de production (renomme l'ancienne offre à 80 €, D35)
 - Ne pas recopier la base locale : le compte « demo » et les avis / messages de démo n'existent qu'en local
 - Resend : vérifier le domaine d'envoi, créer la clé, remplir `RESEND_API_KEY`, `MAIL_FROM`, `CONTACT_EMAIL`, `BACKUP_EMAIL` (README › E-mails, D45)
@@ -107,7 +108,7 @@
 | T2 | Formulaire | Route de l'API (stockage MongoDB + notification e-mail) · Formspree | **Tranché** : route de l'API, messages visibles dans `/admin` et envoyés par e-mail via Resend (D45) |
 | T3 | Analytics | Plausible (payant, UE) · Umami (gratuit, auto-hébergé) | Plausible |
 | T4 | Édition par le client | ~~Markdown · Keystatic~~ | **Tranché : admin + API (D9)** |
-| T5 | MongoDB | Base créée dans Dokploy · MongoDB Atlas | Base Dokploy sur le même VPS (sauvegardes Dokploy à activer) |
+| T5 | MongoDB | Base créée dans Dokploy · MongoDB Atlas · service de la stack | **Tranché** : service `mongo` de `compose.yaml` (D53) |
 
 ## Journal des dépendances ajoutées
 | Paquet | Pourquoi |
