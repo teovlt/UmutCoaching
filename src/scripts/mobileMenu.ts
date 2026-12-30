@@ -41,6 +41,24 @@ export const startMobileMenu = () => {
       setOpen(true);
     });
     closeButton.addEventListener("click", close);
+    // Link to a section of this page (« Avis »): nothing reloads, so close the
+    // menu first, then scroll (the page is locked while it is open)
+    dialog.addEventListener("click", (event) => {
+      const link = (event.target as Element).closest<HTMLAnchorElement>("a[href*='#']");
+      if (!link || link.pathname !== location.pathname) return;
+      const target = document.getElementById(link.hash.slice(1));
+      if (!target) return;
+      event.preventDefault();
+      dialog.addEventListener(
+        "close",
+        () => {
+          history.pushState(null, "", link.hash);
+          target.scrollIntoView();
+        },
+        { once: true },
+      );
+      close();
+    });
     // Escape: animate instead of closing at once
     dialog.addEventListener("cancel", (event) => {
       event.preventDefault();

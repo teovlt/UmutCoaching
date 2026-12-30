@@ -12,7 +12,7 @@ mais chaque sujet important a **sa propre URL** :
 | Évolution | Ajouter un programme, un blog ou une 2ᵉ langue = ajouter des fichiers, pas refondre. |
 | Mesure | Analytics par page → on sait ce qui convertit. |
 
-La navigation (`Méthode · Services · À propos` + CTA, sans numéros ni page Tarifs : D31, D32) pointe vers des **pages**.
+La navigation (`Services · Méthode · Avis · À propos` + CTA, sans numéros ni page Tarifs : D31, D32) pointe vers des **pages**, sauf « Avis » (section de l'accueil, masquée sans avis : D51).
 Sur l'accueil, chaque section reprend ces blocs en version courte avec un lien `[ voir le détail ]`.
 
 ## Plan du site (v1)
@@ -63,10 +63,10 @@ version `/de/`, espace client.
 |---|---|---|---|
 | 00 | **Hero** (D33) | Grille « bento ». Case titre : label `Umut Paçal · coach musculation · FR / TR / EN`, H1 « Mesurer. Ajuster. Progresser. » (« Ajuster. » en cobalt) suivi, dans le même H1, de « Coach musculation, en salle et en ligne. », chapeau avec la zone, CTA cobalt + `[ voir les services ]`. À côté : grand portrait, avec le bouton « Qui suis-je ? » vers `/a-propos` en haut à droite, qui déborde du cadre (D38). Dessous : case **avis client** (1er témoignage réel de l'API ; en `pnpm dev` sans avis, un gabarit « exemple » ; en ligne sans avis, une case « en bref » : qualification, langues, zone, jamais de faux avis) et **2 chiffres** avec icône (`/admin` › Infos du site, sinon 12 sem. et 24 h). | labo |
 | ~~01~~ | ~~Bandeau chiffres~~ | Intégré au bas du hero (D32). | — |
-| 02 | **Services** | « Cartes comparatives » (D42) : les offres côte à côte, même liste de critères dans chaque carte (✓ inclus / tiret gris), cochés dans `/admin` › Services. À la place du prix, la durée en gros chiffre mono (prix seulement s'il est saisi, D31). L'offre « mise en avant » : cadre graphite, `RecommendedTag`, bouton cobalt « Réserver une séance » ; les autres : bouton secondaire vers leur page. Pas de photo. Conditions dessous. | labo |
+| 02 | **Services** | Cartes d'offre (D42, D54) : les offres côte à côte, chacune avec sa liste « Ce qui est inclus » (✓), saisie dans `/admin` › Services et reprise sur sa page. À la place du prix, la durée en gros chiffre mono (prix seulement s'il est saisi, D31). L'offre « mise en avant » : cadre graphite, `RecommendedTag`, bouton cobalt « Réserver une séance » ; les autres : bouton secondaire vers leur page. Pas de photo. Conditions dessous. | labo |
 | 03 | **Méthode** | « La fiche » (D48, remplace la courbe de D41) : à gauche les 3 étapes numérotées 01 / 02 / 03 (Mesurer · séance 1 · S01, Ajuster · chaque semaine · S02 → S11, Progresser · semaine 12 · S12) ; à droite un extrait de la fiche de suivi de `/methode` redessiné aux couleurs du site (5 semaines, squat, poids, ressenti, note du coach, ligne d'évolution avec mini-courbe cobalt), **valeurs fictives annoncées** au-dessus du tableau. Survoler une étape allume ses semaines (et inversement), en CSS seul. Lien vers `/methode`. Mobile : poids et ressenti masqués. Placée après les services (D42). | labo |
 | 03c | **Bande photo** | Titre léger « galerie » (D38). Ses photos à la salle, de bord à bord, défilement lent (pause au survol / bouton, statique si mouvement réduit) (D32). | blanc |
-| 04 | **Avis** | Témoignages réels (consentement écrit), cartes blanches. Sans avis : section absente du site ; en `pnpm dev`, 3 gabarits marqués « exemple » (D32). | blanc |
+| 04 | **Avis** | Témoignages réels (consentement écrit), cartes blanches, avec une photo ou un avant / après (D51). Lien « Avis » du menu (`/#avis`). Sans avis : section absente du site ; en `pnpm dev`, 3 gabarits marqués « exemple » (D32). | blanc |
 | ~~02b~~ | ~~Une semaine type~~ | Retirée (D32) : ne collait plus aux 3 services. | — |
 | ~~06~~ | ~~À propos (court)~~ | Retirée (D38) : remplacée par le bouton « Qui suis-je ? » du hero. | — |
 | 06b | **En vidéo** | Les 3 premières vidéos affichées de `/admin` › Vidéos, hébergées par l'API, en boucle sans le son tant qu'elles sont à l'écran, bouton pause ; box graphite « rejoindre les réseaux » (Instagram, TikTok…) dans la place libre s'il en manque (D43) ; section absente sans vidéo (D30). | labo |
@@ -119,7 +119,8 @@ programmes: {
   image?: image();
 }
 faq:          { question: string; order: number; page: ('accueil'|'tarifs'|'programmes'|string)[] } + body markdown
-temoignages:  { name: string; context: string; quote: string; metric?: string; consent: true; photo?: image() }
+temoignages:  { name: string; context: string; quote: string; metric?: string; consent: true;
+                photoMode: "photo" | "avant-apres"; photo?: image(); before?: image(); after?: image(); photoConsent: boolean }
 ```
 `consent: true` est **obligatoire** dans le schéma (validation Mongoose) : impossible de publier un témoignage sans.
 Chaque document a aussi `visible` et `order` (masquer / réordonner depuis l'admin).
@@ -129,14 +130,14 @@ document unique `settings` dans l'API ; `src/data/site.ts` en donne les valeurs 
 
 ## Admin `/admin` (noindex)
 Connexion (JWT) → écran d'accueil → rubriques : Messages · Services · Questions fréquentes · Avis clients (case
-consentement obligatoire) · Photos · Vidéos · Infos du site · Mentions légales · Comptes · Sauvegardes (comptes `dev`
+consentement obligatoire) · Photos · Vidéos · Infos du site · Mentions légales · Comptes · Documentation · Sauvegardes (comptes `dev`
 seulement, D44). Pages Astro + scripts vanilla,
 avec un style propre à l'admin, simple et coloré, pensé pour Umut (D34, `docs/03-design-system.md` §10).
 
 Routes (statiques, `prerender = true` ; les données sont chargées dans le navigateur après connexion) :
 `/admin/connexion` · `/admin` (accueil : bienvenue, cartes des rubriques, « Comment ça marche ? ») · `/admin/messages` ·
-`/admin/textes` (+ `/a-propos`, `/methode`, `/services`, `/reserver`, D49) · `/admin/programmes` · `/admin/faq` · `/admin/temoignages` · `/admin/photos` · `/admin/videos` · `/admin/infos` · `/admin/mentions-legales` ·
-`/admin/comptes` · `/admin/sauvegardes` · `/admin/mot-de-passe-oublie` · `/admin/nouveau-mot-de-passe` (lien reçu par
+`/admin/textes` (+ `/a-propos`, `/methode`, `/services`, `/reserver`, D56) · `/admin/programmes` · `/admin/faq` · `/admin/temoignages` · `/admin/photos` · `/admin/videos` · `/admin/infos` · `/admin/mentions-legales` ·
+`/admin/comptes` · `/admin/documentation` (mode d'emploi, D50) · `/admin/sauvegardes` · `/admin/mot-de-passe-oublie` · `/admin/nouveau-mot-de-passe` (lien reçu par
 e-mail, D45).
 Les rubriques (nom, explication, couleur, icône, où ça s'affiche) sont décrites une fois dans `src/lib/admin/sections.ts`
 (menu, cartes de l'accueil, bandeau de chaque page). Les champs des formulaires sont décrits une seule fois dans
@@ -149,7 +150,7 @@ qu'aux comptes `dev` ; l'API le vérifie (`/api/users`, `/api/backups`).
 - `<title>` : `{Page} — umut. coach musculation [Ville]` ; description 140–160 car. par page.
 - JSON-LD : `Person` (Umut) + `LocalBusiness`/`HealthAndBeautyBusiness` (si adresse) ou `ProfessionalService`, `Service` par programme, `FAQPage` sur les pages FAQ.
 - `og-image` 1200×630 générée depuis la marque (fond labo, wordmark, H1).
-- `sitemap-index.xml`, `robots.txt`, canonical par langue, `hreflang` fr / en / tr + `x-default` (français),
+- `/sitemap.xml` (généré à la requête : pages + services visibles, en fr / en / tr), `/robots.txt`, canonical par langue, `hreflang` fr / en / tr + `x-default` (français),
   `<html lang>` et `og:locale` selon la langue.
 
 ## Tiers & conformité

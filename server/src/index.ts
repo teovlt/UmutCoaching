@@ -15,7 +15,8 @@ import { userRouter } from "./routes/user.routes.js";
 // Read first: a malformed BACKUP_ENCRYPTION_KEY stops the boot instead of failing at 3 a.m.
 const backupSettings = backupConfig();
 const backups = createBackupService(backupSettings);
-const backupSchedule = backups.enabled && backupSettings.cron !== "off" ? { cron: backupSettings.cron, timezone: backupSettings.timezone } : null;
+const backupSchedule =
+  backups.enabled && backupSettings.cron !== "off" ? { cron: backupSettings.cron, timezone: backupSettings.timezone } : null;
 if (process.env.NODE_ENV === "production" && !backups.enabled) {
   console.warn("BACKUP_ENCRYPTION_KEY is unset: no backup will be made");
 }

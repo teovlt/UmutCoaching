@@ -5,6 +5,7 @@
 // desktop, « Menu » button on mobile, styles in src/styles/admin.css.
 import AdminIcon from "@/components/admin/AdminIcon.astro";
 import { adminSections } from "@/lib/admin/sections";
+import { cspMeta } from "@/lib/csp";
 import "@/styles/global.css";
 import "@/styles/admin.css";
 
@@ -26,92 +27,91 @@ const nav = [
 <html lang="fr" class="admin-html">
   <head>
     <meta charset="utf-8" />
+    {import.meta.env.PROD && <meta http-equiv="Content-Security-Policy" content={cspMeta} />}
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title} — mon site umut.</title>
     <meta name="robots" content="noindex, nofollow" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   </head>
   <body class:list={["admin", bare && "admin--bare"]}>
-    <a href="#contenu" class="admin-skip">Aller au contenu</a>
+    <a href="#contenu" class="admin-skip">
+      Aller au contenu
+    </a>
 
-    {
-      !bare && (
-        <>
-          <header class="admin-topbar">
-            <a href="/admin" class="admin-brand">
-              umut<span class="admin-brand__dot">.</span>
-              <span class="admin-brand__tag">mon site</span>
+    {!bare && (
+      <>
+        <header class="admin-topbar">
+          <a href="/admin" class="admin-brand">
+            umut<span class="admin-brand__dot">.</span>
+            <span class="admin-brand__tag">mon site</span>
+          </a>
+          <button
+            type="button"
+            class="admin-btn admin-btn--secondary admin-topbar__menu"
+            data-menu-button
+            aria-expanded="false"
+            aria-controls="admin-sidebar"
+          >
+            <span data-menu-open-icon>
+              <AdminIcon name="menu" />
+            </span>
+            <span data-menu-close-icon hidden>
+              <AdminIcon name="close" />
+            </span>
+            Menu
+          </button>
+        </header>
+
+        <aside id="admin-sidebar" class="admin-sidebar" data-sidebar aria-label="Menu de l’administration">
+          <a href="/admin" class="admin-brand admin-sidebar__brand">
+            umut<span class="admin-brand__dot">.</span>
+            <span class="admin-brand__tag">mon site</span>
+          </a>
+          <nav aria-label="Rubriques">
+            <ul class="admin-nav">
+              {nav.map((item) => {
+                const active = path === item.href || (item.href !== "/admin" && path.startsWith(`${item.href}/`));
+                const devOnly = "devOnly" in item && item.devOnly === true;
+                return (
+                  <li data-dev-only={devOnly ? "" : undefined} hidden={devOnly}>
+                    <a href={item.href} class:list={["admin-nav__link", active && "is-active"]} aria-current={active ? "page" : undefined}>
+                      <span class={`admin-bubble admin-bubble--${item.color}`}>
+                        <AdminIcon name={item.icon} />
+                      </span>
+                      <span class="admin-nav__text">
+                        <span class="admin-nav__label">
+                          {item.label}
+                          {item.key === "messages" && (
+                            <span class="admin-badge" data-unread-badge hidden>
+                              <span data-unread-count>0</span>
+                              <span class="sr-only">non lu(s)</span>
+                            </span>
+                          )}
+                        </span>
+                        <span class="admin-nav__hint">{item.hint}</span>
+                      </span>
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+          <div class="admin-sidebar__foot">
+            <a href="/" target="_blank" rel="noopener" class="admin-btn admin-btn--secondary admin-btn--block">
+              <AdminIcon name="external" />
+              Voir mon site
+              <span class="sr-only">(s’ouvre dans un nouvel onglet)</span>
             </a>
-            <button
-              type="button"
-              class="admin-btn admin-btn--secondary admin-topbar__menu"
-              data-menu-button
-              aria-expanded="false"
-              aria-controls="admin-sidebar"
-            >
-              <span data-menu-open-icon>
-                <AdminIcon name="menu" />
-              </span>
-              <span data-menu-close-icon hidden>
-                <AdminIcon name="close" />
-              </span>
-              Menu
+            <button type="button" data-logout class="admin-btn admin-btn--ghost admin-btn--block">
+              <AdminIcon name="logout" />
+              Se déconnecter
             </button>
-          </header>
-
-          <aside id="admin-sidebar" class="admin-sidebar" data-sidebar aria-label="Menu de l’administration">
-            <a href="/admin" class="admin-brand admin-sidebar__brand">
-              umut<span class="admin-brand__dot">.</span>
-              <span class="admin-brand__tag">mon site</span>
-            </a>
-            <nav aria-label="Rubriques">
-              <ul class="admin-nav">
-                {nav.map((item) => {
-                  const active = path === item.href || (item.href !== "/admin" && path.startsWith(`${item.href}/`));
-                  const devOnly = "devOnly" in item && item.devOnly === true;
-                  return (
-                    <li data-dev-only={devOnly ? "" : undefined} hidden={devOnly}>
-                      <a
-                        href={item.href}
-                        class:list={["admin-nav__link", active && "is-active"]}
-                        aria-current={active ? "page" : undefined}
-                      >
-                        <span class={`admin-bubble admin-bubble--${item.color}`}>
-                          <AdminIcon name={item.icon} />
-                        </span>
-                        <span class="admin-nav__text">
-                          <span class="admin-nav__label">
-                            {item.label}
-                            {item.key === "messages" && (
-                              <span class="admin-badge" data-unread-badge hidden>
-                                <span data-unread-count>0</span>
-                                <span class="sr-only">non lu(s)</span>
-                              </span>
-                            )}
-                          </span>
-                          <span class="admin-nav__hint">{item.hint}</span>
-                        </span>
-                      </a>
-                    </li>
-                  );
-                })}
-              </ul>
-            </nav>
-            <div class="admin-sidebar__foot">
-              <a href="/" target="_blank" rel="noopener" class="admin-btn admin-btn--secondary admin-btn--block">
-                <AdminIcon name="external" />
-                Voir mon site
-                <span class="sr-only">(s’ouvre dans un nouvel onglet)</span>
-              </a>
-              <button type="button" data-logout class="admin-btn admin-btn--ghost admin-btn--block">
-                <AdminIcon name="logout" />
-                Se déconnecter
-              </button>
-            </div>
-          </aside>
-        </>
-      )
-    }
+          </div>
+        </aside>
+      </>
+    )}
 
     <main id="contenu" class="admin-main" tabindex="-1">
       <slot />

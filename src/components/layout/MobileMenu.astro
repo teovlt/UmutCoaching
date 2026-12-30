@@ -7,13 +7,15 @@
 // the panel drops in like a shutter, the links tip in one after the other in
 // 3D, and everything goes back up on close. Still with reduced motion.
 import Button from "@/components/ui/Button.astro";
-import { bookingHref, isActive, mainNav } from "@/data/navigation";
+import { bookingHref, isActive } from "@/data/navigation";
 import { localePath } from "@/i18n/config";
 import { ui } from "@/i18n/ui";
+import { getMainNav } from "@/lib/api";
 import LangSwitcher from "./LangSwitcher.astro";
 
 const { lang, path } = Astro.locals;
 const t = ui[lang];
+const mainNav = await getMainNav();
 ---
 
 <div class="lg:hidden" data-mobile-menu>

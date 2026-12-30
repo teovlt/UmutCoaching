@@ -2,7 +2,7 @@
 import { type SettingsSection, settingsFields } from "@/lib/admin/schemas";
 import { api, errorText, requireLogin } from "./api";
 import { clearError, showError, toast } from "./feedback";
-import { fillForm, readForm, setupImages } from "./form";
+import { fillForm, goToField, readForm, setupImages } from "./form";
 
 export const startSettings = () => {
   requireLogin();
@@ -19,6 +19,7 @@ export const startSettings = () => {
       .then((settings) => {
         fillForm(form, fields, settings);
         status.textContent = "Modifiez ce que vous voulez, puis cliquez sur « Enregistrer ».";
+        goToField(form);
       })
       .catch((err) => {
         status.textContent = "";

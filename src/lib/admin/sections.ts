@@ -18,6 +18,7 @@ export type AdminSectionKey =
   | "infos"
   | "legal"
   | "comptes"
+  | "documentation"
   | "sauvegardes";
 
 export interface AdminSection {
@@ -108,8 +109,7 @@ export const adminSections: AdminSection[] = [
     color: "primary",
     intro:
       "Toutes les photos du site, en deux onglets : les photos de chaque page, et la galerie qui défile sur l’accueil. Envoyez la photo telle quelle depuis votre téléphone : elle est redimensionnée et allégée automatiquement.",
-    where:
-      "Une photo laissée vide garde la photo de départ. Les photos des services et des avis se changent dans leur rubrique.",
+    where: "Une photo laissée vide garde la photo de départ. Les photos des services et des avis se changent dans leur rubrique.",
     preview: "/",
   },
   {
@@ -134,7 +134,8 @@ export const adminSections: AdminSection[] = [
     color: "primary",
     intro:
       "Vos coordonnées, vos horaires, vos réseaux sociaux, vos chiffres clés et vos conditions. Un champ laissé vide affiche « [À CONFIRMER] » sur le site.",
-    where: "Ces infos s’affichent un peu partout : en bas de chaque page, sur l’accueil, « À propos » et « Réserver ». Votre présentation se modifie dans « Textes ».",
+    where:
+      "Ces infos s’affichent un peu partout : en bas de chaque page, sur l’accueil, « À propos » et « Réserver ». Votre présentation se modifie dans « Textes ».",
     preview: "/",
   },
   {
@@ -158,7 +159,18 @@ export const adminSections: AdminSection[] = [
     color: "primary",
     intro:
       "Les personnes qui peuvent se connecter à cet espace. Modifiez ici votre nom, votre e-mail et votre mot de passe, ou donnez un accès à quelqu’un de confiance en lui créant un compte.",
-    where: "Ces comptes sont privés : ils ne s’affichent nulle part sur le site.",
+    where: "Ces comptes sont privés : ils ne s’affichent nulle part sur le site.",
+  },
+  {
+    key: "documentation",
+    href: "/admin/documentation",
+    label: "Documentation",
+    hint: "Le mode d’emploi, avec des raccourcis",
+    icon: "book",
+    color: "primary",
+    intro:
+      "Le mode d’emploi de votre site, rubrique par rubrique. Cherchez un mot, ou cliquez sur un raccourci pour arriver directement au bon endroit.",
+    where: "Cette page est privée : elle ne s’affiche pas sur le site. La lire ne change rien, vous pouvez cliquer partout.",
   },
   {
     key: "sauvegardes",
@@ -170,9 +182,8 @@ export const adminSections: AdminSection[] = [
     devOnly: true,
     intro:
       "Copies chiffrées de toute la base de données (contenus, messages, comptes), faites automatiquement chaque nuit. Téléchargez-en une de temps en temps pour la garder hors du serveur.",
-    where: "Visible des comptes développeur seulement. Les photos et vidéos envoyées ne sont pas dans ces copies (volume « uploads »).",
+    where: "Visible des comptes développeur seulement. Les photos et vidéos envoyées ne sont pas dans ces copies (volume « uploads »).",
   },
 ];
 
-export const adminSection = (key: AdminSectionKey): AdminSection =>
-  adminSections.find((section) => section.key === key) as AdminSection;
+export const adminSection = (key: AdminSectionKey): AdminSection => adminSections.find((section) => section.key === key) as AdminSection;

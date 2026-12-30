@@ -4,7 +4,7 @@ import { HttpError } from "../middleware/error.middleware.js";
 import { PageText, getPageTexts } from "../models/PageText.js";
 import { isTextPage, readPageTexts } from "../utils/pageTexts.js";
 
-// Texts of the public pages (/admin › Textes, D49)
+// Texts of the public pages (/admin › Textes, D56)
 export const textRouter = Router();
 
 textRouter.get("/", async (_req, res) => {

@@ -25,11 +25,6 @@ const control = (form: HTMLFormElement, name: string) => form.elements.namedItem
 
 const SEPARATOR = " | ";
 
-/** The checkboxes of a `checks` field (they share its name) */
-const checkboxes = (form: HTMLFormElement, name: string) => [
-  ...form.querySelectorAll<HTMLInputElement>(`input[type="checkbox"][name="${name}"]`),
-];
-
 /**
  * The progress bar of a photo / video field: `show(0…1)` while the file is
  * sent, `show(null)` while the API prepares it (moving bar, no percentage),
@@ -73,11 +68,6 @@ export const fillForm = (form: HTMLFormElement, fields: FieldDef[], doc: Doc) =>
       showVideo(form, field.name, video.url ?? "", video.poster ?? "");
       continue;
     }
-    if (field.kind === "checks") {
-      const ticked = Array.isArray(value) ? value.map(String) : [];
-      for (const box of checkboxes(form, field.name)) box.checked = ticked.includes(box.value);
-      continue;
-    }
     if (field.kind === "image") {
       const image = (value ?? {}) as { url?: string; alt?: string };
       const url = control(form, `${field.name}.url`);
@@ -97,12 +87,47 @@ export const fillForm = (form: HTMLFormElement, fields: FieldDef[], doc: Doc) =>
         ? value.map((row: Doc) => field.keys.map((key) => String(row?.[key] ?? "")).join(SEPARATOR)).join("\n")
         : "";
     else el.value = value === undefined || value === null ? "" : String(value);
+    // A value missing from an older document: keep the first option selected
+    if (el instanceof HTMLSelectElement && el.selectedIndex < 0) el.selectedIndex = 0;
   }
+  updateConditions(form);
+};
+
+/** Shows the `showIf` fields that match their select. The others are disabled
+ *  too, so a hidden required field never blocks the form */
+const updateConditions = (form: HTMLFormElement) => {
+  for (const box of form.querySelectorAll<HTMLElement>("[data-show-if]")) {
+    const shown = control(form, box.dataset.showIf as string)?.value === box.dataset.showValue;
+    box.hidden = !shown;
+    for (const el of box.querySelectorAll<HTMLInputElement | HTMLButtonElement>("input, textarea, select, button")) el.disabled = !shown;
+  }
+};
+
+/** Shortcut of the documentation (/admin/infos#infos-phone): go to that field,
+ *  once the form is filled (long texts move the fields down) */
+export const goToField = (form: HTMLFormElement) => {
+  const target = document.getElementById(location.hash.slice(1));
+  if (!target || !form.contains(target)) return;
+  target.scrollIntoView({ block: "center", behavior: "instant" });
+  target.focus({ preventScroll: true });
+};
+
+/** Follows the selects that `showIf` fields depend on */
+export const setupConditions = (form: HTMLFormElement) => {
+  form.addEventListener("change", (event) => {
+    if (event.target instanceof HTMLSelectElement) updateConditions(form);
+  });
 };
 
 export const readForm = (form: HTMLFormElement, fields: FieldDef[]): Doc => {
   const doc: Doc = {};
   for (const field of fields) {
+    // Choice not selected: its photos and consent are cleared, not kept
+    // unseen in the public API
+    if (field.showIf && control(form, field.showIf.name)?.value !== field.showIf.value) {
+      setPath(doc, field.name, field.kind === "image" ? { url: "", alt: "" } : field.kind === "checkbox" ? false : null);
+      continue;
+    }
     if (field.kind === "video") {
       const read = (key: string) => control(form, `${field.name}.${key}`)?.value ?? "";
       setPath(doc, field.name, {
@@ -112,16 +137,6 @@ export const readForm = (form: HTMLFormElement, fields: FieldDef[]): Doc => {
         height: Number(read("height")) || 0,
         audio: read("audio") === "true",
       });
-      continue;
-    }
-    if (field.kind === "checks") {
-      setPath(
-        doc,
-        field.name,
-        checkboxes(form, field.name)
-          .filter((box) => box.checked)
-          .map((box) => box.value),
-      );
       continue;
     }
     if (field.kind === "image") {

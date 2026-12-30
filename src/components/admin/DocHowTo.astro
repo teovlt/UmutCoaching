@@ -1,0 +1,45 @@
+---
+// One « how to » of /admin/documentation: a closed <details> with numbered
+// steps, remarks and shortcut buttons. `data-doc-item`: found by the search.
+import type { HowTo } from "@/lib/admin/documentation";
+import AdminIcon from "./AdminIcon.astro";
+
+interface Props {
+  howTo: HowTo;
+}
+
+const { title, steps = [], notes = [], links = [] } = Astro.props.howTo;
+---
+
+<details class="admin-doc-item" data-doc-item>
+  <summary class="admin-doc-item__summary">
+    <span>{title}</span>
+    <AdminIcon name="down" class="admin-icon admin-doc-item__chevron" />
+  </summary>
+  <div class="admin-doc-item__body">
+    {steps.length > 0 && (
+      <ol class="admin-doc-steps">
+        {steps.map((step) => (
+          <li>{step}</li>
+        ))}
+      </ol>
+    )}
+    {notes.length > 0 && (
+      <ul class="admin-tips-list">
+        {notes.map((note) => (
+          <li>{note}</li>
+        ))}
+      </ul>
+    )}
+    {links.length > 0 && (
+      <div class="admin-doc-links">
+        {links.map((link) => (
+          <a href={link.href} class="admin-btn admin-btn--secondary">
+            {link.label}
+            <AdminIcon name="arrowRight" />
+          </a>
+        ))}
+      </div>
+    )}
+  </div>
+</details>

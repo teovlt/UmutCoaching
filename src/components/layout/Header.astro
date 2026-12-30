@@ -8,14 +8,16 @@
 // opening MobileMenu.
 import SymbolSmall from "@/assets/brand/umut-symbol-small.svg";
 import Button from "@/components/ui/Button.astro";
-import { bookingHref, isActive, mainNav } from "@/data/navigation";
+import { bookingHref, isActive } from "@/data/navigation";
 import { localePath } from "@/i18n/config";
 import { ui } from "@/i18n/ui";
+import { getMainNav } from "@/lib/api";
 import LangSwitcher from "./LangSwitcher.astro";
 import MobileMenu from "./MobileMenu.astro";
 
 const { lang, path } = Astro.locals;
 const t = ui[lang];
+const mainNav = await getMainNav();
 ---
 
 <header class="sticky top-0 z-40 border-b border-line bg-white">

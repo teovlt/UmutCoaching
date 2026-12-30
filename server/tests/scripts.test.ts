@@ -24,7 +24,7 @@ const dir = await mkdtemp(path.join(tmpdir(), "umut-scripts-"));
 // Not where the backups are, to check that they are found in BACKUP_DIR
 const elsewhere = path.join(dir, "elsewhere");
 await mkdir(elsewhere);
-useDatabase("scripts");
+await useDatabase("scripts");
 after(() => rm(dir, { recursive: true, force: true }));
 
 const start = (script: string, args: string[] = [], env: Record<string, string> = {}) => {
@@ -187,6 +187,7 @@ test("seedContent: fills an empty site, never what was edited, unless asked", as
 
   await Programme.updateOne({ slug: "coaching-individuel" }, { title: "Mon titre" });
   await Settings.updateOne({ key: "site" }, { "about.title": "Mon histoire", city: "Bellegarde-sur-Valserine et alentours" });
+  await Settings.collection.updateOne({ key: "site" }, { $set: { "i18n.tr.pricingTerms": null } });
   const again = await seed();
   assert.match(again.out, /Programmes: 0 created, 3 already there/);
   assert.match(again.out, /Settings: already filled in/);
@@ -197,7 +198,7 @@ test("seedContent: fills an empty site, never what was edited, unless asked", as
   // A site seeded by the first versions
   await Programme.updateOne(
     { slug: "coaching-individuel" },
-    { $set: { title: "Coaching individuel", priceFrom: 80, compare: [] }, $unset: { i18n: "" } },
+    { $set: { title: "Coaching individuel", priceFrom: 80 }, $unset: { i18n: "" } },
   );
   await Programme.create({ title: "Nutrition", slug: "nutrition", format: "en-ligne" });
   await Faq.updateOne({}, { $unset: { i18n: "" } });
@@ -206,16 +207,25 @@ test("seedContent: fills an empty site, never what was edited, unless asked", as
     { key: "site" },
     { city: "Bellegarde-sur-Valserine", gym: "Profit Valserhône", "about.text": "Je m'entraîne en musculation depuis 10 ans" },
   );
+  // A term withdrawn since: only this one goes, in the three languages
+  await Settings.updateOne(
+    { key: "site" },
+    {
+      pricingTerms: ["Mon tarif", "Sans engagement de durée "],
+      "i18n.en.pricingTerms": ["No minimum commitment"],
+    },
+  );
   const upgraded = await seed();
   for (const line of [
     /offer renamed, price removed/,
     /1 retired offer\(s\) hidden/,
     /English and Turkish added to 1/,
-    /comparison rows added to 1/,
     /1 outdated question\(s\) hidden/,
+    /outdated term removed from pricingTerms/,
   ])
     assert.match(upgraded.out, line);
   assert.equal((await Programme.findOne({ slug: "nutrition" }))?.visible, false);
+  assert.deepEqual([...((await Settings.findOne())?.pricingTerms ?? [])], ["Mon tarif"]);
   assert.equal((await Settings.findOne())?.gym, "");
   assert.match((await Settings.findOne())?.city ?? "", /Genève/);
 

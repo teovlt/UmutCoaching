@@ -14,7 +14,7 @@ import { isPlaceholder } from "@/data/site";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { getFaqs, getGallery, getProgrammes, getSettings, getTemoignages, getVideos } from "@/lib/api";
 import { priceText } from "@/lib/format";
-import { languages, localePath } from "@/i18n/config";
+import { localePath } from "@/i18n/config";
 
 const { lang } = Astro.locals;
 const [settings, programmes, temoignages, faqs, videos, gallery] = await Promise.all([
@@ -45,7 +45,7 @@ const jsonLd = [
     alternateName: settings.brand,
     description,
     url: pageUrl,
-    inLanguage: languages[lang].htmlLang,
+    image: new URL(`/og/${lang}.png`, Astro.site).href,
     // "06 31 …" → "+33631…" (international format expected by schema.org)
     telephone: known(settings.phone)
       ?.replace(/[^\d+]/g, "")

@@ -1,4 +1,4 @@
-// Fields of /admin › Textes (D49): one tab per public page. The starting texts
+// Fields of /admin › Textes (D56): one tab per public page. The starting texts
 // are in src/i18n/pages.ts, under the same names. Each field exists in the
 // three languages: "fr.heroLead", "en.heroLead", "tr.heroLead".
 import type { PageKey } from "../../i18n/pages";

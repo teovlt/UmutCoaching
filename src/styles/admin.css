@@ -922,9 +922,18 @@
 .admin-row__thumb {
   width: 4.5rem;
   height: 4.5rem;
+  display: flex;
+  gap: 2px;
+  overflow: hidden;
   border-radius: var(--radius-admin-md);
-  object-fit: cover;
   background: var(--color-admin-bg);
+}
+.admin-row__thumb img {
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  flex: 1;
+  object-fit: cover;
 }
 @media (min-width: 64rem) {
   .admin-row:has(.admin-row__thumb) {
@@ -1336,7 +1345,12 @@
   background: var(--color-admin-primary);
 }
 .admin-upload-progress progress:indeterminate {
-  background: linear-gradient(90deg, var(--color-admin-primary-tint) 0 35%, var(--color-admin-primary) 35% 65%, var(--color-admin-primary-tint) 65%)
+  background: linear-gradient(
+      90deg,
+      var(--color-admin-primary-tint) 0 35%,
+      var(--color-admin-primary) 35% 65%,
+      var(--color-admin-primary-tint) 65%
+    )
     0 0 / 200% 100% var(--color-admin-primary-tint);
   animation: admin-progress-move 1.2s linear infinite;
 }
@@ -2020,20 +2034,6 @@
   }
 }
 
-/* `checks` field: one checkbox per option (Services › comparison rows, D42) */
-.admin-checks {
-  display: grid;
-  gap: 0 1.5rem;
-}
-.admin-checks .admin-check__label {
-  font-weight: 400;
-}
-@media (min-width: 48rem) {
-  .admin-checks {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
 /* ---------- Compact (D46) --------------------------------------------------
    Tout l'admin est en rem : une base de 14 px (au lieu de 16) resserre textes,
    marges et cartes d'un coup. Les cibles tactiles gardent 44 px (--tap-min, en px). */
@@ -2280,6 +2280,191 @@
   padding: 2rem 1rem;
   color: var(--color-admin-soft);
   text-align: center;
+}
+
+/* ---------- Documentation (D50) -------------------------------------------- */
+.admin-doc-search {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.admin-doc-search__box {
+  position: relative;
+}
+.admin-doc-search__box .admin-icon {
+  position: absolute;
+  top: 50%;
+  left: 0.875rem;
+  color: var(--color-admin-soft);
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+.admin-doc-search__box .admin-input {
+  padding-left: 2.75rem;
+}
+[data-doc] [data-nomatch] {
+  display: none;
+}
+
+.admin-doc-shortcuts {
+  display: grid;
+  gap: 1rem 1.5rem;
+}
+@media (min-width: 48rem) {
+  .admin-doc-shortcuts {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.admin-doc-shortcuts__title {
+  margin-bottom: 0.25rem;
+  color: var(--color-admin-soft);
+  font-size: var(--text-small);
+  font-weight: 700;
+}
+.admin-doc-shortcut {
+  display: flex;
+  min-height: var(--tap-min);
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.375rem 0.625rem;
+  border-radius: var(--radius-admin-sm);
+  color: var(--color-admin-text);
+  font-weight: 700;
+  line-height: 1.35;
+  text-decoration: none;
+}
+.admin-doc-shortcut .admin-icon {
+  color: var(--color-admin-primary);
+}
+.admin-doc-shortcut:hover {
+  background: var(--color-admin-primary-tint);
+  color: var(--color-admin-primary-ink);
+}
+.admin-doc-shortcut__arrow {
+  margin-left: auto;
+}
+
+.admin-doc-toc ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.admin-doc-toc__link {
+  display: inline-flex;
+  min-height: var(--tap-min);
+  align-items: center;
+  padding: 0.25rem 1rem;
+  border: 2px solid var(--color-admin-border);
+  border-radius: var(--radius-full);
+  background: var(--color-admin-surface);
+  color: var(--color-admin-primary-ink);
+  font-size: var(--text-small);
+  font-weight: 700;
+  text-decoration: none;
+}
+.admin-doc-toc__link:hover {
+  border-color: var(--color-admin-primary);
+  background: var(--color-admin-primary-tint);
+}
+
+.admin-doc-items {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.admin-doc-item {
+  border: 1px solid var(--color-admin-border);
+  border-radius: var(--radius-admin-md);
+}
+.admin-doc-item--fields {
+  border-color: transparent;
+  background: var(--color-admin-bg);
+}
+.admin-doc-item__summary {
+  display: flex;
+  min-height: var(--tap-min);
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius-admin-md);
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+.admin-doc-item__summary::-webkit-details-marker {
+  display: none;
+}
+.admin-doc-item__summary:hover {
+  background: var(--color-admin-primary-tint);
+}
+.admin-doc-item__count {
+  color: var(--color-admin-soft);
+}
+.admin-doc-item__chevron {
+  color: var(--color-admin-primary-ink);
+  transition: transform var(--duration-base) ease;
+}
+.admin-doc-item[open] > .admin-doc-item__summary .admin-doc-item__chevron {
+  transform: rotate(180deg);
+}
+.admin-doc-item__body {
+  display: flex;
+  max-width: 76ch;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 0.5rem 1rem 1.25rem;
+  overflow-wrap: anywhere;
+}
+.admin-doc-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding-left: 1.5rem;
+  list-style: decimal;
+}
+.admin-doc-steps ::marker {
+  color: var(--color-admin-primary-ink);
+  font-weight: 700;
+}
+.admin-doc-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.admin-doc-fields {
+  padding: 0 1rem 0.5rem;
+}
+.admin-doc-field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 0.875rem 0;
+  border-top: 1px solid var(--color-admin-border);
+}
+.admin-doc-field__text {
+  display: flex;
+  max-width: 76ch;
+  min-width: min(16rem, 100%);
+  flex: 1;
+  flex-direction: column;
+  gap: 0.25rem;
+  overflow-wrap: anywhere;
+}
+/* Les exemples de schemas.ts sont sur plusieurs lignes */
+.admin-doc-field__tip {
+  white-space: pre-line;
+}
+
+/* Case ouverte par un raccourci (/admin/infos#infos-phone) */
+.admin-input:target,
+.admin-media:target {
+  border-color: var(--color-admin-primary);
+  outline: 3px solid var(--color-admin-primary);
+  outline-offset: 2px;
 }
 
 /* ---------- Transition entre pages --------------------------------------------

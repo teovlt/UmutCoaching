@@ -2,7 +2,7 @@
 // edit, hide, reorder, delete
 import assert from "node:assert/strict";
 import { beforeEach, test } from "node:test";
-import { $, type Call, fakeApi, fire, html, until } from "./dom.ts";
+import { $, type Call, fakeApi, fire, goTo, html, until } from "./dom.ts";
 import type { CollectionKey } from "../src/lib/admin/schemas.ts";
 import { setToken } from "../src/scripts/admin/api.ts";
 import { mountCollection } from "../src/scripts/admin/collection.ts";
@@ -176,6 +176,26 @@ test("deleting asks first, then moves to the neighbour", async () => {
   press("a", "remove");
   await answer("danger");
   await until(() => document.querySelector(".admin-empty"));
+});
+
+test("a review shows its photo, or before and after", async () => {
+  const image = (url: string) => ({ url, alt: "" });
+  await mount("temoignages", [
+    { id: "1", name: "Léa", photo: image("/a.webp") },
+    { id: "2", name: "Tom", photoMode: "avant-apres", before: image("/b.webp"), after: image("/c.webp") },
+    { id: "3", name: "Zoé", photoMode: "avant-apres", before: image("/b.webp"), after: image("") },
+  ]);
+  const thumbs = (row: number) => [...(rows()[row]?.querySelectorAll(".admin-row__thumb img") ?? [])].map((img) => img.getAttribute("src"));
+  assert.deepEqual([thumbs(0), thumbs(1), thumbs(2)], [["/a.webp"], ["/b.webp", "/c.webp"], []]);
+  assert.deepEqual([chips(1), chips(2)], [["En ligne", "photos avant / après"], ["En ligne"]]);
+});
+
+test("the manual's « Ajouter » shortcut opens the empty form, once", async () => {
+  goTo("/admin/faq?a=1#ajouter");
+  await mount("faqs", faqs(), { add: false });
+  assert.equal(location.hash, "#ajouter");
+  await mount("faqs", faqs());
+  assert.deepEqual([$<HTMLDialogElement>("[data-editor]").open, location.search, location.hash], [true, "?a=1", ""]);
 });
 
 test("adding and editing in the window", async () => {

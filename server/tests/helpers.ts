@@ -1,7 +1,7 @@
 // Shared by the API's tests. They need a throwaway MongoDB (TEST_MONGODB_URI):
 // each file uses its own "umut-tests-…" database, dropped before and after.
 import type { AddressInfo } from "node:net";
-import { after, before } from "node:test";
+import { after } from "node:test";
 import express, { type Router } from "express";
 import mongoose from "mongoose";
 import { errorHandler, notFoundHandler } from "../src/middleware/error.middleware.js";
@@ -21,11 +21,16 @@ export const testUri = (name: string) => {
   return url.href;
 };
 
-export const useDatabase = (name: string) => {
-  before(async () => {
-    await mongoose.connect(testUri(name));
-    await mongoose.connection.dropDatabase();
-  });
+/** Mongoose makes the collections and their indexes in the background: waits for them */
+const indexed = () => Promise.all(Object.values(mongoose.models).map((model) => model.init()));
+
+// Awaited by each file, not in before(): Node runs the before() hooks of a file
+// at the same time, so an account could be created, then dropped with the database.
+export const useDatabase = async (name: string) => {
+  await mongoose.connect(testUri(name));
+  await indexed();
+  await mongoose.connection.dropDatabase();
+  await indexed();
   after(async () => {
     await mongoose.connection.dropDatabase();
     await mongoose.disconnect();
@@ -49,24 +54,19 @@ export interface Answer {
 }
 
 /** Serves `routes` on a free port. Each call comes from its own IP unless `ip` is given, so rate limits don't mix. */
-export const useApi = (routes: () => Record<string, Router>) => {
-  let url = "";
-  let close = () => {};
+export const useApi = async (routes: () => Record<string, Router>) => {
   let calls = 0;
-  before(async () => {
-    const app = express().set("trust proxy", 1).use(express.json());
-    for (const [path, router] of Object.entries(routes())) app.use(path, router);
-    app.use(notFoundHandler).use(errorHandler);
-    const server = await new Promise<import("node:http").Server>((resolve) => {
-      const listening = app.listen(0, "127.0.0.1", () => resolve(listening));
-    });
-    url = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
-    close = () => {
-      server.close();
-      server.closeAllConnections();
-    };
+  const app = express().set("trust proxy", 1).use(express.json());
+  for (const [path, router] of Object.entries(routes())) app.use(path, router);
+  app.use(notFoundHandler).use(errorHandler);
+  const server = await new Promise<import("node:http").Server>((resolve) => {
+    const listening = app.listen(0, "127.0.0.1", () => resolve(listening));
   });
-  after(() => close());
+  const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  after(() => {
+    server.close();
+    server.closeAllConnections();
+  });
 
   return async (
     method: string,

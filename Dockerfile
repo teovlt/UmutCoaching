@@ -7,8 +7,8 @@ RUN corepack enable && corepack prepare pnpm@10.11.1 --activate
 COPY package.json pnpm-lock.yaml ./
 RUN pnpm install --frozen-lockfile
 COPY . .
-# Canonical URLs and the sitemap are built from it
-ARG SITE_URL=https://umut.example
+# Canonical URLs, robots.txt and the sitemap are built from it
+ARG SITE_URL=https://umut-coaching.com
 ENV SITE_URL=$SITE_URL
 RUN pnpm run build
 

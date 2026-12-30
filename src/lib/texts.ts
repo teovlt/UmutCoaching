@@ -1,5 +1,5 @@
 // Texts of the public pages: the starting ones (src/i18n/pages.ts) with the
-// changes made in /admin › Textes laid over them (D49). Pure functions, used
+// changes made in /admin › Textes laid over them (D56). Pure functions, used
 // by the site, by /admin and by the tests.
 
 export type TextValue = string | readonly string[];

@@ -28,13 +28,12 @@ export type Programme = {
   currency: "CHF" | "EUR";
   includes: string[];
   steps: { label: string; text: string }[];
-  /** Comparison rows this offer includes (keys of src/lib/compare.ts, D42) */
-  compare?: string[];
   featured: boolean;
   status: ProgrammeStatus;
   image: Image;
   visible: boolean;
   order: number;
+  updatedAt?: string;
   i18n?: Translations<ProgrammeTexts>;
 };
 
@@ -53,7 +52,11 @@ export type Temoignage = {
   context: string;
   quote: string;
   metric: string;
+  /** One photo or a before / after pair (D51); read them with reviewPhotos() */
+  photoMode?: "photo" | "avant-apres";
   photo: Image;
+  before?: Image;
+  after?: Image;
   /** The client's rating, 1 to 5 (D35); null = no stars */
   rating?: number | null;
   /** Shown in the home page hero (D35) */

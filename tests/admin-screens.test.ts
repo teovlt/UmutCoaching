@@ -9,6 +9,7 @@ import { aboutFields, type FieldDef, settingsFields } from "../src/lib/admin/sch
 import { textFields } from "../src/lib/admin/texts.ts";
 import { startAccounts } from "../src/scripts/admin/accounts.ts";
 import { clearToken, currentUser, getToken, setToken } from "../src/scripts/admin/api.ts";
+import { startDocumentation } from "../src/scripts/admin/documentation.ts";
 import { startBackups } from "../src/scripts/admin/backups.ts";
 import { startCollections } from "../src/scripts/admin/collection.ts";
 import { startGalleryStarters } from "../src/scripts/admin/galleryStarters.ts";
@@ -293,12 +294,12 @@ test("messages: a list that cannot be loaded says so", async () => {
 
 const account = (id: string, role: Role): AdminUser => ({ id, username: `nom-${id}`, email: `${id}@example.test`, role, createdAt: "" });
 const PASSWORD = "un mot de passe long";
-const accounts = async ({ role = "admin" as Role, buttons = true, roleField = true, error = false } = {}) => {
+const accounts = async ({ role = "admin" as Role, buttons = true, roleField = true, error = false, id = "" } = {}) => {
   signInAs(role);
   serve({ "GET /users": error ? refused : [{ ...me }, account("a", "admin"), account("d", "dev")] });
   const submit = buttons ? '<button type="submit"></button>' : "";
   html(`<p data-status></p><ul data-accounts></ul>
-    <form data-me-form><input name="username" required /><input name="email" /><input name="currentPassword" /><div data-error></div>${submit}</form>
+    <form data-me-form id="${id}"><input name="username" required /><input name="email" /><input name="currentPassword" /><div data-error></div>${submit}</form>
     <form data-password-form><input name="currentPassword" required /><input name="newPassword" /><div data-error></div>${submit}</form>
     <form data-create-form><input name="username" required /><input name="email" /><input name="password" />
       ${roleField ? '<div data-role-field hidden><select name="role"><option value="admin"></option><option value="dev"></option></select></div>' : ""}<div data-error></div>${submit}</form>`);
@@ -326,6 +327,20 @@ test("accounts: an admin manages admins, a developer everyone, nobody themself",
   assert.deepEqual([form("me").get("username"), form("me").get("email")], ["umut", "umut@example.test"]);
   await accounts({ role: "dev" });
   assert.deepEqual([removable(), $("[data-role-field]").hidden], [2, false]);
+});
+
+test("accounts: the manual's shortcuts lead to the right form", async () => {
+  goTo("/admin/comptes#rien");
+  await accounts();
+  goTo("/admin/comptes#me");
+  const { scrollIntoView } = Element.prototype;
+  const seen: string[] = [];
+  Element.prototype.scrollIntoView = function () {
+    seen.push(this.id);
+  };
+  await accounts({ id: "me" });
+  Element.prototype.scrollIntoView = scrollIntoView;
+  assert.deepEqual(seen, ["me"]);
 });
 
 test("accounts: deleted after a yes", async () => {
@@ -621,6 +636,21 @@ test("settings: loaded, saved, or the problem said", async () => {
   await until(() => toasts("success").length === 1);
 });
 
+test("settings: the manual's shortcuts lead to the right field", async () => {
+  serve({ "GET /settings": { city: "Genève" } });
+  const go = async (hash: string) => {
+    goTo(`/admin/infos${hash}`);
+    editor('data-settings="infos"', settingsFields.infos);
+    document.body.insertAdjacentHTML("beforeend", '<button id="elsewhere"></button>');
+    area("phone").id = "infos-phone";
+    startSettings();
+    await until(() => area("city").value === "Genève");
+    return document.activeElement;
+  };
+  assert.equal(await go("#infos-phone"), area("phone"));
+  assert.notEqual(await go("#elsewhere"), $("#elsewhere"));
+});
+
 const leave = () => {
   const event = new Event("beforeunload", { cancelable: true });
   window.dispatchEvent(event);
@@ -726,6 +756,36 @@ test("gallery: nothing to offer, or no answer", async () => {
   gallery("data-starters='[]'");
   await pause();
   assert.equal($("#card").hidden, true);
+});
+
+// ---- Manual
+
+test("manual: the search keeps what matches, accents ignored", () => {
+  html(`<div data-doc><input id="doc-search" /><p data-doc-status></p><nav data-doc-toc></nav>
+    <section data-doc-group id="one"><details data-doc-item id="a">Téléphone  et l’e-mail</details><details data-doc-item id="b">Photo</details></section>
+    <section data-doc-group id="two"><details data-doc-fields><p data-doc-item id="c">Mon telephone</p></details></section>
+    <section data-doc-group hidden><details data-doc-item id="d">Téléphone secret</details></section></div>`);
+  startDocumentation();
+  const search = (value: string) => {
+    input("#doc-search").value = value;
+    fire($("#doc-search"), "input");
+    return [...document.querySelectorAll("[data-nomatch]")].map((el) => el.id || el.tagName);
+  };
+  const open = () => [...document.querySelectorAll("details")].map((el) => el.open);
+  assert.deepEqual(search(" "), []);
+  assert.deepEqual(search("TÉLÉPHONE"), ["NAV", "b"]);
+  // The developer's part is hidden: not counted
+  assert.equal(text("[data-doc-status]"), "2 résultats.");
+  assert.deepEqual(open(), [true, false, true, true]);
+  assert.deepEqual(search("telephone l'e-mail"), ["NAV", "b", "two", "DETAILS", "c", "SECTION", "d"]);
+  assert.equal(text("[data-doc-status]"), "1 résultat.");
+  search("zzz");
+  assert.match(text("[data-doc-status]"), /Aucun résultat/);
+  assert.deepEqual([search(""), text("[data-doc-status]"), open()], [[], "", [false, false, false, false]]);
+  document.querySelector("#one")?.insertAdjacentHTML("beforeend", "<details data-doc-item>Prix</details>".repeat(5));
+  startDocumentation();
+  search("prix");
+  assert.equal(document.querySelectorAll("#one details[open]").length, 0);
 });
 
 test("every list of the page is started", async () => {

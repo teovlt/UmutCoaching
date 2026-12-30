@@ -14,6 +14,7 @@ import { isPlaceholder } from "@/data/site";
 import { umut } from "@/data/umut";
 import { getTexts, type Settings } from "@/lib/api";
 import { withZone } from "@/lib/texts";
+import { reviewPhotos } from "@/lib/reviews";
 import type { Temoignage } from "@/lib/types";
 import { localePath } from "@/i18n/config";
 import { ui } from "@/i18n/ui";
@@ -89,8 +90,10 @@ const copy = {
 // The one Umut ticks "Afficher dans le hero" in /admin, else the first (D35)
 const real = temoignages.find((item) => item.hero) ?? temoignages[0];
 const demo = !real && import.meta.env.DEV;
+// A before / after pair is too small to read here: initials instead
+const photos = real ? reviewPhotos(real) : null;
 const review = real
-  ? { label: copy.review, quote: `« ${real.quote} »`, name: real.name, context: real.context, rating: real.rating, photo: real.photo?.url ? real.photo : null, demo: false }
+  ? { label: copy.review, quote: `« ${real.quote} »`, name: real.name, context: real.context, rating: real.rating, photo: photos?.kind === "single" ? photos.photo : null, demo: false }
   : demo
     ? { label: `${copy.review} · ${copy.example}`, quote: copy.template.quote, name: copy.template.name, context: copy.template.context, rating: 5, photo: null, demo: true }
     : null;

@@ -1,0 +1,152 @@
+---
+// docs/03-design-system.md § Carte d'offre (D54): the visible programmes side
+// by side, each with its own « Ce qui est inclus » list, the one typed in
+// /admin › Services and also shown on the offer's page: one field, so an edit
+// shows everywhere. First who it is for (« pour qui », audit C3), then the duration
+// and format as small facts, the price only once one is entered (D31). The featured programme
+// (one at most) gets a graphite frame, the RecommendedTag and the cobalt booking
+// button; the others a secondary button to their page. No photo: the data is
+// the picture. Used on the home page and on /programmes.
+// Two columns only for an even count: 3 cards stay stacked until they fit in one row.
+import Button from "@/components/ui/Button.astro";
+import RecommendedTag from "@/components/ui/RecommendedTag.astro";
+import StatusBadge from "@/components/ui/StatusBadge.astro";
+import { bookingHref } from "@/data/navigation";
+import { priceText } from "@/lib/format";
+import type { Programme } from "@/lib/types";
+import { localePath } from "@/i18n/config";
+import { ui } from "@/i18n/ui";
+
+interface Props {
+  programmes: Programme[];
+  /** h2 on /programmes (no section heading above), h3 under a section h2 */
+  headingLevel?: 2 | 3 | undefined;
+}
+
+const { programmes, headingLevel = 3 } = Astro.props;
+const Heading = headingLevel === 2 ? "h2" : "h3";
+const { lang } = Astro.locals;
+const t = ui[lang];
+const featuredId = programmes.find((p) => p.featured)?.id;
+
+const cards = programmes.map((p) => ({
+  ...p,
+  isFeatured: p.id === featuredId,
+  price: priceText(p, lang),
+}));
+---
+
+<ul data-stagger class:list={["grid gap-6", cards.length % 2 === 0 && "md:grid-cols-2", cards.length >= 3 && "lg:grid-cols-3"]}>
+  {cards.map((p) => (
+    <li class:list={["programs-card card relative flex flex-col p-6 md:p-8", p.isFeatured && "is-featured"]}>
+      {p.isFeatured && <RecommendedTag class="programs-badge bg-white" />}
+
+      <!-- Who it is for comes first: that is what decides (audit C3) -->
+      <div class="flex flex-col gap-3">
+        <div class="flex items-start justify-between gap-4">
+          <Heading class="text-h3">{p.title}</Heading>
+          {p.status && <StatusBadge status={p.status} />}
+        </div>
+        {(p.audience || p.summary) && (
+          <div class="flex flex-col gap-1">
+            {p.audience && <p class="font-mono text-micro text-mesure uppercase">{t.programs.forWho}</p>}
+            <p class="text-small">{p.audience || p.summary}</p>
+          </div>
+        )}
+      </div>
+
+      <!-- The duration is a fact, not a headline: minutes and weeks don't compare -->
+      <dl class="mt-6 grid grid-cols-2 gap-4 border-t border-line pt-6">
+        {p.duration && (
+          <div class="flex flex-col gap-1">
+            <dt class="font-mono text-micro text-mesure uppercase">{t.programs.duration}</dt>
+            <dd class="font-mono text-small font-bold">{p.duration}</dd>
+          </div>
+        )}
+        <div class="flex flex-col gap-1">
+          <dt class="font-mono text-micro text-mesure uppercase">{t.programs.formatLabel}</dt>
+          <dd class="font-mono text-small font-bold">{t.formats[p.format]}</dd>
+        </div>
+        {p.price && <dd class="col-span-2 font-mono font-bold">{p.price}</dd>}
+      </dl>
+
+      <!-- Always there, even empty: the rows of the cards line up (subgrid) -->
+      <div class="mt-6 border-t border-line pt-6">
+        {p.includes.length > 0 && (
+          <ul class="flex flex-col gap-3" aria-label={t.programs.included}>
+            {p.includes.map((item) => (
+              <li class="flex items-start gap-3 text-small">
+                <svg class="programs-check" viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="M3 8.5 6.5 12 13 4.5" />
+                </svg>
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <div class="mt-auto flex flex-col items-center gap-2 pt-8">
+        {p.isFeatured ? (
+          <>
+            <Button variant="primary" href={localePath(lang, bookingHref)} class="w-full">
+              {t.booking}
+            </Button>
+            <Button variant="ghost" href={localePath(lang, `/programmes/${p.slug}`)} attrs={{ "aria-label": t.card.seeDetailOf(p.title) }}>
+              {t.card.seeDetail}
+            </Button>
+          </>
+        ) : (
+          <Button
+            variant="secondary"
+            href={localePath(lang, `/programmes/${p.slug}`)}
+            class="w-full"
+            attrs={{ "aria-label": t.card.seeDetailOf(p.title) }}
+          >
+            {t.card.seeDetail}
+          </Button>
+        )}
+      </div>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .programs-card {
+    transition: border-color 0.2s var(--ease-labo);
+  }
+  .programs-card:hover,
+  .programs-card.is-featured {
+    border-color: var(--color-graphite);
+  }
+  /* 2 px frame without shifting the content: the 1 px border plus an outline */
+  .programs-card.is-featured {
+    outline: 1px solid var(--color-graphite);
+  }
+  /* Same rows in every card (title, facts, list, buttons) line up */
+  @media (min-width: 64rem) {
+    .programs-card {
+      display: grid;
+      grid-row: span 4;
+      grid-template-rows: subgrid;
+      row-gap: 0;
+    }
+  }
+  /* The shared tag (RecommendedTag) sits astride the top border */
+  .programs-card :global(.programs-badge) {
+    position: absolute;
+    top: 0;
+    left: 1.5rem;
+    transform: translateY(-50%);
+  }
+  .programs-check {
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+    margin-top: 0.2em;
+    fill: none;
+    stroke: var(--color-graphite);
+    stroke-width: 1.75;
+    stroke-linecap: square;
+  }
+</style>

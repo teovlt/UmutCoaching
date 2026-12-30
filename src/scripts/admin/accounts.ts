@@ -175,6 +175,8 @@ export const startAccounts = () => {
       if (roleField) roleField.hidden = !isDev(me.role);
       fillMe(user);
       render();
+      // The list pushes the forms down: go back to the one asked for (documentation shortcuts)
+      if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: "instant" });
     })
     .catch((err) => {
       status.textContent = "";

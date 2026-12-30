@@ -4,7 +4,7 @@
 // fields in a closed « Traductions (facultatif) » box so they don't get in
 // the way. Values are filled in and read back by src/scripts/admin/form.ts,
 // using each control's `name`, so the order on screen doesn't matter.
-import type { FieldDef } from "@/lib/admin/schemas";
+import { type FieldDef, fieldId } from "@/lib/admin/schemas";
 import AdminFieldControl from "./AdminFieldControl.astro";
 import AdminIcon from "./AdminIcon.astro";
 
@@ -27,7 +27,7 @@ const {
     text: "Pour les visiteurs anglais et turcs. Laissé vide, le texte français s’affiche : vous pouvez ignorer cette partie.",
   },
 } = Astro.props;
-const idOf = (name: string) => `${idPrefix}-${name.replace(/\./g, "-")}`;
+const idOf = (name: string) => fieldId(idPrefix, name);
 const Heading = headingLevel === 2 ? "h2" : "h3";
 const Sub = headingLevel === 2 ? "h3" : "h4";
 
@@ -57,9 +57,15 @@ const languages = [
         </div>
       )}
       <div class="admin-form-card__fields">
-        {group.fields.map((field) => (
-          <AdminFieldControl field={field} id={idOf(field.name)} />
-        ))}
+        {group.fields.map((field) =>
+          field.showIf ? (
+            <div data-show-if={field.showIf.name} data-show-value={field.showIf.value}>
+              <AdminFieldControl field={field} id={idOf(field.name)} />
+            </div>
+          ) : (
+            <AdminFieldControl field={field} id={idOf(field.name)} />
+          ),
+        )}
       </div>
     </section>
   ))}

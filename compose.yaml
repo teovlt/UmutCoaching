@@ -2,7 +2,7 @@
 #
 # Dokploy : application « Compose » sur ce dépôt (fichier compose.yaml).
 # Onglet Environment : coller .env.example et le remplir (Dokploy écrit le .env lu ici).
-# Onglet Domains : rattacher le sous-domaine au service « nginx », port 80, HTTPS activé.
+# Onglet Domains : rattacher umut-coaching.com et www.umut-coaching.com au service « nginx », port 80, HTTPS activé.
 #
 # Sans Dokploy : retirer les sections dokploy-network (ou créer le réseau :
 # docker network create dokploy-network), publier le port de nginx, voir le README.
@@ -28,7 +28,7 @@ services:
       context: .
       args:
         # Lu au build : URL canoniques et sitemap
-        SITE_URL: ${SITE_URL:-https://umut.example}
+        SITE_URL: ${SITE_URL:-https://umut-coaching.com}
     environment:
       # Le site lit son contenu (prix, photos, FAQ…) dans l'API, par le réseau interne
       API_URL: http://umut-api:4000
@@ -42,8 +42,12 @@ services:
 
   api:
     build: ./server
+    depends_on:
+      mongo:
+        condition: service_healthy
     environment:
-      MONGODB_URI: ${MONGODB_URI:?MONGODB_URI is required}
+      # Service « mongo » ci-dessous, joint par son nom sur le réseau interne
+      MONGODB_URI: mongodb://umut:${MONGO_PASSWORD:?MONGO_PASSWORD is required (openssl rand -hex 32)}@mongo:27017/umut?authSource=admin
       JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required}
       PORT: 4000
       # Traefik + nginx devant l'API
@@ -57,7 +61,7 @@ services:
       BACKUP_RETENTION: ${BACKUP_RETENTION:-14}
       # E-mails par Resend (D45) : nouvelles demandes, mot de passe oublié, copies des sauvegardes.
       # Sans RESEND_API_KEY, rien ne part : les e-mails sont écrits dans les logs de l'API
-      SITE_URL: ${SITE_URL:-https://umut.example}
+      SITE_URL: ${SITE_URL:-https://umut-coaching.com}
       RESEND_API_KEY: ${RESEND_API_KEY:-}
       MAIL_FROM: ${MAIL_FROM:-umut. <onboarding@resend.dev>}
       CONTACT_EMAIL: ${CONTACT_EMAIL:-}
@@ -81,13 +85,36 @@ services:
         aliases:
           - umut-api
 
+  # Base de données (D53) : aucun port publié, seule la stack la joint
+  mongo:
+    image: mongo:8.0
+    environment:
+      # Lus au premier démarrage seulement (volume vide) : changer MONGO_PASSWORD ensuite
+      # ne change pas le mot de passe dans la base, voir README › Dépannage
+      MONGO_INITDB_ROOT_USERNAME: umut
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD:?MONGO_PASSWORD is required (openssl rand -hex 32)}
+    volumes:
+      # Toutes les données du site ; « docker compose down -v » les efface
+      - mongo:/data/db
+    healthcheck:
+      # Par le nom « mongo », pas localhost : pendant l'initialisation, la base n'écoute que sur localhost
+      test: ["CMD", "mongosh", "--quiet", "mongodb://mongo:27017/admin", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 10s
+      retries: 5
+      start_period: 40s
+    restart: unless-stopped
+    networks:
+      - internal
+
 networks:
-  # Réseau propre à la stack : web et api n'y sont joignables que par nginx
+  # Réseau propre à la stack : web, api et mongo n'y sont joignables que par nginx
   internal:
   # Réseau de Traefik (Dokploy) : sans lui, le proxy répond « Bad Gateway »
   dokploy-network:
     external: true
 
 volumes:
+  mongo:
   uploads:
   backups:

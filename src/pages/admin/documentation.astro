@@ -1,0 +1,124 @@
+---
+// « Documentation » (D50): the manual of /admin for Umut. Search, shortcuts
+// that open the right screen (and field), then one card per section. Texts:
+// src/lib/admin/documentation.ts; field explanations: schemas.ts.
+import AdminIcon from "@/components/admin/AdminIcon.astro";
+import AdminPageHeader from "@/components/admin/AdminPageHeader.astro";
+import DocFields from "@/components/admin/DocFields.astro";
+import DocHowTo from "@/components/admin/DocHowTo.astro";
+import AdminLayout from "@/layouts/AdminLayout.astro";
+import { basics, guides, problems, shortcutGroups } from "@/lib/admin/documentation";
+import { adminSection } from "@/lib/admin/sections";
+
+export const prerender = true;
+
+const cards = guides.map((guide) => ({ ...guide, info: adminSection(guide.section), id: `doc-${guide.section}` }));
+const summary = [
+  { id: "doc-bases", label: "Les bases", devOnly: false },
+  ...cards.map(({ id, info }) => ({ id, label: info.label, devOnly: info.devOnly === true })),
+  { id: "doc-problemes", label: "En cas de problème", devOnly: false },
+];
+---
+
+<AdminLayout title="Documentation">
+  <div class="admin-stack" data-doc>
+    <AdminPageHeader section="documentation" />
+
+    <div class="admin-doc-search" role="search">
+      <label for="doc-search" class="admin-label">Que cherchez-vous&#8239;?</label>
+      <div class="admin-doc-search__box">
+        <AdminIcon name="search" />
+        <input id="doc-search" type="search" class="admin-input" placeholder="Ex. prix, photo, mot de passe…" autocomplete="off" />
+      </div>
+      <p class="admin-help" role="status" data-doc-status></p>
+    </div>
+
+    <section class="admin-panel" aria-labelledby="doc-shortcuts-title" data-doc-group>
+      <h2 id="doc-shortcuts-title" class="admin-section-title">
+        <AdminIcon name="sparkles" />
+        Raccourcis
+      </h2>
+      <div class="admin-doc-shortcuts">
+        {shortcutGroups.map((group) => (
+          <section data-doc-group>
+            <h3 class="admin-doc-shortcuts__title">{group.title}</h3>
+            <ul>
+              {group.items.map((item) => (
+                <li data-doc-item>
+                  <a href={item.href} class="admin-doc-shortcut">
+                    <AdminIcon name={item.icon} />
+                    <span>{item.label}</span>
+                    <AdminIcon name="arrowRight" class="admin-icon admin-doc-shortcut__arrow" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+    </section>
+
+    <nav aria-label="Sommaire de la documentation" class="admin-doc-toc" data-doc-toc>
+      <ul>
+        {summary.map((entry) => (
+          <li data-dev-only={entry.devOnly ? "" : undefined} hidden={entry.devOnly}>
+            <a href={`#${entry.id}`} class="admin-doc-toc__link">{entry.label}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <section id="doc-bases" class="admin-panel" aria-labelledby="doc-bases-title" data-doc-group>
+      <h2 id="doc-bases-title" class="admin-section-title">
+        <AdminIcon name="lightbulb" />
+        Les bases
+      </h2>
+      <p class="admin-panel__hint">Ce qui marche de la même façon dans toutes les rubriques.</p>
+      <div class="admin-doc-items">
+        {basics.map((howTo) => <DocHowTo howTo={howTo} />)}
+      </div>
+    </section>
+
+    {cards.map(({ id, info, howTos, forms = [] }) => (
+      <section
+        id={id}
+        class="admin-panel"
+        aria-labelledby={`${id}-title`}
+        data-doc-group
+        data-dev-only={info.devOnly ? "" : undefined}
+        hidden={info.devOnly}
+      >
+        <div class="admin-panel__head">
+          <h2 id={`${id}-title`} class="admin-section-title">
+            <AdminIcon name={info.icon} />
+            {info.label}
+          </h2>
+          <a href={info.href} class="admin-btn admin-btn--secondary" aria-label={`Ouvrir la rubrique ${info.label}`}>
+            Ouvrir
+            <AdminIcon name="arrowRight" />
+          </a>
+        </div>
+        <p class="admin-panel__hint">{info.intro} {info.where}</p>
+        <div class="admin-doc-items">
+          {howTos.map((howTo) => <DocHowTo howTo={howTo} />)}
+          {forms.map((form) => <DocFields form={form} />)}
+        </div>
+      </section>
+    ))}
+
+    <section id="doc-problemes" class="admin-panel" aria-labelledby="doc-problemes-title" data-doc-group>
+      <h2 id="doc-problemes-title" class="admin-section-title">
+        <AdminIcon name="alert" />
+        En cas de problème
+      </h2>
+      <div class="admin-doc-items">
+        {problems.map((howTo) => <DocHowTo howTo={howTo} />)}
+      </div>
+    </section>
+  </div>
+</AdminLayout>
+
+<script>
+  import { startDocumentation } from "@/scripts/admin/documentation";
+  startDocumentation();
+</script>

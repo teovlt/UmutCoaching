@@ -1,7 +1,7 @@
 import { Schema, model } from "mongoose";
 import { type PageTexts, textPages } from "../utils/pageTexts.js";
 
-// Texts of one public page changed in /admin › Textes (D49), per language.
+// Texts of one public page changed in /admin › Textes (D56), per language.
 // Only the changed ones are stored: the others stay the starting texts of
 // src/i18n/pages.ts. Values are checked by readPageTexts before they get here.
 const pageTextSchema = new Schema(

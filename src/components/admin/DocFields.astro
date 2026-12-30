@@ -1,0 +1,51 @@
+---
+// « Toutes les cases expliquées » of /admin/documentation: every field of a
+// form with its explanation, read from src/lib/admin/schemas.ts so it never
+// drifts from the real form. Translations are left out (same fields again).
+import type { Guide } from "@/lib/admin/documentation";
+import { type FieldDef, fieldId } from "@/lib/admin/schemas";
+import AdminIcon from "./AdminIcon.astro";
+
+interface Props {
+  form: NonNullable<Guide["forms"]>[number];
+}
+
+const { form } = Astro.props;
+const fields = form.fields.filter((field) => !field.lang);
+const isRequired = (field: FieldDef) => "required" in field && field.required;
+const choices = (field: FieldDef) => ("options" in field ? field.options.map((option) => option.label).join(" · ") : "");
+---
+
+<details class="admin-doc-item admin-doc-item--fields" data-doc-fields>
+  <summary class="admin-doc-item__summary">
+    <span>
+      {form.title} <span class="admin-doc-item__count">({fields.length})</span>
+    </span>
+    <AdminIcon name="down" class="admin-icon admin-doc-item__chevron" />
+  </summary>
+  <ul class="admin-doc-fields">
+    {fields.map((field) => (
+      <li class="admin-doc-field" data-doc-item>
+        <div class="admin-doc-field__text">
+          <p class="admin-label">
+            {field.label}
+            {isRequired(field) && <span class="admin-required">obligatoire</span>}
+          </p>
+          {field.tip && <p class="admin-doc-field__tip">{field.tip}</p>}
+          {field.help && <p class="admin-help">{field.help}</p>}
+          {choices(field) && <p class="admin-help">Choix&#8239;: {choices(field)}</p>}
+        </div>
+        {form.direct && (
+          <a
+            href={`${form.href}#${fieldId(form.prefix, field.name)}`}
+            class="admin-btn admin-btn--ghost"
+            aria-label={`Modifier\u202f: ${field.label}`}
+          >
+            <AdminIcon name="pencil" />
+            Modifier
+          </a>
+        )}
+      </li>
+    ))}
+  </ul>
+</details>

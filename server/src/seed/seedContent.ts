@@ -45,7 +45,6 @@ const programmes = [
       { label: "Séances", text: "1 à 2 séances par semaine ensemble : technique, charges, intensité." },
       { label: "Ajustements", text: "Le programme évolue chaque semaine selon vos chiffres et votre récupération." },
     ],
-    compare: ["bilan", "programme", "messages", "seance", "technique"],
     featured: true,
     order: 0,
   },
@@ -73,7 +72,6 @@ const programmes = [
       { label: "Programme", text: "Vous recevez votre programme personnalisé au format numérique, avec les consignes d'exécution." },
       { label: "12 semaines", text: "Vous suivez la progression prévue, semaine après semaine, en autonomie." },
     ],
-    compare: ["bilan", "programme", "cardio"],
     order: 1,
   },
   {
@@ -102,7 +100,6 @@ const programmes = [
       { label: "Chaque mois", text: "Séance en présentiel : revue des mouvements et bilan intermédiaire." },
       { label: "Semaine 12", text: "Bilan final et discussion des prochaines étapes." },
     ],
-    compare: ["bilan", "programme", "cardio", "checkin", "messages", "seance", "technique"],
     order: 2,
   },
 ];
@@ -205,10 +202,13 @@ const qualification = "Personal Trainer certifié EREPS niveau 4 · Coach platea
 // site as [À CONFIRMER] until set in /admin › Mentions légales
 const pricingTerms = [
   "Bilan de départ inclus dans les offres",
-  "Sans engagement de durée",
   "Annulation gratuite jusqu'à 24 h avant, sinon la séance est due",
   "Paiement en espèces ou par virement",
 ];
+
+// Seeded before 28/12/2026, no longer true for the 12-week offers (D52):
+// removed from the settings even if already seeded
+const retiredTerms = ["Sans engagement de durée", "No minimum commitment", "Süre taahhüdü yok"];
 
 // English and Turkish versions of the content above (docs/05-decisions.md
 // D25), stored under `i18n` and editable in /admin. Same facts, translated.
@@ -444,7 +444,6 @@ const settingsTranslations = {
     aboutTags: ["strength", "muscle-gain", "cutting"],
     pricingTerms: [
       "Starting assessment included in every offer",
-      "No minimum commitment",
       "Free cancellation up to 24 h before, otherwise the session is due",
       "Payment in cash or by bank transfer",
     ],
@@ -470,7 +469,6 @@ const settingsTranslations = {
     aboutTags: ["kuvvet", "kas-kazanımı", "definasyon"],
     pricingTerms: [
       "Başlangıç değerlendirmesi tüm tekliflere dahil",
-      "Süre taahhüdü yok",
       "24 saat öncesine kadar ücretsiz iptal, sonrasında seans ücreti alınır",
       "Nakit veya banka havalesiyle ödeme",
     ],
@@ -493,7 +491,6 @@ const run = async () => {
 
   let created = 0;
   let translated = 0;
-  let compared = 0;
   for (const programme of programmes) {
     const i18n = programmeTranslations[programme.slug];
     const doc = { ...programme, i18n };
@@ -506,15 +503,6 @@ const run = async () => {
     if (!overwrite && !result.upsertedCount) {
       const filled = await Programme.updateOne({ slug: programme.slug, "i18n.en.title": { $in: ["", null] } }, { $set: { i18n } });
       translated += filled.modifiedCount;
-    }
-    // A programme seeded before the home comparison cards (D42) gets its rows,
-    // unless some were already ticked in /admin
-    if (!overwrite && !result.upsertedCount) {
-      const filled = await Programme.updateOne(
-        { slug: programme.slug, $or: [{ compare: { $exists: false } }, { compare: { $size: 0 } }] },
-        { $set: { compare: programme.compare } },
-      );
-      compared += filled.modifiedCount;
     }
   }
   const retired = overwrite
@@ -530,7 +518,6 @@ const run = async () => {
   if (oldOneToOne.modifiedCount) console.log("Programmes: first-seed one-to-one offer renamed, price removed");
   if (retiredCount) console.log(`Programmes: ${retiredCount} retired offer(s) ${overwrite ? "deleted" : "hidden"}`);
   if (translated) console.log(`Programmes: English and Turkish added to ${translated}`);
-  if (compared) console.log(`Programmes: comparison rows added to ${compared}`);
   console.log(`Programmes: ${created} created, ${programmes.length - created} ${overwrite ? "reset" : "already there"}`);
 
   created = 0;
@@ -586,6 +573,13 @@ const run = async () => {
   fill("pricingTerms", pricingTerms, !settings.pricingTerms?.length);
   fill("legal.qualification", qualification, !settings.legal?.qualification);
   fill("i18n", settingsTranslations, !settings.get("i18n.en.aboutText") || oldAbout);
+  for (const field of ["pricingTerms", "i18n.en.pricingTerms", "i18n.tr.pricingTerms"]) {
+    const terms = [...((settings.get(field) as string[] | undefined) ?? [])];
+    const kept = terms.filter((term) => !retiredTerms.includes(term.trim()));
+    if (kept.length === terms.length) continue;
+    settings.set(field, kept);
+    console.log(`Settings: outdated term removed from ${field}`);
+  }
   await settings.save();
   console.log(filled.length ? `Settings: ${overwrite ? "set" : "filled"} ${filled.join(", ")}` : "Settings: already filled in");
 

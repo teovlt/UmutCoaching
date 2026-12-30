@@ -1,7 +1,7 @@
 ---
 // /confidentialite — RGPD (France, D13). Describes what the site really
 // does: a contact form stored by the API, no tracking cookie, fonts served by
-// the site itself. Retention and host stay [À CONFIRMER] until decided.
+// the site itself. Retention: 3 years, enforced by the API (Message.ts).
 import LegalSection from "@/components/sections/LegalSection.astro";
 import PageHeader from "@/components/sections/PageHeader.astro";
 import { isPlaceholder } from "@/data/site";
@@ -32,7 +32,7 @@ const copy = {
     recipientValue: (name: string) => `${name}, seul. Les données ne sont ni vendues ni transmises à des tiers. Chaque demande lui est transmise par e-mail via Resend (Resend, Inc.), prestataire d'envoi d'e-mails.`,
     storage: "Stockage",
     retention: "Durée de conservation",
-    retentionValue: "[À CONFIRMER] (la CNIL recommande 3 ans au plus après le dernier contact)",
+    retentionValue: "3 ans après l'envoi de la demande, puis suppression automatique",
     cookiesTitle: "Cookies et mesure d'audience",
     cookies:
       "Ce site ne dépose aucun cookie de mesure d'audience ni de publicité. Les polices sont servies par le site lui-même : aucune donnée n'est envoyée à Google Fonts.",
@@ -62,7 +62,7 @@ const copy = {
     recipientValue: (name: string) => `${name} only. Data is neither sold nor passed on to third parties. Each request is forwarded to them by email through Resend (Resend, Inc.), an email delivery provider.`,
     storage: "Storage",
     retention: "Retention period",
-    retentionValue: "[À CONFIRMER] (the CNIL recommends 3 years at most after the last contact)",
+    retentionValue: "3 years after the request is sent, then automatic deletion",
     cookiesTitle: "Cookies and analytics",
     cookies:
       "This website sets no analytics or advertising cookies. Fonts are served by the website itself: no data is sent to Google Fonts.",
@@ -91,7 +91,7 @@ const copy = {
     recipientValue: (name: string) => `Yalnızca ${name}. Veriler satılmaz ve üçüncü kişilere aktarılmaz. Her talep, e-posta gönderim hizmeti Resend (Resend, Inc.) aracılığıyla kendisine e-postayla iletilir.`,
     storage: "Depolama",
     retention: "Saklama süresi",
-    retentionValue: "[À CONFIRMER] (CNIL, son iletişimden sonra en fazla 3 yıl önerir)",
+    retentionValue: "Talebin gönderilmesinden itibaren 3 yıl, ardından otomatik olarak silinir",
     cookiesTitle: "Çerezler ve ziyaretçi ölçümü",
     cookies:
       "Bu site ziyaretçi ölçümü veya reklam çerezi kullanmaz. Yazı tipleri sitenin kendisi tarafından sunulur: Google Fonts'a hiçbir veri gönderilmez.",

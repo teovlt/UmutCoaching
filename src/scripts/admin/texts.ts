@@ -1,11 +1,11 @@
-// /admin › Textes (TextsEditor.astro, D49).
+// /admin › Textes (TextsEditor.astro, D56).
 import { type PageKey, pageTexts } from "@/i18n/pages";
 import { aboutFields } from "@/lib/admin/schemas";
 import { textFields } from "@/lib/admin/texts";
 import { changedTexts, resolveTexts } from "@/lib/texts";
 import { api, errorText, requireLogin } from "./api";
 import { clearError, showError, toast } from "./feedback";
-import { fillForm, readForm } from "./form";
+import { fillForm, goToField, readForm } from "./form";
 
 export const startTexts = () => {
   requireLogin();
@@ -38,6 +38,7 @@ export const startTexts = () => {
       // Only now: saving a form that never loaded would undo every change
       submit.disabled = false;
       status.textContent = "Modifiez ce que vous voulez, puis cliquez sur « Enregistrer ».";
+      goToField(form);
     };
     load().catch((err) => {
       status.textContent = "";

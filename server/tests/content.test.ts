@@ -1,6 +1,6 @@
 // Content collections, contact messages, settings, health and errors
 import assert from "node:assert/strict";
-import { before, test } from "node:test";
+import { test } from "node:test";
 import { Router } from "express";
 import mongoose from "mongoose";
 import { connectDB } from "../src/config/db.js";
@@ -16,8 +16,8 @@ import { settingsRouter } from "../src/routes/settings.routes.js";
 import { errorMessage } from "../src/utils/errors.js";
 import { createAccount, until, useApi, useDatabase } from "./helpers.js";
 
-useDatabase("content");
-const call = useApi(() => ({
+await useDatabase("content");
+const call = await useApi(() => ({
   "/faqs": faqRouter,
   "/photos": photoRouter,
   "/programmes": programmeRouter,
@@ -36,9 +36,7 @@ const call = useApi(() => ({
     .get("/role", requireRole(["dev"])),
 }));
 let token = "";
-before(async () => {
-  token = (await createAccount("admin")).token;
-});
+token = (await createAccount("admin")).token;
 
 test("a collection: hidden items stay private, order is kept", async () => {
   const add = (body: unknown) => call("POST", "/faqs", { token, body });
@@ -104,6 +102,33 @@ test("a review needs the client's written consent", async () => {
   const { json } = await call("POST", "/temoignages", { token, body: { ...review, consent: true } });
   assert.equal((await call("PUT", `/temoignages/${json.id}`, { token, body: { consent: false } })).status, 400);
   assert.equal((await call("PUT", `/temoignages/${json.id}`, { token, body: { rating: 6 } })).status, 400);
+});
+
+test("before / after photos need both of them, and their own consent", async () => {
+  const [before, after] = [{ url: "/api/uploads/b.webp" }, { url: "/api/uploads/a.webp" }];
+  const review = { name: "Test", quote: "Exemple", consent: true, consentDate: "2026-01-01" };
+  const pair = { ...review, photoMode: "avant-apres", before, after };
+  const add = (body: object) => call("POST", "/temoignages", { token, body });
+  assert.match((await add({ ...pair, after: { url: "" }, photoConsent: true })).json.message, /les deux photos/);
+  assert.match((await add({ ...pair, before: undefined, photoConsent: true })).json.message, /les deux photos/);
+  const refused = await add(pair);
+  assert.equal(refused.status, 400);
+  assert.match(refused.json.message, /accord écrit du client pour ses photos/);
+  const { json, status } = await add({ ...pair, photoConsent: true });
+  assert.equal(status, 201);
+
+  // A partial change is checked with what was saved
+  const change = async (body: object) => (await call("PUT", `/temoignages/${json.id}`, { token, body })).status;
+  assert.equal(await change({ visible: false }), 200);
+  assert.equal(await change({ photoConsent: false }), 400);
+  assert.equal(await change({ after: { url: "" } }), 400);
+  assert.equal(await change({ photoMode: "photo", photoConsent: false }), 200);
+  assert.equal(await change({ photoMode: "avant-apres" }), 400);
+});
+
+test("messages are kept 3 years, as said on /confidentialite", () => {
+  const [, options] = Message.schema.indexes().find(([fields]) => "createdAt" in fields) ?? [];
+  assert.equal(options?.expireAfterSeconds, 3 * 365 * 24 * 3600);
 });
 
 test("one review at a time at the top of the home page", async () => {

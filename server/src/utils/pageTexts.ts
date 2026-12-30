@@ -1,6 +1,6 @@
 import { HttpError } from "../middleware/error.middleware.js";
 
-// The pages whose texts are edited in /admin › Textes (D49). Keep in step
+// The pages whose texts are edited in /admin › Textes (D56). Keep in step
 // with src/i18n/pages.ts, which holds the starting texts and the fields.
 export const textPages = ["accueil", "a-propos", "methode", "services", "reserver"] as const;
 export type TextPage = (typeof textPages)[number];

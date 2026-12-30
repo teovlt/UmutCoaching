@@ -8,7 +8,7 @@ import { collectionFields, type FieldDef } from "../src/lib/admin/schemas.ts";
 import { adminSection, adminSections } from "../src/lib/admin/sections.ts";
 import { ApiError, api, clearToken, currentUser, errorText, getToken, requireLogin, setToken, upload } from "../src/scripts/admin/api.ts";
 import { clearError, confirmAction, showError, toast } from "../src/scripts/admin/feedback.ts";
-import { fillForm, readForm, setupImages, setupVideos } from "../src/scripts/admin/form.ts";
+import { fillForm, readForm, setupConditions, setupImages, setupVideos } from "../src/scripts/admin/form.ts";
 import { setupTips } from "../src/scripts/admin/tips.ts";
 
 beforeEach(() => {
@@ -157,7 +157,6 @@ const fields: FieldDef[] = [
   { kind: "number", name: "price", label: "" },
   { kind: "date", name: "date", label: "" },
   { kind: "checkbox", name: "visible", label: "" },
-  { kind: "checks", name: "pages", label: "", options: [] },
   { kind: "lines", name: "terms", label: "" },
   { kind: "rows", name: "metrics", label: "", keys: ["value", "unit"] },
   { kind: "image", name: "photo", label: "" },
@@ -165,7 +164,6 @@ const fields: FieldDef[] = [
 ];
 const form = () => {
   html(`<form><input name="title" /><input name="i18n.en.title" /><input name="price" /><input name="date" /><input type="checkbox" name="visible" />
-    <input type="checkbox" name="pages" value="accueil" /><input type="checkbox" name="pages" value="tarifs" />
     <textarea name="terms"></textarea><textarea name="metrics"></textarea>${media("image", "photo")}${media("video", "file")}<button type="submit"></button></form>`);
   return $<HTMLFormElement>("form");
 };
@@ -177,7 +175,6 @@ test("a form gives back the document it was filled with", () => {
     price: 12.5,
     date: "2026-01-02",
     visible: true,
-    pages: ["tarifs"],
     terms: ["a", "b"],
     metrics: [{ value: "12", unit: "kg" }],
     photo: { url: "/a.webp", alt: "Alt" },
@@ -197,7 +194,6 @@ test("a form gives back the document it was filled with", () => {
     price: null,
     date: null,
     visible: false,
-    pages: [],
     terms: [],
     metrics: [],
     photo: { url: "", alt: "" },
@@ -235,7 +231,6 @@ test("a form without some of the fields still works", () => {
   const element = $<HTMLFormElement>("form");
   fillForm(element, fields, { photo: { url: "/a" }, file: { url: "/v" } });
   assert.deepEqual(readForm(element, fields), {
-    pages: [],
     photo: { url: "", alt: "" },
     file: { url: "", poster: "", width: 0, height: 0, audio: false },
   });
@@ -243,6 +238,36 @@ test("a form without some of the fields still works", () => {
   setupVideos(element);
   html("<form></form>");
   fillForm($<HTMLFormElement>("form"), fields, {});
+});
+
+test("fields that depend on a choice: hidden, not required, and not kept", () => {
+  const showIf = { name: "mode", value: "pair" };
+  const list: FieldDef[] = [
+    { kind: "select", name: "mode", label: "", options: [] },
+    { kind: "image", name: "before", label: "", showIf },
+    { kind: "checkbox", name: "agreed", label: "", showIf },
+    { kind: "text", name: "note", label: "", showIf },
+  ];
+  const box = (code: string) => `<div data-show-if="mode" data-show-value="pair">${code}</div>`;
+  html(`<form><select name="mode"><option value="photo"></option><option value="pair"></option></select><input name="other" />
+    ${box(media("image", "before"))}${box('<input type="checkbox" name="agreed" required />')}${box('<input name="note" />')}</form>`);
+  const element = $<HTMLFormElement>("form");
+  setupConditions(element);
+  const doc = { mode: "pair", before: { url: "/a.webp", alt: "A" }, agreed: true, note: "x" };
+  fillForm(element, list, doc);
+  const hidden = () => [...document.querySelectorAll<HTMLElement>("[data-show-if]")].map((el) => el.hidden);
+  assert.deepEqual([hidden(), $<HTMLInputElement>("[name=agreed]").disabled], [[false, false, false], false]);
+  assert.deepEqual(readForm(element, list), doc);
+
+  $<HTMLSelectElement>("[name=mode]").value = "photo";
+  fire($("[name=other]"), "change");
+  assert.deepEqual(hidden(), [false, false, false]);
+  fire($("[name=mode]"), "change");
+  assert.deepEqual([hidden(), $<HTMLInputElement>("[name=agreed]").disabled], [[true, true, true], true]);
+  assert.deepEqual(readForm(element, list), { mode: "photo", before: { url: "", alt: "" }, agreed: false, note: null });
+  // Saved before the choice existed: the first one
+  fillForm(element, list, {});
+  assert.equal($<HTMLSelectElement>("[name=mode]").value, "photo");
 });
 
 test("a photo: chosen, sent, removed", async () => {
@@ -320,8 +345,8 @@ test("upload fields without status, progress details nor submit button", async (
 const controls = (field: FieldDef) => {
   if (field.kind === "image" || field.kind === "video") return media(field.kind, field.name);
   if (field.kind === "checkbox") return `<input type="checkbox" name="${field.name}" />`;
-  if (field.kind === "checks")
-    return field.options.map(({ value }) => `<input type="checkbox" name="${field.name}" value="${value}" />`).join("");
+  if (field.kind === "select")
+    return `<select name="${field.name}">${field.options.map(({ value }) => `<option value="${value}"></option>`).join("")}</select>`;
   return `<textarea name="${field.name}"></textarea>`;
 };
 

@@ -1,6 +1,5 @@
 // @ts-check
 import node from "@astrojs/node";
-import sitemap from "@astrojs/sitemap";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "astro/config";
 
@@ -9,16 +8,16 @@ import { defineConfig } from "astro/config";
 // A page that never changes can opt back into static output with
 // `export const prerender = true`.
 export default defineConfig({
-  site: process.env.SITE_URL ?? "https://umut.example",
+  site: process.env.SITE_URL ?? "https://umut-coaching.com",
   output: "server",
   adapter: node({ mode: "standalone" }),
   trailingSlash: "never",
-  integrations: [
-    sitemap({
-      filter: (page) => !/\/(styleguide|admin|tarifs|dev)(\/|$)/.test(page),
-    }),
-  ],
   vite: {
+    build: {
+      // Scripts always in their own file: the Content-Security-Policy
+      // (src/lib/csp.ts) blocks inline ones. Default limit for the rest
+      assetsInlineLimit: (file) => (/\.m?[jt]s$|astro_type_script/.test(file) ? false : undefined),
+    },
     plugins: [tailwindcss()],
     // In development the API runs apart (cd server && pnpm dev): forward /api
     // there, as nginx does in production, so uploaded images and the admin's

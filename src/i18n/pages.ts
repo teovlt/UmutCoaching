@@ -1,5 +1,5 @@
 // Starting texts of the public pages: headings, paragraphs and lists that
-// Umut (or the developer) can change in /admin › Textes (D49). The database
+// Umut (or the developer) can change in /admin › Textes (D56). The database
 // only holds the changed ones: everything else is read from here, so /admin is
 // filled in with the texts already online.
 // Buttons, labels and accessibility texts stay in ui.ts and in each page.
@@ -17,7 +17,7 @@ export const pageTexts = {
       heroWeeksText: "Un plan pensé pour vous, qu'on ajuste ensemble chaque semaine.",
       heroReplyText: "Une question entre deux séances\u202f? Écrivez-moi, je vous réponds avec plaisir.",
       servicesTitle: "Trouvez la formule qui vous convient.",
-      servicesLead: "Chaque offre commence par un bilan de départ. Ce qui n'est pas inclus est marqué d'un tiret.",
+      servicesLead: "Chaque offre commence par un bilan de départ.",
       methodTitle: "Avancer ensemble, pas à pas.",
       step1Title: "Mesurer",
       step1Text:
@@ -46,7 +46,7 @@ export const pageTexts = {
       heroWeeksText: "A plan designed for you, adjusted together every week.",
       heroReplyText: "A question between two sessions? Write to me, I'm happy to help.",
       servicesTitle: "Find the option that suits you.",
-      servicesLead: "Every option starts with an initial assessment. Anything not included is marked with a dash.",
+      servicesLead: "Every option starts with an initial assessment.",
       methodTitle: "Moving forward together, step by step.",
       step1Title: "Measure",
       step1Text:
@@ -74,7 +74,7 @@ export const pageTexts = {
       heroWeeksText: "Size özel yazılmış, seanslarınıza göre her hafta güncellenen bir plan.",
       heroReplyText: "İki seans arasında bir sorunuz mu var? Bana yazın, memnuniyetle yanıtlarım.",
       servicesTitle: "Size uyan formülü bulun.",
-      servicesLead: "Her teklif bir başlangıç değerlendirmesiyle başlar. Dahil olmayanlar bir çizgiyle işaretlenmiştir.",
+      servicesLead: "Her teklif bir başlangıç değerlendirmesiyle başlar.",
       methodTitle: "Adım adım, birlikte ilerliyoruz.",
       step1Title: "Ölç",
       step1Text: "Önce tanışıyoruz: hedefleriniz, geçmişiniz, birkaç ölçü ve sadece isterseniz bir başlangıç fotoğrafı.",

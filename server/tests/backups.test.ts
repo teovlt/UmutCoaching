@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { after, before, test } from "node:test";
+import { after, test } from "node:test";
 import mongoose from "mongoose";
 import {
   createEncryptedBackup,
@@ -33,8 +33,8 @@ const config = { key: KEY, dir, cron: "0 3 * * *", timezone: "Europe/Paris", ret
 const service = createBackupService(config);
 const off = createBackupService({ ...config, key: undefined, dir: path.join(dir, "missing") });
 
-useDatabase("backups");
-const call = useApi(() => ({
+await useDatabase("backups");
+const call = await useApi(() => ({
   "/backups": backupRouter(service, { cron: "0 3 * * *", timezone: "Europe/Paris" }),
   "/off": backupRouter(off, null),
 }));
@@ -42,10 +42,8 @@ after(() => rm(dir, { recursive: true, force: true }));
 
 let dev = "";
 let admin = "";
-before(async () => {
-  dev = (await createAccount("dev", "teo")).token;
-  admin = (await createAccount("admin")).token;
-});
+dev = (await createAccount("dev", "teo")).token;
+admin = (await createAccount("admin")).token;
 const db = () => mongoose.connection.db as NonNullable<typeof mongoose.connection.db>;
 const setMode = async (mode: string, recipients: string[] = []) => {
   await getBackupSettings();

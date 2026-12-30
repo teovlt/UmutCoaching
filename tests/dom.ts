@@ -17,6 +17,7 @@ const names = [
   "FormData",
   "Element",
   "HTMLElement",
+  "HTMLSelectElement",
   "Event",
   "KeyboardEvent",
   "MouseEvent",

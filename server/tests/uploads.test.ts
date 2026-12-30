@@ -4,7 +4,7 @@ import { execFileSync } from "node:child_process";
 import { chmodSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { after, before, test } from "node:test";
+import { after, test } from "node:test";
 import sharp from "sharp";
 import { createAccount, until, useApi, useDatabase } from "./helpers.js";
 
@@ -20,13 +20,11 @@ chmodSync(wrapper, 0o755);
 process.env.FFMPEG_PATH = wrapper;
 const { uploadRouter, uploadDir } = await import("../src/routes/upload.routes.js");
 
-useDatabase("uploads");
-const call = useApi(() => ({ "/uploads": uploadRouter }));
+await useDatabase("uploads");
+const call = await useApi(() => ({ "/uploads": uploadRouter }));
 after(() => rmSync(dir, { recursive: true, force: true }));
 let token = "";
-before(async () => {
-  token = (await createAccount("admin")).token;
-});
+token = (await createAccount("admin")).token;
 
 const send = (to: string, content: Uint8Array | null, type = "", as: string | undefined = token) => {
   const form = new FormData();

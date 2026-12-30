@@ -44,6 +44,28 @@ test("the phone menu opens, blocks the page behind, and gives the focus back", (
   assert.equal(dialog.hasAttribute("data-closing"), false);
 });
 
+test("the phone menu: a link to a section of this page closes it, then scrolls", () => {
+  history.replaceState(null, "", "/");
+  const { dialog, open } = menu();
+  dialog.insertAdjacentHTML("beforeend", `<a href="/#avis"><b>Avis</b></a><a href="/#rien"></a><a href="/methode#x"></a>`);
+  document.body.insertAdjacentHTML("beforeend", `<section id="avis"></section>`);
+  let scrolled = 0;
+  $("#avis").scrollIntoView = () => void scrolled++;
+  media.matching.add(CALM);
+  open();
+  // happy-dom would follow the links: only the menu's own refusal counts
+  const refused: boolean[] = [];
+  document.addEventListener("click", (event) => (refused.push(event.defaultPrevented), event.preventDefault()));
+  fire($("[href='/methode#x']"), "click");
+  fire($("[href='/#rien']"), "click");
+  assert.equal(dialog.open, true);
+  fire($("b"), "click");
+  assert.deepEqual([refused.slice(-3), dialog.open, scrolled, location.hash], [[false, false, true], false, 1, "#avis"]);
+  open();
+  fire($("[data-menu-close]"), "click");
+  assert.equal(scrolled, 1);
+});
+
 test("the phone menu: Escape, no animation, wider screen", (t) => {
   t.mock.timers.enable({ apis: ["setTimeout"] });
   window.setTimeout = globalThis.setTimeout as never;

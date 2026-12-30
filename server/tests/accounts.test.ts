@@ -10,8 +10,8 @@ import { signToken, verifyToken } from "../src/utils/jwt.js";
 import { canManageRole, isDev, isRole } from "../src/utils/roles.js";
 import { createAccount, PASSWORD, useApi, useDatabase } from "./helpers.js";
 
-useDatabase("accounts");
-const call = useApi(() => ({ "/auth": authRouter, "/users": userRouter }));
+await useDatabase("accounts");
+const call = await useApi(() => ({ "/auth": authRouter, "/users": userRouter }));
 const login = (identifier: unknown, password: unknown, ip?: string) =>
   call("POST", "/auth/login", { body: { identifier, password }, ...(ip ? { ip } : {}) });
 

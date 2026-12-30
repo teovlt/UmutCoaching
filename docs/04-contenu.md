@@ -1,6 +1,6 @@
 # Contenu de départ
 
-> Textes de départ. Depuis D49, les titres, paragraphes et listes des pages se modifient dans `/admin` › Textes : ce qui est en ligne
+> Textes de départ. Depuis D56, les titres, paragraphes et listes des pages se modifient dans `/admin` › Textes : ce qui est en ligne
 > peut donc différer de ce document. Les valeurs de départ du code sont dans `src/i18n/pages.ts`.
 
 > Textes de travail rédigés dans le ton de la marque, **au vouvoiement** (D14). Tout ce qui est entre `[ ]` doit être
@@ -112,7 +112,7 @@ H1 : Réserver une séance. Chapeau : Par WhatsApp, téléphone ou e-mail · ré
 Formulaire : H2 ✎ « Écrivez-moi. » · objectifs proposés (publics confirmés) : Perte de poids, Prise de poids, Prise de muscle, Gain de force, Posture, Coaching en ligne, Autre.
 
 ### /mentions-legales, /confidentialite
-Valeurs dans `/admin` › Mentions légales, toutes `[À CONFIRMER]` (Q13, Q16). Durée de conservation des messages : `[À CONFIRMER]` (Q21).
+Valeurs dans `/admin` › Mentions légales, toutes `[À CONFIRMER]` (Q13, Q16). Durée de conservation des messages : 3 ans, puis suppression automatique (D52).
 
 ## Microcopy
 | Contexte | Texte |

@@ -71,6 +71,43 @@ test("translations lie over the French texts, empty ones do not", async () => {
   assert.equal(await api.getProgramme("rien"), undefined);
   // An unknown page is not an incident
   assert.equal(errors.mock.callCount(), 0);
+  // The API down is not an unknown page: null, so that the page answers 503
+  serve({ "/programmes": "down", "/programmes/slug/a": "down", "/programmes/slug/b": "odd" });
+  assert.deepEqual([await api.getProgramme("a"), await api.getProgramme("b")], [null, null]);
+  await assert.rejects(api.getProgrammesOrThrow(), /down/);
+});
+
+test("the menu has « Avis » only when there are reviews to show", async () => {
+  const env = (globalThis as unknown as { ENV_: { DEV?: boolean } }).ENV_;
+  const listed = async () => (await api.getMainNav()).map((item) => item.key);
+  serve({ "/temoignages": [] });
+  assert.deepEqual(await listed(), ["programmes", "methode", "aPropos"]);
+  env.DEV = true;
+  assert.ok((await listed()).includes("avis"));
+  delete env.DEV;
+  serve({ "/temoignages": [{ name: "Léa" }] });
+  assert.ok((await listed()).includes("avis"));
+});
+
+test("sitemap: every page and visible service, in every language; 503 with the API down", async () => {
+  const { GET } = await import("../src/pages/sitemap.xml.ts");
+  const get = () => (GET as unknown as (c: { site: URL }) => Promise<Response>)({ site: new URL("https://example.test") });
+  serve({
+    "/programmes": [
+      { slug: "a&b", visible: true, updatedAt: "2026-01-02" },
+      { slug: "cache", visible: false },
+    ],
+  });
+  const response = await get();
+  assert.match(response.headers.get("Content-Type") ?? "", /xml/);
+  const xml = await response.text();
+  assert.equal(xml.match(/<url>/g)?.length, (7 + 1) * 3);
+  assert.match(xml, /<loc>https:\/\/example\.test\/tr\/programmes\/a&amp;b<\/loc>\n {4}<lastmod>2026-01-02</);
+  assert.doesNotMatch(xml, /cache/);
+  serve({ "/programmes": "down" });
+  assert.deepEqual([(await get()).status, (await get()).headers.get("Retry-After")], [503, "300"]);
+  serve({ "/programmes": "odd" });
+  assert.equal((await get()).status, 503);
 });
 
 test("FAQ of a page, reviews and videos with a file", async () => {

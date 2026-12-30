@@ -1,5 +1,5 @@
 // Texts shared by several components (header, footer, cards, sections).
-// Headings and paragraphs, editable in /admin › Textes, are in pages.ts (D49).
+// Headings and paragraphs, editable in /admin › Textes, are in pages.ts (D56).
 // Other texts used by a single page live in that page, in the same shape:
 // `const copy = { fr, en, tr }[Astro.locals.lang]`.
 // English and Turkish are translations of the French reference copy
@@ -9,7 +9,7 @@ import type { Lang } from "./config";
 const fr = {
   skipLink: "Aller au contenu",
   homeLabel: "umut. — accueil",
-  nav: { methode: "Méthode", programmes: "Services", aPropos: "À propos" },
+  nav: { methode: "Méthode", programmes: "Services", avis: "Avis", aPropos: "À propos" },
   mainNavLabel: "Navigation principale",
   booking: "Demander un rendez-vous",
   /** Mobile header button: short */
@@ -58,19 +58,9 @@ const fr = {
     forWho: "pour qui",
     formatLabel: "format",
     duration: "durée",
-    included: "Inclus :",
-    notIncluded: "Non inclus :",
-    compare: {
-      bilan: "Bilan ou questionnaire de départ",
-      programme: "Programme écrit pour vous",
-      cardio: "Planification du cardio",
-      checkin: "Check-in chaque semaine",
-      messages: "Échanges par message, réponse sous 24 h",
-      seance: "Séance en salle avec Umut",
-      technique: "Correction de la technique en direct",
-    },
+    included: "Ce qui est inclus",
   },
-  results: { photoOf: (name: string) => `Photo de ${name}` },
+  results: { photoOf: (name: string) => `Photo de ${name}`, before: "avant", after: "après" },
   metricsLabel: "Chiffres clés",
   about: {
     defaultTitle: "Pourquoi suis-je devenu coach\u202f?",
@@ -102,7 +92,7 @@ export type Dict = typeof fr;
 const en: Dict = {
   skipLink: "Skip to content",
   homeLabel: "umut. — home",
-  nav: { methode: "Method", programmes: "Services", aPropos: "About" },
+  nav: { methode: "Method", programmes: "Services", avis: "Reviews", aPropos: "About" },
   mainNavLabel: "Main navigation",
   booking: "Request a session",
   bookingShort: "Book",
@@ -149,19 +139,9 @@ const en: Dict = {
     forWho: "for whom",
     formatLabel: "format",
     duration: "duration",
-    included: "Included:",
-    notIncluded: "Not included:",
-    compare: {
-      bilan: "Initial assessment or questionnaire",
-      programme: "Programme written for you",
-      cardio: "Cardio planning",
-      checkin: "Weekly check-in",
-      messages: "Messaging, reply within 24 h",
-      seance: "Gym session with Umut",
-      technique: "Live technique correction",
-    },
+    included: "What's included",
   },
-  results: { photoOf: (name: string) => `Photo of ${name}` },
+  results: { photoOf: (name: string) => `Photo of ${name}`, before: "before", after: "after" },
   metricsLabel: "Key figures",
   about: {
     defaultTitle: "Why I became a coach",
@@ -191,7 +171,7 @@ const en: Dict = {
 const tr: Dict = {
   skipLink: "İçeriğe geç",
   homeLabel: "umut. — ana sayfa",
-  nav: { methode: "Yöntem", programmes: "Hizmetler", aPropos: "Hakkımda" },
+  nav: { methode: "Yöntem", programmes: "Hizmetler", avis: "Yorumlar", aPropos: "Hakkımda" },
   mainNavLabel: "Ana menü",
   booking: "Randevu isteyin",
   bookingShort: "Randevu",
@@ -238,19 +218,9 @@ const tr: Dict = {
     forWho: "kimin için",
     formatLabel: "biçim",
     duration: "süre",
-    included: "Dahil:",
-    notIncluded: "Dahil değil:",
-    compare: {
-      bilan: "Başlangıç değerlendirmesi veya anketi",
-      programme: "Size özel yazılmış program",
-      cardio: "Kardiyo planlaması",
-      checkin: "Haftalık check-in",
-      messages: "Mesajla iletişim, 24 saat içinde yanıt",
-      seance: "Umut ile salonda seans",
-      technique: "Tekniğin yerinde düzeltilmesi",
-    },
+    included: "Neler dahil",
   },
-  results: { photoOf: (name: string) => `${name} fotoğrafı` },
+  results: { photoOf: (name: string) => `${name} fotoğrafı`, before: "önce", after: "sonra" },
   metricsLabel: "Temel rakamlar",
   about: {
     defaultTitle: "Neden koç oldum?",

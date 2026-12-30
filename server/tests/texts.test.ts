@@ -1,4 +1,4 @@
-// Texts API (D49), against a throwaway database: TEST_MONGODB_URI, never the
+// Texts API (D56), against a throwaway database: TEST_MONGODB_URI, never the
 // real one. Its content is dropped.
 import assert from "node:assert/strict";
 import type { AddressInfo } from "node:net";
