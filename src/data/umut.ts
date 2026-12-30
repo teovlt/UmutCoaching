@@ -139,7 +139,7 @@ export const programmeDefault = (slug: string): UmutPhoto => {
   if (known) return known;
   let hash = 0;
   for (const char of slug) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
-  return programmePool[hash % programmePool.length] ?? umut.seance;
+  return programmePool[hash % programmePool.length] as UmutPhoto;
 };
 
 /** Home page gallery while /admin › Photos › Galerie is empty (D40); the

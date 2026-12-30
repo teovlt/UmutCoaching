@@ -38,6 +38,24 @@ pnpm dev               # http://localhost:4321 · styleguide : /styleguide
 | `pnpm check`  | vérification des types (`astro check`)   |
 | `pnpm format` | Prettier sur tout le projet              |
 
+## Tests
+
+À lancer avant chaque mise en production ; les deux échouent sous 100 % de couverture (D50).
+
+```bash
+pnpm test
+```
+
+L'API a besoin de `ffmpeg` et d'une base MongoDB **jetable**, jamais celle du site : les bases `umut-tests*` y sont créées et leur contenu effacé.
+
+```bash
+docker run -d --rm --name umut-test-mongo -p 127.0.0.1:27099:27017 mongo:8
+```
+
+```bash
+cd server && TEST_MONGODB_URI=mongodb://127.0.0.1:27099 pnpm test
+```
+
 ## Déploiement sur le VPS
 
 ### Avec Dokploy (sous-domaine)

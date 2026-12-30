@@ -1,5 +1,6 @@
 // Texts shared by several components (header, footer, cards, sections).
-// Texts used by a single page live in that page, in the same shape:
+// Headings and paragraphs, editable in /admin › Textes, are in pages.ts (D49).
+// Other texts used by a single page live in that page, in the same shape:
 // `const copy = { fr, en, tr }[Astro.locals.lang]`.
 // English and Turkish are translations of the French reference copy
 // (docs/04-contenu.md); keep the three in step.
@@ -38,14 +39,6 @@ const fr = {
   },
   hero: {
     kicker: "Umut Paçal · FR / TR / EN",
-    /** Second line of the <h1>, under the slogan: says what and how (audit C2) */
-    subtitle: "Coach musculation, en salle et en ligne.",
-    words: ["Mesurer.", "Ajuster.", "Progresser."],
-    /** Around the area served (src/data/site.ts › city) */
-    lead: {
-      before: "Je vous accompagne en salle (",
-      after: ") et en ligne, à votre rythme. On fait le point ensemble, je vous prépare un programme qui vous ressemble, et on avance semaine après semaine.",
-    },
     seePrograms: "voir les services",
     caption: "fig. 01 — umut. · hors salle",
     facts: [
@@ -57,23 +50,9 @@ const fr = {
     role: "Personal Trainer certifié",
   },
   method: {
-    title: "Avancer ensemble, pas à pas.",
-    steps: [
-      {
-        title: "Mesurer",
-        text: "On commence par faire connaissance : vos objectifs, votre parcours, quelques mesures, et une photo de départ seulement si vous en avez envie.",
-      },
-      {
-        title: "Ajuster",
-        text: "Je vous prépare un programme rien que pour vous, et on l'adapte chaque semaine selon vos sensations, votre récupération et vos progrès.",
-      },
-      { title: "Progresser", text: "On garde une trace de vos séances pour voir le chemin parcouru, et on décide ensemble de la suite. Chaque progrès compte." },
-    ],
     more: "découvrir ma façon de coacher",
   },
   programs: {
-    title: "Trouvez la formule qui vous convient.",
-    lead: "Chaque offre commence par un bilan de départ. Ce qui n'est pas inclus est marqué d'un tiret.",
     empty: "Offres [À CONFIRMER]",
     all: "voir le détail des services",
     forWho: "pour qui",
@@ -91,7 +70,7 @@ const fr = {
       technique: "Correction de la technique en direct",
     },
   },
-  results: { title: "Ce qu'ils en disent.", photoOf: (name: string) => `Photo de ${name}` },
+  results: { photoOf: (name: string) => `Photo de ${name}` },
   metricsLabel: "Chiffres clés",
   about: {
     defaultTitle: "Pourquoi suis-je devenu coach\u202f?",
@@ -109,8 +88,7 @@ const fr = {
     caption: "fig. 02 — portrait",
     photoAlt: "Umut à la salle",
   },
-  faq: { title: "Vos questions, mes réponses." },
-  cta: { title: "Envie de commencer ? Parlons de vos objectifs autour d'une première séance.", ask: "me poser une question" },
+  cta: { ask: "me poser une question" },
   card: { seeDetail: "voir le détail", seeDetailOf: (title: string) => `Voir le détail : ${title}` },
   status: { new: "Nouveau", available: "Places dispo", few: "Dernières places", full: "Complet" },
   recommended: "Recommandé",
@@ -152,12 +130,6 @@ const en: Dict = {
   },
   hero: {
     kicker: "Umut Paçal · FR / TR / EN",
-    subtitle: "Strength coach, at the gym and online.",
-    words: ["Measure.", "Adjust.", "Progress."],
-    lead: {
-      before: "I coach you at the gym (",
-      after: ") and online, at your own pace. We take stock together, I write a programme that suits you, and we move forward week after week.",
-    },
     seePrograms: "see the services",
     caption: "fig. 01 — umut. · outside the gym",
     facts: [
@@ -169,23 +141,9 @@ const en: Dict = {
     role: "Certified Personal Trainer",
   },
   method: {
-    title: "Moving forward together, step by step.",
-    steps: [
-      {
-        title: "Measure",
-        text: "We start by getting to know each other: your goals, your background, a few measurements, and a starting photo only if you feel like it.",
-      },
-      {
-        title: "Adjust",
-        text: "I write a programme just for you, and we adapt it every week to how you feel, your recovery and your progress.",
-      },
-      { title: "Progress", text: "We keep track of your sessions to see how far you've come, and decide together what comes next. Every bit of progress counts." },
-    ],
     more: "see how I coach",
   },
   programs: {
-    title: "Find the option that suits you.",
-    lead: "Every option starts with an initial assessment. Anything not included is marked with a dash.",
     empty: "Offers [À CONFIRMER]",
     all: "see the services in detail",
     forWho: "for whom",
@@ -203,7 +161,7 @@ const en: Dict = {
       technique: "Live technique correction",
     },
   },
-  results: { title: "What they say.", photoOf: (name: string) => `Photo of ${name}` },
+  results: { photoOf: (name: string) => `Photo of ${name}` },
   metricsLabel: "Key figures",
   about: {
     defaultTitle: "Why I became a coach",
@@ -221,8 +179,7 @@ const en: Dict = {
     caption: "fig. 02 — portrait",
     photoAlt: "Umut at the gym",
   },
-  faq: { title: "Your questions, my answers." },
-  cta: { title: "Ready to start? Let's talk about your goals over a first session.", ask: "ask me a question" },
+  cta: { ask: "ask me a question" },
   card: { seeDetail: "see the details", seeDetailOf: (title: string) => `See the details: ${title}` },
   status: { new: "New", available: "Spots available", few: "Last spots", full: "Full" },
   recommended: "Recommended",
@@ -262,13 +219,6 @@ const tr: Dict = {
   },
   hero: {
     kicker: "Umut Paçal · FR / TR / EN",
-    subtitle: "Fitness koçu, salonda ve online.",
-    words: ["Ölç.", "Ayarla.", "İlerle."],
-    lead: {
-      before: "Salonda (",
-      after:
-        ") ve online fitness koçluğu. Başlangıç değerlendirmesi, her hafta güncellenen bir plan, kilosu kilosuna takip edilen bir ilerleme.",
-    },
     seePrograms: "hizmetleri gör",
     caption: "fig. 01 — umut. · salon dışında",
     facts: [
@@ -280,23 +230,9 @@ const tr: Dict = {
     role: "Sertifikalı Personal Trainer",
   },
   method: {
-    title: "Adım adım, birlikte ilerliyoruz.",
-    steps: [
-      {
-        title: "Ölç",
-        text: "Önce tanışıyoruz: hedefleriniz, geçmişiniz, birkaç ölçü ve sadece isterseniz bir başlangıç fotoğrafı.",
-      },
-      {
-        title: "Ayarla",
-        text: "Size özel bir program hazırlıyorum ve onu her hafta hislerinize, toparlanmanıza ve ilerlemenize göre uyarlıyoruz.",
-      },
-      { title: "İlerle", text: "Kat ettiğiniz yolu görmek için seanslarınızı kaydediyoruz ve devamına birlikte karar veriyoruz. Her ilerleme önemli." },
-    ],
     more: "nasıl çalıştığımı gör",
   },
   programs: {
-    title: "Size uyan formülü bulun.",
-    lead: "Her teklif bir başlangıç değerlendirmesiyle başlar. Dahil olmayanlar bir çizgiyle işaretlenmiştir.",
     empty: "Teklifler [À CONFIRMER]",
     all: "hizmetlerin detayını gör",
     forWho: "kimin için",
@@ -314,7 +250,7 @@ const tr: Dict = {
       technique: "Tekniğin yerinde düzeltilmesi",
     },
   },
-  results: { title: "Onlar ne diyor?", photoOf: (name: string) => `${name} fotoğrafı` },
+  results: { photoOf: (name: string) => `${name} fotoğrafı` },
   metricsLabel: "Temel rakamlar",
   about: {
     defaultTitle: "Neden koç oldum?",
@@ -332,8 +268,7 @@ const tr: Dict = {
     caption: "fig. 02 — portre",
     photoAlt: "Umut salonda",
   },
-  faq: { title: "Sorularınız, cevaplarım." },
-  cta: { title: "Başlamaya hazır mısınız? İlk seansta hedeflerinizi konuşalım.", ask: "bana soru sorun" },
+  cta: { ask: "bana soru sorun" },
   card: { seeDetail: "detayları gör", seeDetailOf: (title: string) => `Detayları gör: ${title}` },
   status: { new: "Yeni", available: "Yer var", few: "Son yerler", full: "Dolu" },
   recommended: "Önerilen",

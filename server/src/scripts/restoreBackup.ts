@@ -5,6 +5,7 @@ import mongoose from "mongoose";
 import { readArchive, restoreArchive } from "../backups/archive.js";
 import { backupConfig, isBackupFileName } from "../backups/service.js";
 import { connectDB } from "../config/db.js";
+import { errorMessage } from "../utils/errors.js";
 import { createPrompt } from "../utils/prompt.js";
 
 /**
@@ -38,8 +39,8 @@ const run = async () => {
   if (check) return;
 
   await connectDB();
-  const db = mongoose.connection.db;
-  if (!db) throw new Error("Not connected to MongoDB");
+  // Always set once connected
+  const db = mongoose.connection.db as NonNullable<typeof mongoose.connection.db>;
   const prompt = createPrompt();
   try {
     if (replace) {
@@ -58,7 +59,7 @@ const run = async () => {
 };
 
 run().catch(async (error) => {
-  console.error(error instanceof Error ? error.message : error);
-  await mongoose.disconnect().catch(() => {});
+  console.error(errorMessage(error));
+  await mongoose.disconnect();
   process.exit(1);
 });

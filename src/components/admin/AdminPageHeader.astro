@@ -7,9 +7,12 @@ import AdminIcon from "./AdminIcon.astro";
 
 interface Props {
   section: AdminSectionKey;
+  /** Public page to open, when it is not the section's usual one */
+  preview?: string | undefined;
 }
 
 const s = adminSection(Astro.props.section);
+const { preview = s.preview } = Astro.props;
 ---
 
 <header class={`admin-hero admin-tone--${s.color}`}>
@@ -26,8 +29,8 @@ const s = adminSection(Astro.props.section);
   </div>
   <div class="admin-hero__actions">
     <slot />
-    {s.preview && (
-      <a class="admin-btn admin-btn--secondary" href={s.preview} target="_blank" rel="noopener">
+    {preview && (
+      <a class="admin-btn admin-btn--secondary" href={preview} target="_blank" rel="noopener">
         <AdminIcon name="external" />
         Voir sur le site
         <span class="sr-only">(s’ouvre dans un nouvel onglet)</span>

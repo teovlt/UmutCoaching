@@ -8,6 +8,7 @@ import SectionLabel from "@/components/ui/SectionLabel.astro";
 import Stars from "@/components/ui/Stars.astro";
 import type { Temoignage } from "@/lib/types";
 import { ui } from "@/i18n/ui";
+import { getTexts } from "@/lib/api";
 
 interface Props {
   temoignages: Temoignage[];
@@ -16,6 +17,7 @@ interface Props {
 const { temoignages } = Astro.props;
 const { lang } = Astro.locals;
 const t = ui[lang];
+const texts = await getTexts("accueil", lang);
 
 const templates = {
   fr: {
@@ -70,7 +72,7 @@ const initials = (name: string) =>
       <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
         <SectionLabel label={t.sectionLabels.resultats} class="basis-full" />
         <h2 id="resultats-title" class="text-h2">
-            {t.results.title}
+            {texts.reviewsTitle}
           </h2>
         <!-- Light carousel (D37): native scroll with snap, the buttons only scroll it -->
         <div class="flex items-center gap-3" data-carousel-nav hidden>
@@ -122,31 +124,6 @@ const initials = (name: string) =>
 )}
 
 <script>
-  // Arrows and counter of the reviews carousel; scrolling itself stays native
-  // (swipe, trackpad, keyboard), so the list works without this script
-  for (const root of document.querySelectorAll<HTMLElement>("[data-carousel]")) {
-    const track = root.querySelector<HTMLElement>("[data-carousel-track]");
-    const navBox = root.querySelector<HTMLElement>("[data-carousel-nav]");
-    const prev = root.querySelector<HTMLButtonElement>("[data-carousel-prev]");
-    const next = root.querySelector<HTMLButtonElement>("[data-carousel-next]");
-    const count = root.querySelector<HTMLElement>("[data-carousel-count]");
-    if (!track || !navBox || !prev || !next || !count) continue;
-    const items = [...track.children] as HTMLElement[];
-    const pad = (n: number) => String(n).padStart(2, "0");
-    const step = () => (items[1] ? items[1].offsetLeft - items[0]!.offsetLeft : track.clientWidth);
-    const update = () => {
-      const overflow = track.scrollWidth > track.clientWidth + 1;
-      navBox.hidden = !overflow;
-      const first = Math.round(track.scrollLeft / step());
-      const visible = Math.max(1, Math.round(track.clientWidth / step()));
-      count.textContent = `${pad(Math.min(first + visible, items.length))} / ${pad(items.length)}`;
-      prev.disabled = track.scrollLeft <= 1;
-      next.disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 1;
-    };
-    prev.addEventListener("click", () => track.scrollBy({ left: -step(), behavior: "smooth" }));
-    next.addEventListener("click", () => track.scrollBy({ left: step(), behavior: "smooth" }));
-    track.addEventListener("scroll", () => requestAnimationFrame(update), { passive: true });
-    new ResizeObserver(update).observe(track);
-    update();
-  }
+  import { startReviewsCarousel } from "@/scripts/reviewsCarousel";
+  startReviewsCarousel();
 </script>

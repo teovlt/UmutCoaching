@@ -46,6 +46,6 @@ const run = async () => {
 
 run().catch(async (err) => {
   console.error(err);
-  await mongoose.disconnect().catch(() => {});
+  await mongoose.disconnect();
   process.exit(1);
 });

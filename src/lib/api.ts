@@ -6,6 +6,8 @@
 // keeps rendering instead of failing.
 import { PLACEHOLDER, type SiteSettings, site, siteTexts } from "@/data/site";
 import { defaultLang, type Lang } from "@/i18n/config";
+import { type PageKey, type PageTexts, pageTexts } from "@/i18n/pages";
+import { resolveTexts } from "./texts";
 import type { ApiSettings, Faq, GalleryPhoto, Legal, Metric, Programme, SitePhotos, Temoignage, Translations, Video } from "./types";
 
 // Internal address of the API: http://api:4000 in Docker, see .env.example
@@ -87,10 +89,26 @@ export const getGallery = async (lang: Lang = defaultLang) => {
     .map((photo) => ({ url: photo.image.url, alt: (lang !== "fr" && photo.i18n?.[lang]?.alt?.trim()) || photo.image.alt }));
 };
 
+/** Headings, paragraphs and lists of a page: the starting texts of
+ *  src/i18n/pages.ts, with what was changed in /admin › Textes (D49) */
+export const getTexts = async <P extends PageKey>(page: P, lang: Lang = defaultLang): Promise<PageTexts<P>> => {
+  const changed = await withFallback<Partial<Record<PageKey, Partial<Record<Lang, unknown>>>>>("/texts", {});
+  return resolveTexts(pageTexts[page][lang], changed[page]?.[lang]) as PageTexts<P>;
+};
+
 export type Settings = SiteSettings & Pick<ApiSettings, "metrics" | "about" | "photos" | "pricingTerms" | "legal">;
 
 const emptyImage = { url: "", alt: "" };
-const photoSlots: (keyof SitePhotos)[] = ["hero", "about", "faq", "methode", "bannerAbout", "bannerServices", "bannerMethod", "bannerBooking"];
+const photoSlots: (keyof SitePhotos)[] = [
+  "hero",
+  "about",
+  "faq",
+  "methode",
+  "bannerAbout",
+  "bannerServices",
+  "bannerMethod",
+  "bannerBooking",
+];
 const emptyLegal: Legal = { name: "", status: "", siret: "", address: "", vat: "", qualification: "", insurance: "", host: "" };
 // Confirmed by Umut on 16/12/2026 (D31): shown even if the API is down
 const defaultLegal: Partial<Legal> = { qualification: "Personal Trainer certifié EREPS niveau 4 · Coach plateau & small group" };

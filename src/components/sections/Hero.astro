@@ -12,7 +12,8 @@ import Stars from "@/components/ui/Stars.astro";
 import UmutPicture from "@/components/ui/UmutPicture.astro";
 import { isPlaceholder } from "@/data/site";
 import { umut } from "@/data/umut";
-import type { Settings } from "@/lib/api";
+import { getTexts, type Settings } from "@/lib/api";
+import { withZone } from "@/lib/texts";
 import type { Temoignage } from "@/lib/types";
 import { localePath } from "@/i18n/config";
 import { ui } from "@/i18n/ui";
@@ -25,8 +26,9 @@ interface Props {
 const { settings, temoignages } = Astro.props;
 const { lang } = Astro.locals;
 const t = ui[lang];
+const texts = await getTexts("accueil", lang);
 // Each word tips in after the previous one (docs/03-design-system.md §8)
-const words = t.hero.words;
+const words = texts.heroWords;
 const allFacts = (settings.metrics.length >= 2 ? settings.metrics : t.hero.facts).filter(
   (m) => !isPlaceholder(String(m.value)),
 );
@@ -55,10 +57,6 @@ const copy = {
       name: "Prénom N.",
       context: "Coaching one to one",
     },
-    more: {
-      calendar: { text: "Un plan pensé pour vous, qu'on ajuste ensemble chaque semaine." },
-      message: { text: "Une question entre deux séances\u202f? Écrivez-moi, je vous réponds avec plaisir." },
-    },
     // No review yet: facts, not a quote (audit C1)
     facts: { label: "en bref", languages: "langues", languagesValue: "français · english · türkçe", zone: "zone" },
   },
@@ -72,10 +70,6 @@ const copy = {
       name: "First name L.",
       context: "One-to-one coaching",
     },
-    more: {
-      calendar: { text: "A plan designed for you, adjusted together every week." },
-      message: { text: "A question between two sessions? Write to me, I'm happy to help." },
-    },
     facts: { label: "at a glance", languages: "languages", languagesValue: "français · english · türkçe", zone: "area" },
   },
   tr: {
@@ -87,10 +81,6 @@ const copy = {
       quote: "Örnek yorum: danışanın ne aradığı, seansların nasıl geçtiği ve onun için neyin değiştiği.",
       name: "Ad S.",
       context: "Birebir koçluk",
-    },
-    more: {
-      calendar: { text: "Size özel yazılmış, seanslarınıza göre her hafta güncellenen bir plan." },
-      message: { text: "İki seans arasında bir sorunuz mu var? Bana yazın, memnuniyetle yanıtlarım." },
     },
     facts: { label: "kısaca", languages: "diller", languagesValue: "français · english · türkçe", zone: "bölge" },
   },
@@ -132,13 +122,9 @@ const initials = (name: string) =>
               </>
             ))}
           </span>
-          <span class="text-h3">{t.hero.subtitle}</span>
+          <span class="text-h3">{texts.heroSubtitle}</span>
         </h1>
-        <p class="max-w-[56ch] text-body text-mesure">
-          {t.hero.lead.before}
-          {settings.city}
-          {t.hero.lead.after}
-        </p>
+        <p class="max-w-[56ch] text-body whitespace-pre-line text-mesure">{withZone(texts.heroLead, settings.city)}</p>
       </div>
       <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
         <Button href={localePath(lang, "/reserver")} icon="arrow">
@@ -209,7 +195,7 @@ const initials = (name: string) =>
 
     {facts.map((m, i) => {
       const icon = iconFor(m.unit);
-      const more = icon === "calendar" || icon === "message" ? copy.more[icon] : undefined;
+      const more = icon === "calendar" ? texts.heroWeeksText : icon === "message" ? texts.heroReplyText : undefined;
       // A number of weeks drawn as rising bars, one per week (decorative)
       const weeks = icon === "calendar" ? Math.min(Number(m.value) || 0, 24) : 0;
       const style = factStyles[i] ?? factStyles[0]!;
@@ -231,7 +217,7 @@ const initials = (name: string) =>
                 ))}
               </span>
             )}
-            {more && <p class="hero-fact-text text-small lg:max-xl:hidden">{more.text}</p>}
+            {more && <p class="hero-fact-text text-small whitespace-pre-line lg:max-xl:hidden">{more}</p>}
           </div>
         </div>
       );

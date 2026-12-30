@@ -69,7 +69,6 @@ const { collection, section, itemName, emptyText } = Astro.props;
 </div>
 
 <script>
-  import { mountCollection } from "@/scripts/admin/collection";
-
-  for (const root of document.querySelectorAll<HTMLElement>("[data-collection]")) mountCollection(root);
+  import { startCollections } from "@/scripts/admin/collection";
+  startCollections();
 </script>

@@ -9,6 +9,7 @@ export type AdminColor = "primary";
 
 export type AdminSectionKey =
   | "messages"
+  | "textes"
   | "programmes"
   | "faq"
   | "temoignages"
@@ -48,6 +49,19 @@ export const adminSections: AdminSection[] = [
     intro:
       "Quand quelqu’un remplit le formulaire « Réserver » du site, sa demande arrive ici. Répondez-lui par e-mail ou par téléphone en cliquant sur ses coordonnées.",
     where: "Ces messages sont privés : personne d’autre que vous ne les voit.",
+  },
+  {
+    key: "textes",
+    href: "/admin/textes",
+    label: "Textes",
+    hint: "Titres et textes de chaque page",
+    icon: "pencil",
+    color: "primary",
+    intro:
+      "Les grands textes du site, page par page. Tout est déjà rempli avec ce qui est en ligne : changez ce que vous voulez. Pour revenir au texte de départ, videz le champ puis enregistrez.",
+    where:
+      "Restez factuel : la loi interdit de promettre un résultat (« perdez 10 kg en 1 mois ») ou d’annoncer un diplôme ou un chiffre que vous ne pouvez pas prouver.",
+    preview: "/",
   },
   {
     key: "programmes",
@@ -115,13 +129,13 @@ export const adminSections: AdminSection[] = [
     key: "infos",
     href: "/admin/infos",
     label: "Infos du site",
-    hint: "Contact, horaires, réseaux, texte « À propos »",
+    hint: "Contact, horaires, réseaux, chiffres clés",
     icon: "info",
     color: "primary",
     intro:
-      "Vos coordonnées, vos horaires, vos réseaux sociaux, vos chiffres clés et votre présentation. Un champ laissé vide affiche « [À CONFIRMER] » sur le site.",
-    where: "Ces infos s’affichent un peu partout : en bas de chaque page, sur l’accueil, « À propos » et « Réserver ».",
-    preview: "/a-propos",
+      "Vos coordonnées, vos horaires, vos réseaux sociaux, vos chiffres clés et vos conditions. Un champ laissé vide affiche « [À CONFIRMER] » sur le site.",
+    where: "Ces infos s’affichent un peu partout : en bas de chaque page, sur l’accueil, « À propos » et « Réserver ». Votre présentation se modifie dans « Textes ».",
+    preview: "/",
   },
   {
     key: "legal",

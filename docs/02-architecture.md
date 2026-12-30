@@ -97,7 +97,7 @@ les réseaux, les horaires et les 3 étapes.
 ## Modèle de contenu (MongoDB via l'API — voir D2/D9 dans `05-decisions.md`)
 
 Le contenu éditable vit dans MongoDB (modèles Mongoose dans `server/src/models/`), servi par l'API
-(`/api/programmes`, `/api/faqs`, `/api/temoignages`, `/api/settings`, `/api/uploads`, `/api/messages`) et modifiable depuis `/admin`.
+(`/api/programmes`, `/api/faqs`, `/api/temoignages`, `/api/settings`, `/api/texts`, `/api/uploads`, `/api/messages`) et modifiable depuis `/admin`.
 Les pages Astro le lisent côté serveur via `src/lib/api.ts` (`API_URL`, cache 5 s, repli sur `src/data/site.ts` si l'API ne répond pas).
 Champs : modèle prévu par le kit ci-dessous, avec en plus côté API — programmes : `priceUnit` (« / mois »), `priceLabel`
 (remplace le prix, ex. « sur devis »), `status` (badge), `image {url, alt}`, `visible` ; témoignages : `consentDate` obligatoire ;
@@ -135,7 +135,7 @@ avec un style propre à l'admin, simple et coloré, pensé pour Umut (D34, `docs
 
 Routes (statiques, `prerender = true` ; les données sont chargées dans le navigateur après connexion) :
 `/admin/connexion` · `/admin` (accueil : bienvenue, cartes des rubriques, « Comment ça marche ? ») · `/admin/messages` ·
-`/admin/programmes` · `/admin/faq` · `/admin/temoignages` · `/admin/photos` · `/admin/videos` · `/admin/infos` · `/admin/mentions-legales` ·
+`/admin/textes` (+ `/a-propos`, `/methode`, `/services`, `/reserver`, D49) · `/admin/programmes` · `/admin/faq` · `/admin/temoignages` · `/admin/photos` · `/admin/videos` · `/admin/infos` · `/admin/mentions-legales` ·
 `/admin/comptes` · `/admin/sauvegardes` · `/admin/mot-de-passe-oublie` · `/admin/nouveau-mot-de-passe` (lien reçu par
 e-mail, D45).
 Les rubriques (nom, explication, couleur, icône, où ça s'affiche) sont décrites une fois dans `src/lib/admin/sections.ts`

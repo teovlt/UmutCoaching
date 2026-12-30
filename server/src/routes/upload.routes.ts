@@ -7,6 +7,7 @@ import multer from "multer";
 import sharp from "sharp";
 import { requireAuth } from "../middleware/auth.middleware.js";
 import { HttpError } from "../middleware/error.middleware.js";
+import { errorMessage } from "../utils/errors.js";
 
 export const uploadDir = path.resolve(process.env.UPLOAD_DIR ?? "uploads");
 fs.mkdirSync(uploadDir, { recursive: true });
@@ -152,7 +153,7 @@ const toMp4: RequestHandler = async (req, res) => {
       video,
     ]);
   } catch (err) {
-    console.error("[upload] video", err instanceof Error ? err.message : err);
+    console.error("[upload] video", errorMessage(err));
     await fs.promises.rm(video, { force: true });
     throw new HttpError(400, "Vidéo illisible ou format non pris en charge");
   } finally {
@@ -172,7 +173,7 @@ const toMp4: RequestHandler = async (req, res) => {
       audio: await hasAudio(video),
     });
   } catch (err) {
-    console.error("[upload] poster", err instanceof Error ? err.message : err);
+    console.error("[upload] poster", errorMessage(err));
     await fs.promises.rm(video, { force: true });
     throw new HttpError(500, "La vidéo n'a pas pu être préparée");
   } finally {

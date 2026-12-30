@@ -5,7 +5,7 @@ import Button from "@/components/ui/Button.astro";
 import CompareCards from "@/components/ui/CompareCards.astro";
 import SectionLabel from "@/components/ui/SectionLabel.astro";
 import SquareList from "@/components/ui/SquareList.astro";
-import type { Settings } from "@/lib/api";
+import { getTexts, type Settings } from "@/lib/api";
 import { pricingConditions } from "@/lib/format";
 import type { Programme } from "@/lib/types";
 import { localePath } from "@/i18n/config";
@@ -19,6 +19,7 @@ interface Props {
 const { programmes, settings } = Astro.props;
 const { lang } = Astro.locals;
 const t = ui[lang];
+const texts = await getTexts("accueil", lang);
 const conditions = pricingConditions(settings);
 ---
 
@@ -28,9 +29,9 @@ const conditions = pricingConditions(settings);
     <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
       <SectionLabel label={t.sectionLabels.programmes} class="basis-full" />
       <h2 id="programmes-title" class="text-h2">
-          {t.programs.title}
+          {texts.servicesTitle}
         </h2>
-      {programmes.length > 0 && <p class="programs-lead text-mesure">{t.programs.lead}</p>}
+      {programmes.length > 0 && <p class="programs-lead whitespace-pre-line text-mesure">{texts.servicesLead}</p>}
     </div>
     {programmes.length > 0 ? (
       <CompareCards programmes={programmes} />

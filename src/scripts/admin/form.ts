@@ -26,8 +26,9 @@ const control = (form: HTMLFormElement, name: string) => form.elements.namedItem
 const SEPARATOR = " | ";
 
 /** The checkboxes of a `checks` field (they share its name) */
-const checkboxes = (form: HTMLFormElement, name: string) =>
-  [...form.querySelectorAll<HTMLInputElement>(`input[type="checkbox"][name="${name}"]`)];
+const checkboxes = (form: HTMLFormElement, name: string) => [
+  ...form.querySelectorAll<HTMLInputElement>(`input[type="checkbox"][name="${name}"]`),
+];
 
 /**
  * The progress bar of a photo / video field: `show(0…1)` while the file is

@@ -11,9 +11,11 @@ import Button from "@/components/ui/Button.astro";
 import SectionLabel from "@/components/ui/SectionLabel.astro";
 import { languages, localePath } from "@/i18n/config";
 import { ui } from "@/i18n/ui";
+import { getTexts } from "@/lib/api";
 
 const { lang } = Astro.locals;
 const t = ui[lang];
+const texts = await getTexts("accueil", lang);
 const copy = {
   fr: {
     when: ["séance 1 · S01", "chaque semaine · S02 → S11", "semaine 12 · S12"],
@@ -52,7 +54,11 @@ const signed = new Intl.NumberFormat(languages[lang].intl, { maximumFractionDigi
 const weekPrefix = copy.total.charAt(0);
 const week = (n: number) => `${weekPrefix}${String(n).padStart(2, "0")}`;
 
-const steps = t.method.steps.map((step, i) => ({
+const steps = [
+  { title: texts.step1Title, text: texts.step1Text },
+  { title: texts.step2Title, text: texts.step2Text },
+  { title: texts.step3Title, text: texts.step3Text },
+].map((step, i) => ({
   ...step,
   index: String(i + 1).padStart(2, "0"),
   when: copy.when[i] ?? "",
@@ -85,7 +91,7 @@ const last = loads.at(-1) ?? 0;
     <div class="flex flex-col gap-4">
       <SectionLabel label={t.sectionLabels.methode} />
       <h2 id="methode-title" class="max-w-[20ch] text-h2">
-        {t.method.title}
+        {texts.methodTitle}
       </h2>
     </div>
 
@@ -100,7 +106,7 @@ const last = loads.at(-1) ?? 0;
               <div class="flex flex-col gap-2">
                 <p class="font-mono text-label text-mesure uppercase">{step.when}</p>
                 <h3 class="method-title text-h3">{step.title}.</h3>
-                <p class="text-mesure">{step.text}</p>
+                <p class="whitespace-pre-line text-mesure">{step.text}</p>
               </div>
             </li>
           ))}

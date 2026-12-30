@@ -4,6 +4,7 @@
 // in /admin › Infos du site (glyph, name, handle, arrow), the logo's rising
 // curve drawn behind in cobalt-400, ending on a cobalt-400 square. Hover: the row turns
 // cobalt-400 and its arrow moves. Networks without a URL are left out.
+import { getTexts } from "@/lib/api";
 import { detectNetwork, networkGlyphs, networkHandle } from "@/lib/socials";
 import { ui } from "@/i18n/ui";
 
@@ -14,21 +15,16 @@ interface Props {
 
 const { socials, class: className } = Astro.props;
 const { lang } = Astro.locals;
+const texts = await getTexts("accueil", lang);
 const copy = {
   fr: {
     label: "rejoindre les réseaux",
-    title: "Toute la suite, sur les réseaux.",
-    lead: "Extraits de séances et coulisses de la salle, en vidéo.",
   },
   en: {
     label: "join me online",
-    title: "The rest is on social media.",
-    lead: "Session clips and behind the scenes at the gym, on video.",
   },
   tr: {
     label: "sosyal medyada takip et",
-    title: "Devamı sosyal medyada.",
-    lead: "Antrenman kesitleri ve salonun perde arkası, videoda.",
   },
 }[lang];
 const { newTab } = ui[lang].footer;
@@ -45,8 +41,8 @@ const curve = "M 0 236 C 200 236, 300 200, 420 176 S 720 130, 840 96 S 1080 44, 
   <div class:list={["socials-card on-dark flex h-full flex-col gap-6 overflow-hidden p-6 md:p-8", className]}>
     <div class="flex flex-col gap-4">
       <p class="section-label">{copy.label}</p>
-      <p class="text-h2 max-w-[16ch]">{copy.title}</p>
-      <p class="max-w-[40ch] text-muted">{copy.lead}</p>
+      <p class="text-h2 max-w-[16ch]">{texts.socialsTitle}</p>
+      <p class="max-w-[40ch] whitespace-pre-line text-muted">{texts.socialsLead}</p>
     </div>
 
     <!-- Its own space between the text and the links: never under the text -->

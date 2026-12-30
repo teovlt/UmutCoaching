@@ -15,37 +15,26 @@ import Field from "@/components/ui/Field.astro";
 import SectionLabel from "@/components/ui/SectionLabel.astro";
 import { isPlaceholder } from "@/data/site";
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import { getSettings } from "@/lib/api";
+import { getSettings, getTexts } from "@/lib/api";
 import { whatsappHref } from "@/lib/format";
 import { localePath } from "@/i18n/config";
 
 const { lang } = Astro.locals;
 const t = ui[lang];
-const settings = await getSettings(lang);
+const [settings, texts] = await Promise.all([getSettings(lang), getTexts("reserver", lang)]);
 const copy = {
   fr: {
     title: "Demander un rendez-vous",
     description:
       "Demandez votre première séance de coaching musculation avec umut.\u202f: WhatsApp, formulaire, téléphone ou e-mail, réponse sous 24\u00a0h.",
     label: "réserver",
-    heading: "On commence quand vous voulez.",
-    lead: "Écrivez-moi sur WhatsApp ou avec le formulaire\u202f: je vous réponds sous 24\u00a0h pour fixer ensemble votre première séance.",
     phone: "Téléphone",
     email: "E-mail",
-    steps: [
-      { title: "Vous m'écrivez", text: "Par le formulaire, WhatsApp, téléphone ou e-mail, comme vous préférez. Je vous réponds sous 24 h." },
-      {
-        title: "Première séance : on fait connaissance",
-        text: "On parle de vos objectifs et de votre parcours, et on prend quelques mesures. Ce bilan est inclus dans les offres.",
-      },
-      { title: "C'est parti", text: "Je vous prépare votre programme, puis on l'ajuste ensemble chaque semaine." },
-    ],
     goals: ["Perte de poids", "Prise de poids", "Prise de muscle", "Gain de force", "Posture", "Coaching en ligne", "Autre"],
     stepsLabel: "étapes",
     directLabel: "contact direct",
     agenda: "agenda en ligne",
     formLabel: "formulaire",
-    formTitle: "Un petit mot pour commencer ?",
     required: "* champ obligatoire",
     name: "Nom",
     emailHelp: "→ réponse sous 24 h",
@@ -58,8 +47,6 @@ const copy = {
     orForm: "ou remplir le formulaire",
     goalLegend: "Votre objectif",
     goalHelp: "Facultatif\u202f: un ou deux mots suffisent pour commencer.",
-    successTitle: "Merci, c'est bien reçu\u202f!",
-    successText: "Je vous réponds sous 24\u00a0h, par e-mail ou par téléphone, pour fixer votre première séance. Pour aller plus vite\u202f:",
     socialsLabel: "réseaux",
     photoAlt: "Umut",
     noscript: "Le formulaire a besoin de JavaScript. Écrivez directement par WhatsApp, téléphone ou e-mail.",
@@ -73,24 +60,13 @@ const copy = {
     title: "Request a session",
     description: "Request your first strength coaching session with umut.: WhatsApp, form, phone or e-mail, reply within 24 h.",
     label: "book",
-    heading: "Let's start whenever you're ready.",
-    lead: "Message me on WhatsApp or use the form: I reply within 24\u00a0h to set up your first session together.",
     phone: "Phone",
     email: "E-mail",
-    steps: [
-      { title: "Get in touch", text: "Through the form, WhatsApp, phone or e-mail. Reply within 24 h." },
-      {
-        title: "First session: getting to know each other",
-        text: "We talk about your goals and your background, and take a few measurements. This assessment is included in every offer.",
-      },
-      { title: "Getting started", text: "A programme written for you, then adjusted every week." },
-    ],
     goals: ["Weight loss", "Weight gain", "Muscle gain", "Strength gain", "Posture", "Online coaching", "Other"],
     stepsLabel: "steps",
     directLabel: "direct contact",
     agenda: "online calendar",
     formLabel: "form",
-    formTitle: "Write to me.",
     required: "* required field",
     name: "Name",
     emailHelp: "→ reply within 24 h",
@@ -103,8 +79,6 @@ const copy = {
     orForm: "or fill in the form",
     goalLegend: "Your goal",
     goalHelp: "Optional: a word or two is enough to start.",
-    successTitle: "Thank you, it's received!",
-    successText: "I'll reply within 24\u00a0h, by e-mail or phone, to set up your first session. To go faster:",
     socialsLabel: "social",
     photoAlt: "Umut",
     noscript: "The form needs JavaScript. Write directly by WhatsApp, phone or e-mail.",
@@ -118,24 +92,13 @@ const copy = {
     title: "Randevu isteyin",
     description: "umut. ile ilk fitness koçluğu seansınızı isteyin: WhatsApp, form, telefon veya e-posta, 24 saat içinde yanıt.",
     label: "rezervasyon",
-    heading: "Ne zaman isterseniz başlayalım.",
-    lead: "Bana WhatsApp'tan veya formla yazın: ilk seansınızı birlikte planlamak için 24 saat içinde yanıt veriyorum.",
     phone: "Telefon",
     email: "E-posta",
-    steps: [
-      { title: "İletişime geçin", text: "Form, WhatsApp, telefon veya e-posta ile. 24 saat içinde yanıt." },
-      {
-        title: "İlk seans: değerlendirme",
-        text: "Detaylı vücut ölçüleri, hedefleriniz ve geçmişiniz. Değerlendirme tüm tekliflere dahildir.",
-      },
-      { title: "Başlangıç", text: "Size özel yazılmış bir program, ardından her hafta güncellenir." },
-    ],
     goals: ["Kilo verme", "Kilo alma", "Kas kazanımı", "Kuvvet artışı", "Duruş", "Online koçluk", "Diğer"],
     stepsLabel: "adımlar",
     directLabel: "doğrudan iletişim",
     agenda: "online takvim",
     formLabel: "form",
-    formTitle: "Bana yazın.",
     required: "* zorunlu alan",
     name: "Ad",
     emailHelp: "→ 24 saat içinde yanıt",
@@ -148,8 +111,6 @@ const copy = {
     orForm: "veya formu doldurun",
     goalLegend: "Hedefiniz",
     goalHelp: "İsteğe bağlı: başlamak için bir iki kelime yeterli.",
-    successTitle: "Teşekkürler, mesajınız ulaştı!",
-    successText: "İlk seansınızı planlamak için 24 saat içinde e-posta veya telefonla yanıt veriyorum. Daha hızlısı için:",
     socialsLabel: "sosyal medya",
     photoAlt: "Umut",
     noscript: "Form için JavaScript gerekiyor. Doğrudan WhatsApp, telefon veya e-posta ile yazın.",
@@ -169,7 +130,11 @@ const contacts = [
   !isPlaceholder(settings.email) && { label: copy.email, value: settings.email, href: `mailto:${settings.email}`, external: false },
 ].filter((c): c is { label: string; value: string; href: string; external: boolean } => Boolean(c));
 
-const steps = copy.steps.map((step, i) => ({ ...step, index: String(i + 1).padStart(2, "0") }));
+const steps = [
+  { title: texts.step1Title, text: texts.step1Text },
+  { title: texts.step2Title, text: texts.step2Text },
+  { title: texts.step3Title, text: texts.step3Text },
+].map((step, i) => ({ ...step, index: String(i + 1).padStart(2, "0") }));
 
 // Goals Umut works on (docs/04-contenu.md § Programmes, publics). The value
 // sent stays the French label whatever the page's language: Umut reads it in /admin
@@ -178,7 +143,7 @@ const goals = copy.goals.map((label, i) => ({ value: frenchGoals[i] ?? label, la
 ---
 
 <BaseLayout title={copy.title} description={copy.description}>
-  <PageHeader index="04" label={copy.label} title={copy.heading} lead={copy.lead}>
+  <PageHeader index="04" label={copy.label} title={texts.heading} lead={texts.lead}>
     <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
       {whatsapp && (
         <Button variant="dark" href={whatsapp} attrs={{ target: "_blank", rel: "noopener" }}>
@@ -212,7 +177,7 @@ const goals = copy.goals.map((label, i) => ({ value: frenchGoals[i] ?? label, la
           <div class="flex flex-col gap-2">
             <SectionLabel label={copy.formLabel} />
             <h2 id="form-title" class="text-h3">
-              {copy.formTitle}
+              {texts.formTitle}
             </h2>
             <p class="font-mono text-micro text-mesure">{copy.required}</p>
           </div>
@@ -259,8 +224,8 @@ const goals = copy.goals.map((label, i) => ({ value: frenchGoals[i] ?? label, la
 
         <!-- Shown instead of the form once the message is sent -->
         <div data-form-success hidden class="flex flex-col gap-5">
-          <h2 class="text-h3" tabindex="-1" data-success-title>{copy.successTitle}</h2>
-          <p class="text-mesure">{copy.successText}</p>
+          <h2 class="text-h3" tabindex="-1" data-success-title>{texts.successTitle}</h2>
+          <p class="whitespace-pre-line text-mesure">{texts.successText}</p>
           {whatsapp && (
             <div>
               <Button variant="dark" href={whatsapp} attrs={{ target: "_blank", rel: "noopener" }}>
@@ -321,7 +286,7 @@ const goals = copy.goals.map((label, i) => ({ value: frenchGoals[i] ?? label, la
                 <span class="font-mono text-label font-bold">{step.index}</span>
                 <div class="flex flex-col gap-1">
                   <h3 class="font-bold">{step.title}</h3>
-                  <p class="text-small text-mesure">{step.text}</p>
+                  <p class="text-small whitespace-pre-line text-mesure">{step.text}</p>
                 </div>
               </li>
             ))}
@@ -363,110 +328,6 @@ const goals = copy.goals.map((label, i) => ({ value: frenchGoals[i] ?? label, la
 </style>
 
 <script>
-  // Contact form: field checks with the microcopy of docs/04-contenu.md, then
-  // a JSON POST to /api/messages (same origin: nginx, or Vite's proxy in dev).
-
-  type Control = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
-
-  const setError = (control: Control, message: string) => {
-    const id = `${control.id}-error`;
-    let error = document.getElementById(id);
-    const help =
-      control
-        .getAttribute("aria-describedby")
-        ?.split(" ")
-        .filter((d) => d !== id) ?? [];
-    if (!message) {
-      error?.remove();
-      control.removeAttribute("aria-invalid");
-      control.classList.replace("border-danger", "border-graphite");
-      if (help.length) control.setAttribute("aria-describedby", help.join(" "));
-      else control.removeAttribute("aria-describedby");
-      return;
-    }
-    if (!error) {
-      error = document.createElement("p");
-      error.id = id;
-      error.className = "font-mono text-micro text-danger";
-      (control.closest(".relative") ?? control).after(error);
-    }
-    error.textContent = message;
-    control.setAttribute("aria-invalid", "true");
-    control.classList.replace("border-graphite", "border-danger");
-    control.setAttribute("aria-describedby", [id, ...help].join(" "));
-  };
-
-  // Messages in the page's language, from the form's data-msg-* attributes
-  type Messages = { required: string; email: string; failed: string; sending: string; tooMany: string };
-  const messagesOf = (form: HTMLFormElement): Messages => {
-    const d = form.dataset;
-    return {
-      required: d.msgRequired ?? "",
-      email: d.msgEmail ?? "",
-      failed: d.msgFailed ?? "",
-      sending: d.msgSending ?? "",
-      tooMany: d.msgTooMany ?? "",
-    };
-  };
-
-  const check = (control: Control, msg: Messages): boolean => {
-    const value = control.value.trim();
-    let message = "";
-    if (control.required && !value) message = msg.required;
-    else if (control.type === "email" && value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) message = msg.email;
-    setError(control, message);
-    return !message;
-  };
-
-  for (const form of document.querySelectorAll<HTMLFormElement>("form[data-contact]")) {
-    const status = form.querySelector<HTMLElement>("[data-form-status]") as HTMLElement;
-    const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]') as HTMLButtonElement;
-    const controls = [...form.querySelectorAll<Control>("input:not([name=website]):not([type=radio]), textarea, select")];
-    const msg = messagesOf(form);
-
-    // Re-check a field once it has been flagged, as the user corrects it
-    for (const control of controls) {
-      control.addEventListener("blur", () => control.hasAttribute("aria-invalid") && check(control, msg));
-      control.addEventListener("input", () => control.hasAttribute("aria-invalid") && check(control, msg));
-    }
-
-    form.addEventListener("submit", async (event) => {
-      event.preventDefault();
-      const invalid = controls.filter((control) => !check(control, msg));
-      if (invalid.length) {
-        invalid[0]?.focus();
-        return;
-      }
-
-      submit.disabled = true;
-      status.className = "font-mono text-small text-mesure";
-      status.textContent = msg.sending;
-      try {
-        const res = await fetch(form.action, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(Object.fromEntries(new FormData(form))),
-        });
-        if (!res.ok) {
-          // 429: too many messages from this address
-          throw new Error(res.status === 429 ? msg.tooMany : msg.failed);
-        }
-        form.reset();
-        status.textContent = "";
-        // Thank-you panel in place of the form, focus moved to its title
-        const success = form.parentElement?.querySelector<HTMLElement>("[data-form-success]");
-        if (success) {
-          form.hidden = true;
-          success.hidden = false;
-          success.querySelector<HTMLElement>("[data-success-title]")?.focus();
-        }
-      } catch (err) {
-        status.className = "font-mono text-small text-danger";
-        // A TypeError is a network failure: no message worth showing
-        status.textContent = err instanceof Error && !(err instanceof TypeError) ? err.message : msg.failed;
-      } finally {
-        submit.disabled = false;
-      }
-    });
-  }
+  import { startContactForm } from "@/scripts/contactForm";
+  startContactForm();
 </script>

@@ -5,6 +5,7 @@ import mongoose from "mongoose";
 import { mailer } from "../email/mailer.js";
 import { backupEmail } from "../email/templates.js";
 import { BackupLog, getBackupSettings } from "../models/Backup.js";
+import { errorMessage } from "../utils/errors.js";
 import { createEncryptedBackup, isValidBackupKey } from "./archive.js";
 
 export interface BackupFile {
@@ -40,8 +41,7 @@ const formatSize = (bytes: number) => `${(bytes / 1024 / 1024).toFixed(2)} MB`;
  */
 export const backupConfig = () => {
   const key = process.env.BACKUP_ENCRYPTION_KEY?.trim() || undefined;
-  if (key && !isValidBackupKey(key))
-    throw new Error("BACKUP_ENCRYPTION_KEY must be 64 hexadecimal characters (openssl rand -hex 32)");
+  if (key && !isValidBackupKey(key)) throw new Error("BACKUP_ENCRYPTION_KEY must be 64 hexadecimal characters (openssl rand -hex 32)");
   const retention = Number(process.env.BACKUP_RETENTION || 14);
   return {
     key,
@@ -72,9 +72,10 @@ export const createBackupService = ({ key, dir, retention }: BackupConfig) => {
     return files.sort((a, b) => b.name.localeCompare(a.name));
   };
 
-  const prune = async () => {
-    const files = await list();
-    for (const file of files.slice(retention)) await rm(path.join(dir, file.name));
+  /** Keeps the backup just made (whatever its rank: several can share a second) and the most recent others. */
+  const prune = async (made: string) => {
+    const others = (await list()).filter((file) => file.name !== made);
+    for (const file of others.slice(retention - 1)) await rm(path.join(dir, file.name));
   };
 
   /** The file's content, or null for an unknown or malformed name (never a path outside BACKUP_DIR). */
@@ -90,7 +91,8 @@ export const createBackupService = ({ key, dir, retention }: BackupConfig) => {
   /** Sends the file to the recipients of /admin › Sauvegardes. @returns The error, if the copy failed. */
   const emailCopy = async (name: string, encrypted: Buffer, documentCount: number, to: string[]) => {
     if (!mailer.delivers) return "Copie par e-mail non envoyée : RESEND_API_KEY n’est pas définie.";
-    if (encrypted.length > MAX_EMAILED_BYTES) return `Trop lourde pour un e-mail (${formatSize(encrypted.length)}) : gardée sur le serveur.`;
+    if (encrypted.length > MAX_EMAILED_BYTES)
+      return `Trop lourde pour un e-mail (${formatSize(encrypted.length)}) : gardée sur le serveur.`;
     try {
       await mailer.send({
         to,
@@ -100,7 +102,7 @@ export const createBackupService = ({ key, dir, retention }: BackupConfig) => {
       return "";
     } catch (error) {
       console.error(`Backup ${name} saved, but emailing it failed:`, error);
-      return `Copie par e-mail échouée : ${error instanceof Error ? error.message : String(error)}`;
+      return `Copie par e-mail échouée : ${errorMessage(error)}`;
     }
   };
 
@@ -124,16 +126,18 @@ export const createBackupService = ({ key, dir, retention }: BackupConfig) => {
       // Two backups in the same second (a click right after the schedule): never overwrite one
       for (let i = 1; (await read(name)) !== null; i++) name = name.replace(/(-\d+)?\.umbk$/, `-${i}.umbk`);
       await writeFile(path.join(dir, name), encrypted, { mode: 0o600 });
-      await prune();
+      await prune(name);
 
       const recipients = settings.mode === "email" && trigger !== "download" ? settings.recipients : [];
       const error = recipients.length ? await emailCopy(name, encrypted, documentCount, recipients) : "";
       const emailedTo = recipients.length && !error ? recipients : [];
 
-      console.log(`Backup ${name} (${trigger}): ${documentCount} documents, ${formatSize(encrypted.length)}${emailedTo.length ? ", emailed" : ""}`);
+      console.log(
+        `Backup ${name} (${trigger}): ${documentCount} documents, ${formatSize(encrypted.length)}${emailedTo.length ? ", emailed" : ""}`,
+      );
       return await BackupLog.create({ ok: true, trigger, name, documentCount, sizeBytes: encrypted.length, emailedTo, by, error });
     } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
+      const message = errorMessage(error);
       // Logging a failure must not hide it: the caller still gets the error
       await BackupLog.create({ ok: false, trigger, by, error: message }).catch(() => {});
       throw error;

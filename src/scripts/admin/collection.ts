@@ -38,7 +38,10 @@ const describe: Record<CollectionKey, (item: Item) => { title: string; meta: str
   }),
   videos: (item) => ({
     title: String(item.title),
-    meta: [(item.file as { url?: string } | undefined)?.url ? "vidéo prête" : "pas encore de fichier vidéo", item.link ? "lien Instagram / TikTok" : ""],
+    meta: [
+      (item.file as { url?: string } | undefined)?.url ? "vidéo prête" : "pas encore de fichier vidéo",
+      item.link ? "lien Instagram / TikTok" : "",
+    ],
   }),
   temoignages: (item) => ({
     title: String(item.name),
@@ -325,4 +328,8 @@ export const mountCollection = (root: HTMLElement) => {
   });
 
   load();
+};
+
+export const startCollections = () => {
+  for (const root of document.querySelectorAll<HTMLElement>("[data-collection]")) mountCollection(root);
 };

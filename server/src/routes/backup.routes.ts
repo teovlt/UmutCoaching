@@ -52,7 +52,7 @@ export const backupRouter = (backups: BackupService, schedule: { cron: string; t
   router.post("/", async (req, res) => {
     if (!backups.enabled) throw new HttpError(409, "Backups are disabled: BACKUP_ENCRYPTION_KEY is unset");
     const download = (req.body as { download?: unknown } | undefined)?.download === true;
-    res.status(201).json(await backups.run(download ? "download" : "manual", { by: req.user?.username ?? "" }));
+    res.status(201).json(await backups.run(download ? "download" : "manual", { by: req.user?.username }));
   });
 
   router.get("/:name", async (req, res) => {

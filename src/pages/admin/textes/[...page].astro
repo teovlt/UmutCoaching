@@ -1,0 +1,20 @@
+---
+// /admin/textes (home page) and /admin/textes/<page>, one tab per public page
+import TextsEditor from "@/components/admin/TextsEditor.astro";
+import AdminLayout from "@/layouts/AdminLayout.astro";
+import { textScreens } from "@/lib/admin/texts";
+
+export const prerender = true;
+
+export const getStaticPaths = () =>
+  textScreens.map((screen) => ({
+    params: { page: screen.href.replace(/^\/admin\/textes\/?/, "") || undefined },
+    props: { screen },
+  }));
+
+const { screen } = Astro.props;
+---
+
+<AdminLayout title={`Textes · ${screen.label}`}>
+  <TextsEditor page={screen.page} />
+</AdminLayout>

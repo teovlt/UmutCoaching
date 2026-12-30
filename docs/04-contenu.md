@@ -1,5 +1,8 @@
 # Contenu de départ
 
+> Textes de départ. Depuis D49, les titres, paragraphes et listes des pages se modifient dans `/admin` › Textes : ce qui est en ligne
+> peut donc différer de ce document. Les valeurs de départ du code sont dans `src/i18n/pages.ts`.
+
 > Textes de travail rédigés dans le ton de la marque, **au vouvoiement** (D14). Tout ce qui est entre `[ ]` doit être
 > fourni ou validé par Umut — **Claude Code ne remplace jamais un placeholder par une invention**.
 > Réponses du client : Google doc « umut. — What I need for your site » (23/11/2026), résumées dans `05-decisions.md`.

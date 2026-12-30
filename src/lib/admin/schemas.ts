@@ -362,9 +362,7 @@ export const videoFields: FieldDef[] = [
     tip: "Si la vidéo est aussi sur Instagram ou TikTok, collez ici son lien (bouton « Partager » puis « Copier le lien » dans l’application).",
   },
   visible,
-  ...translated((lang, language) => [
-    { kind: "text", name: `i18n.${lang}.title`, label: `Description en ${language}`, help: emptyHelp },
-  ]),
+  ...translated((lang, language) => [{ kind: "text", name: `i18n.${lang}.title`, label: `Description en ${language}`, help: emptyHelp }]),
 ];
 
 // Home page gallery, the scrolling photo band (D40)
@@ -378,9 +376,7 @@ export const galleryFields: FieldDef[] = [
     tip: "Plutôt une photo verticale, nette, prise en salle. Seulement vos photos, avec l’accord des personnes qu’on y voit.",
   },
   visible,
-  ...translated((lang, language) => [
-    { kind: "text", name: `i18n.${lang}.alt`, label: `Description en ${language}`, help: emptyHelp },
-  ]),
+  ...translated((lang, language) => [{ kind: "text", name: `i18n.${lang}.alt`, label: `Description en ${language}`, help: emptyHelp }]),
 ];
 
 export const collectionFields: Record<CollectionKey, FieldDef[]> = {
@@ -390,6 +386,38 @@ export const collectionFields: Record<CollectionKey, FieldDef[]> = {
   videos: videoFields,
   photos: galleryFields,
 };
+
+// Umut's own story: kept in the settings, edited in /admin › Textes › À propos (D49)
+export const aboutFields: FieldDef[] = [
+  {
+    kind: "text",
+    name: "about.title",
+    label: "Titre de votre présentation",
+    group: { title: "Votre présentation (« À propos »)", text: "Votre histoire, en haut de la page." },
+    tip: "Le titre au-dessus de votre texte de présentation. Ex. : « Pourquoi suis-je devenu coach ? »",
+  },
+  {
+    kind: "textarea",
+    name: "about.text",
+    label: "Votre parcours",
+    rows: 12,
+    help: "Laissez une ligne vide entre deux paragraphes.",
+    tip: "Votre histoire, votre façon de travailler.",
+  },
+  {
+    kind: "lines",
+    name: "about.tags",
+    label: "Vos spécialités",
+    rows: 3,
+    help: "Une par ligne.",
+    tip: "Des petits mots-clés affichés sous votre présentation. Ex. :\nPrise de masse\nRemise en forme\nTechnique des mouvements",
+  },
+  ...translated((lang, language) => [
+    { kind: "text", name: `i18n.${lang}.aboutTitle`, label: `Titre de votre présentation en ${language}`, help: emptyHelp },
+    { kind: "textarea", name: `i18n.${lang}.aboutText`, label: `Votre parcours en ${language}`, rows: 6 },
+    { kind: "lines", name: `i18n.${lang}.aboutTags`, label: `Vos spécialités en ${language}`, rows: 3 },
+  ]),
+];
 
 export const infoFields: FieldDef[] = [
   {
@@ -465,29 +493,6 @@ export const infoFields: FieldDef[] = [
     tip: "Un chiffre par ligne, en 3 parties séparées par une barre droite | : le nombre, l’unité, puis l’explication. Ex. :\n12 | sem. | de programme\n24 | h | pour vous répondre",
   },
   {
-    kind: "text",
-    name: "about.title",
-    label: "Titre de votre présentation",
-    group: { title: "Votre présentation (« À propos »)", text: "Votre parcours, sur la page « À propos » et en résumé sur l’accueil." },
-    tip: "Le titre au-dessus de votre texte de présentation. Ex. : « Pourquoi suis-je devenu coach ? »",
-  },
-  {
-    kind: "textarea",
-    name: "about.text",
-    label: "Votre parcours",
-    rows: 6,
-    help: "Laissez une ligne vide entre deux paragraphes.",
-    tip: "Votre histoire, votre façon de travailler. Les 2 premiers paragraphes s’affichent aussi sur la page d’accueil.",
-  },
-  {
-    kind: "lines",
-    name: "about.tags",
-    label: "Vos spécialités",
-    rows: 3,
-    help: "Une par ligne.",
-    tip: "Des petits mots-clés affichés sous votre présentation. Ex. :\nPrise de masse\nRemise en forme\nTechnique des mouvements",
-  },
-  {
     kind: "lines",
     name: "pricingTerms",
     label: "Conditions",
@@ -498,9 +503,6 @@ export const infoFields: FieldDef[] = [
   },
   ...translated((lang, language) => [
     { kind: "text", name: `i18n.${lang}.hours`, label: `Horaires en ${language}`, placeholder: "Ex. Mon–Fri 09:00–18:00" },
-    { kind: "text", name: `i18n.${lang}.aboutTitle`, label: `Titre de votre présentation en ${language}`, help: emptyHelp },
-    { kind: "textarea", name: `i18n.${lang}.aboutText`, label: `Votre parcours en ${language}`, rows: 6 },
-    { kind: "lines", name: `i18n.${lang}.aboutTags`, label: `Vos spécialités en ${language}`, rows: 3 },
     { kind: "lines", name: `i18n.${lang}.pricingTerms`, label: `Conditions en ${language}`, rows: 5 },
     {
       kind: "rows",

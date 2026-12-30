@@ -11,13 +11,13 @@ import UmutPicture from "@/components/ui/UmutPicture.astro";
 import { umut, umutGallery } from "@/data/umut";
 import { Image } from "astro:assets";
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import { getSettings } from "@/lib/api";
+import { getSettings, getTexts } from "@/lib/api";
 import { localePath } from "@/i18n/config";
 import { ui } from "@/i18n/ui";
 
 const { lang } = Astro.locals;
 const t = ui[lang];
-const settings = await getSettings(lang);
+const [settings, texts, home] = await Promise.all([getSettings(lang), getTexts("a-propos", lang), getTexts("accueil", lang)]);
 const { about, photos, legal } = settings;
 const copy = {
   fr: {
@@ -29,14 +29,11 @@ const copy = {
     pathLabel: "parcours",
     path: "Parcours",
     gymLabel: "en salle",
-    gym: "Là où ça se passe.",
     factsLabel: "fiche",
-    facts: "En bref.",
     place: "Lieu",
     formats: "Formats",
     languages: "Langues de coaching",
     qualification: "Diplôme",
-    methodText: "Un bilan chiffré à la première séance, un programme revu chaque semaine, des séances notées et comparées.",
   },
   en: {
     title: "About",
@@ -47,14 +44,11 @@ const copy = {
     pathLabel: "background",
     path: "Background",
     gymLabel: "at the gym",
-    gym: "Where it happens.",
     factsLabel: "profile",
-    facts: "In brief.",
     place: "Location",
     formats: "Formats",
     languages: "Coaching languages",
     qualification: "Qualification",
-    methodText: "A measured assessment at the first session, a programme reviewed every week, sessions logged and compared.",
   },
   tr: {
     title: "Hakkımda",
@@ -65,14 +59,11 @@ const copy = {
     pathLabel: "geçmiş",
     path: "Geçmiş",
     gymLabel: "salonda",
-    gym: "İşin yapıldığı yer.",
     factsLabel: "künye",
-    facts: "Kısaca.",
     place: "Yer",
     formats: "Formatlar",
     languages: "Koçluk dilleri",
     qualification: "Diploma",
-    methodText: "İlk seansta ölçülen bir değerlendirme, her hafta gözden geçirilen bir program, kaydedilip karşılaştırılan seanslar.",
   },
 }[lang];
 const title = about.title || t.about.defaultTitle;
@@ -125,7 +116,7 @@ const facts = [
       <div class="flex flex-col gap-4 lg:col-span-5">
         <SectionLabel label={copy.factsLabel} />
         <h2 id="fiche-title" class="text-h2">
-          {copy.facts}
+          {texts.factsTitle}
         </h2>
       </div>
       <dl class="flex flex-col border-t border-graphite lg:col-span-6 lg:col-start-7">
@@ -143,7 +134,7 @@ const facts = [
     <div class="container-site flex flex-col gap-8">
       <SectionLabel label={copy.gymLabel} />
       <h2 id="salle-title" class="text-h2">
-        {copy.gym}
+        {texts.gymTitle}
       </h2>
       <ul data-stagger class="grid gap-x-8 gap-y-10 sm:grid-cols-3">
         {umutGallery.map((photo) => (
@@ -166,9 +157,9 @@ const facts = [
     <div class="container-site flex flex-col gap-6">
       <SectionLabel label={t.sectionLabels.methode} />
       <h2 id="methode-lien-title" class="max-w-[22ch] text-h2">
-        {t.hero.words.join(" ")}
+        {home.heroWords.join(" ")}
       </h2>
-      <p class="max-w-[58ch] text-mesure">{copy.methodText}</p>
+      <p class="max-w-[58ch] whitespace-pre-line text-mesure">{texts.methodText}</p>
       <div>
         <Button variant="ghost" href={localePath(lang, "/methode")}>
           {t.method.more}

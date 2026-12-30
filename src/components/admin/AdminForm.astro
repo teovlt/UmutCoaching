@@ -14,9 +14,19 @@ interface Props {
   idPrefix: string;
   /** Level of the card headings: 2 on a page, 3 inside the editing window */
   headingLevel?: 2 | 3;
+  /** Wording of the translations box */
+  translations?: { title: string; text: string };
 }
 
-const { fields, idPrefix, headingLevel = 2 } = Astro.props;
+const {
+  fields,
+  idPrefix,
+  headingLevel = 2,
+  translations = {
+    title: "Traductions (facultatif)",
+    text: "Pour les visiteurs anglais et turcs. Laissé vide, le texte français s’affiche : vous pouvez ignorer cette partie.",
+  },
+} = Astro.props;
 const idOf = (name: string) => `${idPrefix}-${name.replace(/\./g, "-")}`;
 const Heading = headingLevel === 2 ? "h2" : "h3";
 const Sub = headingLevel === 2 ? "h3" : "h4";
@@ -61,10 +71,8 @@ const languages = [
           <AdminIcon name="globe" />
         </span>
         <span class="admin-translations__label">
-          <span class="admin-translations__title">Traductions (facultatif)</span>
-          <span class="admin-translations__text">
-            Pour les visiteurs anglais et turcs. Laissé vide, le texte français s’affiche : vous pouvez ignorer cette partie.
-          </span>
+          <span class="admin-translations__title">{translations.title}</span>
+          <span class="admin-translations__text">{translations.text}</span>
         </span>
         <AdminIcon name="down" class="admin-icon admin-translations__chevron" />
       </summary>

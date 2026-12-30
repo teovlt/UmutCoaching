@@ -18,7 +18,7 @@ tout ce qui se mesure est en monospace. Promesse : « Mesurer. Ajuster. Progress
   sans redéploiement. Une page qui ne dépend pas de l'API peut repasser en statique (`export const prerender = true`).
 - **Tailwind CSS v4** via `@tailwindcss/vite` — config **CSS-first** : aucun `tailwind.config.js`
 - Polices auto-hébergées via `@fontsource/space-grotesk` et `@fontsource/space-mono`
-- Pas de framework UI (pas de React/Vue), y compris pour `/admin`. Interactions = petits `<script>` Astro en vanilla TS
+- Pas de framework UI (pas de React/Vue), y compris pour `/admin`. Interactions = vanilla TS dans `src/scripts/`, le `<script>` Astro ne fait qu'appeler `startX()` (D50)
 - **API** (`server/`) : Express 5 + Mongoose (MongoDB), JWT pour l'admin, uploads d'images (Multer + sharp, Phase 3).
   Même architecture que le projet portfolioFreelance.
 - Contenu éditable (programmes, tarifs, FAQ, témoignages, photos, infos du site) : **MongoDB via l'API**.
@@ -33,7 +33,9 @@ Gestionnaire de paquets : **pnpm** (version épinglée dans `packageManager`).
 pnpm dev          # site  → http://localhost:4321
 pnpm build        # doit passer sans warning avant chaque commit
 pnpm check        # astro check (types)
+pnpm test         # tests du site (fichiers .ts), couverture 100 % exigée (D50)
 cd server && pnpm dev        # API → http://localhost:4000 (lit server/.env)
+cd server && TEST_MONGODB_URI=… pnpm test  # tests de l'API, couverture 100 % exigée, base MongoDB jetable + ffmpeg
 cd server && pnpm seed:user  # crée un compte admin (interactif)
 cd server && pnpm seed:content  # contenu de départ de docs/04-contenu.md (ne réécrit jamais l'existant)
 docker compose up --build    # stack complète (voir README)
@@ -49,10 +51,12 @@ src/
     sections/       Hero, Method, Programs, Pricing, Results, About, Faq, CtaBand…
     layout/         Header, MobileMenu, Footer, Seo
   data/site.ts      infos globales par défaut (placeholders), textes par langue
-  i18n/             config.ts (langues, localePath), ui.ts (textes partagés fr / en / tr)
+  i18n/             config.ts (langues, localePath), ui.ts (textes partagés fr / en / tr),
+                    pages.ts (titres et paragraphes de départ, modifiables dans /admin › Textes, D49)
   middleware.ts     routage /en et /tr vers les mêmes pages
   layouts/          BaseLayout.astro
   pages/            routes (voir docs/02-architecture.md)
+  scripts/          interactions des pages publiques, admin/ pour /admin (testées à 100 %, D50)
   styles/
     tokens.css      SOURCE DE VÉRITÉ des tokens (@theme Tailwind v4)
     global.css      base + classes de marque (.section-label, .card, .on-dark…)
@@ -95,7 +99,8 @@ Dockerfile, server/Dockerfile, compose.yaml, nginx.conf   déploiement Dokploy
 - Mobile-first. Tester à 360, 768, 1024, 1280, 1440 px.
 - Pas de dépendance ajoutée sans la justifier dans `docs/05-decisions.md`.
 - Langues : **fr** (racine), **en** (`/en`), **tr** (`/tr`) — voir D25. Aucun texte visible en dur dans un composant :
-  textes partagés dans `src/i18n/ui.ts`, textes d'une page dans un objet `{ fr, en, tr }` en tête de page, langue lue
+  textes partagés dans `src/i18n/ui.ts`, titres, paragraphes et listes dans `src/i18n/pages.ts`
+  (+ leur champ dans `src/lib/admin/texts.ts`, lus par `getTexts`, D49), autres textes d'une page dans un objet `{ fr, en, tr }` en tête de page, langue lue
   dans `Astro.locals.lang`, liens via `localePath(lang, "/…")`. Français : typographie française (espace fine avant
   `: ; ! ?` via `\u202f`/`&#8239;`, guillemets « »). `/admin` reste en français.
 

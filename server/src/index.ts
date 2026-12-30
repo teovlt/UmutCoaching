@@ -8,6 +8,7 @@ import { faqRouter, photoRouter, programmeRouter, temoignageRouter, videoRouter 
 import { healthRouter } from "./routes/health.routes.js";
 import { messageRouter } from "./routes/message.routes.js";
 import { settingsRouter } from "./routes/settings.routes.js";
+import { textRouter } from "./routes/text.routes.js";
 import { uploadRouter } from "./routes/upload.routes.js";
 import { userRouter } from "./routes/user.routes.js";
 
@@ -41,6 +42,7 @@ app.use("/api/temoignages", temoignageRouter);
 app.use("/api/videos", videoRouter);
 app.use("/api/photos", photoRouter);
 app.use("/api/settings", settingsRouter);
+app.use("/api/texts", textRouter);
 app.use("/api/messages", messageRouter);
 app.use("/api/uploads", uploadRouter);
 

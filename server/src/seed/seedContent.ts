@@ -55,7 +55,8 @@ const programmes = [
     slug: "programme-musculation",
     title: "Programme de musculation",
     summary: "Un programme personnalisé sur 12 semaines, avec planification du cardio, pour vous entraîner en autonomie.",
-    audience: "Sportifs autonomes qui souhaitent une structure claire et adaptée à leurs objectifs. Sans suivi régulier : pas de check-in hebdomadaire, de messagerie continue ni de séance en présentiel.",
+    audience:
+      "Sportifs autonomes qui souhaitent une structure claire et adaptée à leurs objectifs. Sans suivi régulier : pas de check-in hebdomadaire, de messagerie continue ni de séance en présentiel.",
     format: "en-ligne",
     duration: "12 semaines",
     includes: [
@@ -93,7 +94,10 @@ const programmes = [
       "Une séance individuelle en présentiel par mois (3 sur 12 semaines), avec analyse de la technique",
     ],
     steps: [
-      { label: "Semaine 0", text: "Démarrage : questionnaire, objectifs, historique d'entraînement, photos et mesures facultatives, mise en place du programme." },
+      {
+        label: "Semaine 0",
+        text: "Démarrage : questionnaire, objectifs, historique d'entraînement, photos et mesures facultatives, mise en place du programme.",
+      },
       { label: "Chaque semaine", text: "Check-in : performances, récupération, régularité et difficultés rencontrées." },
       { label: "Chaque mois", text: "Séance en présentiel : revue des mouvements et bilan intermédiaire." },
       { label: "Semaine 12", text: "Bilan final et discussion des prochaines étapes." },
@@ -253,7 +257,8 @@ const programmeTranslations: Record<string, { en: object; tr: object }> = {
     en: {
       title: "Strength training programme",
       summary: "A personalised 12-week programme, with cardio planning, to train on your own.",
-      audience: "Self-reliant athletes who want a clear structure suited to their goals. No regular follow-up: no weekly check-in, ongoing messaging or in-person session.",
+      audience:
+        "Self-reliant athletes who want a clear structure suited to their goals. No regular follow-up: no weekly check-in, ongoing messaging or in-person session.",
       duration: "12 weeks",
       includes: [
         "Starting questionnaire: goals, experience, availability, equipment and any limitations",
@@ -273,7 +278,8 @@ const programmeTranslations: Record<string, { en: object; tr: object }> = {
     tr: {
       title: "Ağırlık antrenmanı programı",
       summary: "Kendi başınıza antrenman yapmanız için, kardiyo planlamalı, 12 haftalık kişiye özel program.",
-      audience: "Hedeflerine uygun net bir yapı isteyen, kendi başına çalışabilen sporcular. Düzenli takip yok: haftalık değerlendirme, sürekli mesajlaşma veya yüz yüze seans içermez.",
+      audience:
+        "Hedeflerine uygun net bir yapı isteyen, kendi başına çalışabilen sporcular. Düzenli takip yok: haftalık değerlendirme, sürekli mesajlaşma veya yüz yüze seans içermez.",
       duration: "12 hafta",
       includes: [
         "Başlangıç anketi: hedefler, deneyim, uygunluk, ekipman ve olası kısıtlamalar",
@@ -490,14 +496,14 @@ const run = async () => {
   let compared = 0;
   for (const programme of programmes) {
     const i18n = programmeTranslations[programme.slug];
-    const doc = { ...programme, ...(i18n ? { i18n } : {}) };
+    const doc = { ...programme, i18n };
     const result = overwrite
       ? await Programme.updateOne({ slug: programme.slug }, { $set: doc }, { upsert: true })
       : await Programme.updateOne({ slug: programme.slug }, { $setOnInsert: doc }, { upsert: true });
     created += result.upsertedCount;
     // A programme seeded before the translations existed gets them, unless
     // an English title was already typed in /admin
-    if (!overwrite && i18n && !result.upsertedCount) {
+    if (!overwrite && !result.upsertedCount) {
       const filled = await Programme.updateOne({ slug: programme.slug, "i18n.en.title": { $in: ["", null] } }, { $set: { i18n } });
       translated += filled.modifiedCount;
     }
@@ -531,10 +537,10 @@ const run = async () => {
   translated = 0;
   for (const [order, faq] of faqs.entries()) {
     const i18n = faqTranslation(faq.question);
-    const doc = { ...faq, order, pages: ["accueil"], ...(i18n ? { i18n } : {}) };
+    const doc = { ...faq, order, pages: ["accueil"], i18n };
     const result = await Faq.updateOne({ question: faq.question }, overwrite ? { $set: doc } : { $setOnInsert: doc }, { upsert: true });
     created += result.upsertedCount;
-    if (!overwrite && i18n && !result.upsertedCount) {
+    if (!overwrite && !result.upsertedCount) {
       const filled = await Faq.updateOne({ question: faq.question, "i18n.en.question": { $in: ["", null] } }, { $set: { i18n } });
       translated += filled.modifiedCount;
     }
@@ -563,7 +569,9 @@ const run = async () => {
     const value = settings.get(field);
     return typeof value === "string" && starts.some((start) => value.startsWith(start));
   };
-  for (const [field, value] of Object.entries(siteSettings)) fill(field, value, !settings.get(field) || draft(field, "Bellegarde-sur-Valserine"));
+  // Compared whole, unlike `draft`: the current city starts with the first draft
+  for (const [field, value] of Object.entries(siteSettings))
+    fill(field, value, ["", undefined, "Bellegarde-sur-Valserine"].includes(settings.get(field)));
   if (draft("gym", "Profit Valserhône")) fill("gym", "", true);
   fill("metrics", metrics, settings.metrics.length < 2);
   fill(

@@ -6,7 +6,7 @@
 import Button from "@/components/ui/Button.astro";
 import SectionLabel from "@/components/ui/SectionLabel.astro";
 import { isPlaceholder } from "@/data/site";
-import { getSettings } from "@/lib/api";
+import { getSettings, getTexts } from "@/lib/api";
 import { whatsappHref } from "@/lib/format";
 import { localePath } from "@/i18n/config";
 import { ui } from "@/i18n/ui";
@@ -17,7 +17,7 @@ interface Props {
 
 const { lang } = Astro.locals;
 const t = ui[lang];
-const { title = t.cta.title } = Astro.props;
+const { title = (await getTexts("accueil", lang)).ctaTitle } = Astro.props;
 const settings = await getSettings(lang);
 const whatsapp = whatsappHref(settings.phone, t.whatsappText);
 const contacts = [

@@ -1,0 +1,57 @@
+---
+// One tab of /admin › Textes (D49): the texts of a public page, filled in with
+// what is online now (starting texts of src/i18n/pages.ts + changes stored by
+// the API). « À propos » also edits Umut's own story, kept in the settings.
+import { aboutFields } from "@/lib/admin/schemas";
+import { textFields, textScreens } from "@/lib/admin/texts";
+import type { PageKey } from "@/i18n/pages";
+import AdminForm from "./AdminForm.astro";
+import AdminIcon from "./AdminIcon.astro";
+import AdminPageHeader from "./AdminPageHeader.astro";
+
+interface Props {
+  page: PageKey;
+}
+
+const { page } = Astro.props;
+const fields = [...(page === "a-propos" ? aboutFields : []), ...textFields(page)];
+const preview = textScreens.find((screen) => screen.page === page)?.preview;
+---
+
+<div data-texts={page} class="admin-stack">
+  <AdminPageHeader section="textes" preview={preview} />
+  <nav aria-label="Pages du site" class="admin-tabs">
+    {textScreens.map((screen) => (
+      <a href={screen.href} class="admin-tab" aria-current={screen.page === page ? "page" : undefined}>
+        {screen.label}
+      </a>
+    ))}
+  </nav>
+  <form data-form novalidate class="admin-stack admin-settings-form">
+    <AdminForm
+      fields={fields}
+      idPrefix="textes"
+      translations={{
+        title: "Textes en anglais et en turc",
+        text: "Déjà remplis avec les textes en ligne. Si vous changez un texte français, changez aussi sa traduction ici : elle ne se met pas à jour toute seule.",
+      }}
+    />
+    <div class="admin-savebar">
+      <div data-form-error role="alert" class="admin-alert admin-alert--error empty:hidden"></div>
+      <div class="admin-savebar__row">
+        <button type="submit" class="admin-btn admin-btn--success admin-btn--lg" disabled>
+          <AdminIcon name="check" />
+          Enregistrer
+        </button>
+        <p data-status role="status" class="admin-savebar__status">
+          Chargement…
+        </p>
+      </div>
+    </div>
+  </form>
+</div>
+
+<script>
+  import { startTexts } from "@/scripts/admin/texts";
+  startTexts();
+</script>
