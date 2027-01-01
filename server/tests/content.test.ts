@@ -117,6 +117,12 @@ test("before / after photos need both of them, and their own consent", async () 
   const { json, status } = await add({ ...pair, photoConsent: true });
   assert.equal(status, 201);
 
+  // Framing (D60): a default one, then the one chosen, within limits
+  assert.deepEqual(json.before, { ...before, alt: "", zoom: 1, x: 50, y: 25 });
+  const framed = await call("PUT", `/temoignages/${json.id}`, { token, body: { before: { ...before, zoom: 2, x: 90, y: 61 } } });
+  assert.deepEqual(framed.json.before, { ...before, alt: "", zoom: 2, x: 90, y: 61 });
+  assert.equal((await call("PUT", `/temoignages/${json.id}`, { token, body: { before: { ...before, zoom: 4 } } })).status, 400);
+
   // A partial change is checked with what was saved
   const change = async (body: object) => (await call("PUT", `/temoignages/${json.id}`, { token, body })).status;
   assert.equal(await change({ visible: false }), 200);

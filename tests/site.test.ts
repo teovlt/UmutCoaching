@@ -14,7 +14,8 @@ import { fieldId } from "../src/lib/admin/schemas.ts";
 import { adminSections } from "../src/lib/admin/sections.ts";
 import { cspHeader, cspMeta, motionScript } from "../src/lib/csp.ts";
 import { keepHyphens, priceParts, priceText, pricingConditions, programmeMeta, whatsappHref } from "../src/lib/format.ts";
-import { reviewPhotos } from "../src/lib/reviews.ts";
+import { cropOf, cropStyle } from "../src/lib/crop.ts";
+import { isLongQuote, reviewPhotos } from "../src/lib/reviews.ts";
 import { detectNetwork, networkGlyphs, networkHandle } from "../src/lib/socials.ts";
 import type { Image } from "../src/lib/types.ts";
 import { onRequest } from "../src/middleware.ts";
@@ -83,6 +84,20 @@ test("photos of a review: one, a whole pair, or none", () => {
   assert.deepEqual(reviewPhotos({ photoMode: "avant-apres", before, after, photo }), { kind: "pair", before, after });
   assert.equal(reviewPhotos({ photoMode: "avant-apres", before, after: none, photo }), null);
   assert.equal(reviewPhotos({ photoMode: "avant-apres", photo }), null);
+});
+
+test("a review over 180 characters is long", () => {
+  assert.deepEqual(
+    [180, 181].map((length) => isLongQuote("a".repeat(length))),
+    [false, true],
+  );
+});
+
+test("framing of a photo: complete, and never outside the photo", () => {
+  assert.deepEqual(cropOf({}), { zoom: 1, x: 50, y: 25 });
+  assert.deepEqual(cropOf({ zoom: 9, x: -5, y: 130 }), { zoom: 3, x: 0, y: 100 });
+  assert.deepEqual(cropOf({ zoom: 0, x: Number.NaN, y: 60 }), { zoom: 1, x: 50, y: 60 });
+  assert.equal(cropStyle({ zoom: 2, x: 90, y: 61 }), "object-position: 90% 61%; transform-origin: 90% 61%; transform: scale(2)");
 });
 
 test("the manual covers every section, and its shortcuts lead to real fields", () => {
@@ -208,7 +223,10 @@ test("the .astro files hold no script of their own", () => {
   // from a .ts file and calls it. The one line that must run before the first
   // paint is in csp.ts, tested above.
   const src = new URL("../src/", import.meta.url);
-  const pages = readdirSync(src, { recursive: true, encoding: "utf8" }).filter((file) => file.endsWith(".astro"));
+  // Windows gives "\\" between folders
+  const pages = readdirSync(src, { recursive: true, encoding: "utf8" })
+    .map((file) => file.replaceAll("\\", "/"))
+    .filter((file) => file.endsWith(".astro"));
   const code = new Map(pages.map((file) => [file, readFileSync(new URL(file, src), "utf8")]));
   for (const [file, source] of code) {
     for (const [, attributes = "", script = ""] of source.matchAll(/<script([^>]*[^>/])?>([\s\S]*?)<\/script>/g)) {

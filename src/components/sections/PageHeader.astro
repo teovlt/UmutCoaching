@@ -33,7 +33,7 @@ const photoClass = "absolute inset-0 h-full w-full object-cover";
 <header class="border-b border-line bg-white">
   <div class:list={["container-site grid gap-6 py-10 lg:py-14", hasPhoto && "lg:grid-cols-12 lg:gap-x-8"]}>
     <SectionLabel index={index} label={label} class="lg:col-span-12" />
-    <div class:list={["flex flex-col gap-6", hasPhoto && "lg:col-span-7 lg:justify-end"]}>
+    <div class:list={["flex flex-col gap-6", hasPhoto && "lg:col-span-7", hasPhoto && (lead ? "lg:justify-end" : "lg:justify-between")]}>
       <h1 class="max-w-[20ch] text-h1">{keepHyphens(title)}</h1>
       {lead && <p class="max-w-[58ch] text-lead whitespace-pre-line text-mesure">{lead}</p>}
       {Astro.slots.has("default") && (

@@ -14,7 +14,7 @@ import { isPlaceholder } from "@/data/site";
 import { umut } from "@/data/umut";
 import { getTexts, type Settings } from "@/lib/api";
 import { withZone } from "@/lib/texts";
-import { reviewPhotos } from "@/lib/reviews";
+import { isLongQuote, reviewPhotos } from "@/lib/reviews";
 import type { Temoignage } from "@/lib/types";
 import { localePath } from "@/i18n/config";
 import { ui } from "@/i18n/ui";
@@ -30,18 +30,20 @@ const t = ui[lang];
 const texts = await getTexts("accueil", lang);
 // Each word tips in after the previous one (docs/03-design-system.md §8)
 const words = texts.heroWords;
-const allFacts = (settings.metrics.length >= 2 ? settings.metrics : t.hero.facts).filter(
-  (m) => !isPlaceholder(String(m.value)),
-);
+const allFacts = (settings.metrics.length >= 2 ? settings.metrics : t.hero.facts).filter((m) => !isPlaceholder(String(m.value)));
 // 4 facts → the 1st and 3rd (12 weeks, 24 h); else the first 2
 const facts = allFacts.length >= 4 ? [allFacts[0]!, allFacts[2]!] : allFacts.slice(0, 2);
 // The icon of a fact, from its unit (weeks, hours, months, languages)
 const iconFor = (unit = ""): IconName =>
-  /sem|wk|hafta/i.test(unit) ? "calendar"
-  : /^h$|heure|saat/i.test(unit.trim()) ? "message"
-  : /mois|month|ay/i.test(unit) ? "user"
-  : /lang|dil/i.test(unit) ? "globe"
-  : "chart";
+  /sem|wk|hafta/i.test(unit)
+    ? "calendar"
+    : /^h$|heure|saat/i.test(unit.trim())
+      ? "message"
+      : /mois|month|ay/i.test(unit)
+        ? "user"
+        : /lang|dil/i.test(unit)
+          ? "globe"
+          : "chart";
 // One dark tile, one light tile: the solid cobalt stays for the main button (audit B1)
 const factStyles = [
   { tile: "on-dark bg-graphite", label: "text-cobalt-400", bar: "bg-cobalt-400" },
@@ -93,10 +95,29 @@ const demo = !real && import.meta.env.DEV;
 // A before / after pair is too small to read here: initials instead
 const photos = real ? reviewPhotos(real) : null;
 const review = real
-  ? { label: copy.review, quote: `« ${real.quote} »`, name: real.name, context: real.context, rating: real.rating, photo: photos?.kind === "single" ? photos.photo : null, demo: false }
+  ? {
+      label: copy.review,
+      quote: `« ${real.quote} »`,
+      name: real.name,
+      context: real.context,
+      rating: real.rating,
+      photo: photos?.kind === "single" ? photos.photo : null,
+      demo: false,
+    }
   : demo
-    ? { label: `${copy.review} · ${copy.example}`, quote: copy.template.quote, name: copy.template.name, context: copy.template.context, rating: 5, photo: null, demo: true }
+    ? {
+        label: `${copy.review} · ${copy.example}`,
+        quote: copy.template.quote,
+        name: copy.template.name,
+        context: copy.template.context,
+        rating: 5,
+        photo: null,
+        demo: true,
+      }
     : null;
+// A long review makes its tile tall: on desktop the two figures then stack
+// beside it as wide tiles, instead of two tall and mostly empty ones (D58)
+const long = review !== null && isLongQuote(review.quote);
 const qualification = isPlaceholder(settings.legal.qualification) ? "" : settings.legal.qualification;
 const initials = (name: string) =>
   name
@@ -143,7 +164,13 @@ const initials = (name: string) =>
          The « Qui suis-je ? » button sits at the top right of the photo (D38), inside its frame -->
     <div class="relative col-span-2 aspect-[4/3] max-lg:order-first lg:row-span-2 lg:aspect-auto">
       <div class="absolute inset-0 overflow-hidden">
-        <UmutPicture uploaded={settings.photos.hero} fallback={umut.portrait} sizes="(min-width: 1024px) 50vw, 100vw" class="absolute inset-0 h-full object-[50%_25%]" priority />
+        <UmutPicture
+          uploaded={settings.photos.hero}
+          fallback={umut.portrait}
+          sizes="(min-width: 1024px) 50vw, 100vw"
+          class="absolute inset-0 h-full object-[50%_25%]"
+          priority
+        />
       </div>
       <a href={localePath(lang, "/a-propos")} class="hero-about">
         <span>{copy.about}</span>
@@ -161,10 +188,20 @@ const initials = (name: string) =>
           <Icon name="quote" class="size-8 text-line" />
         </div>
         <!-- Never cut: a client's words are shown whole (audit A3) -->
-        <blockquote class="max-w-[48ch] text-lead font-bold">{review.quote}</blockquote>
+        <blockquote class:list={[long ? "max-w-[62ch] text-body font-medium" : "max-w-[48ch] text-lead font-bold"]}>
+          {review.quote}
+        </blockquote>
         <figcaption class="flex flex-wrap items-center gap-x-4 gap-y-3 border-t border-line pt-4">
           {review.photo ? (
-            <img src={review.photo.url} alt="" width="96" height="96" loading="lazy" decoding="async" class="size-12 shrink-0 object-cover" />
+            <img
+              src={review.photo.url}
+              alt=""
+              width="96"
+              height="96"
+              loading="lazy"
+              decoding="async"
+              class="size-12 shrink-0 object-cover"
+            />
           ) : (
             <span class="grid size-12 shrink-0 place-items-center bg-graphite font-mono text-label font-bold text-white" aria-hidden="true">
               {initials(review.name)}
@@ -174,7 +211,10 @@ const initials = (name: string) =>
             <span class="font-bold">{review.name}</span>
             <span class="font-mono text-micro text-mesure uppercase">{review.context}</span>
           </span>
-          <a href="#avis" class="ml-auto inline-flex min-h-11 items-center font-mono text-label text-graphite no-underline hover:text-cobalt-500 hover:underline">
+          <a
+            href="#avis"
+            class="ml-auto inline-flex min-h-11 items-center font-mono text-label text-graphite no-underline hover:text-cobalt-500 hover:underline"
+          >
             [ {copy.seeAll} ↓ ]
           </a>
         </figcaption>
@@ -196,34 +236,38 @@ const initials = (name: string) =>
       </div>
     )}
 
-    {facts.map((m, i) => {
-      const icon = iconFor(m.unit);
-      const more = icon === "calendar" ? texts.heroWeeksText : icon === "message" ? texts.heroReplyText : undefined;
-      // A number of weeks drawn as rising bars, one per week (decorative)
-      const weeks = icon === "calendar" ? Math.min(Number(m.value) || 0, 24) : 0;
-      const style = factStyles[i] ?? factStyles[0]!;
-      return (
-        <div class:list={["flex min-h-40 flex-col justify-between gap-4 p-5 max-sm:col-span-2 lg:min-h-0 lg:p-6", style.tile]}>
-          <div class="flex items-start justify-between gap-3">
-            <span class:list={["font-mono text-label uppercase", style.label]}>{m.label}</span>
-            <Icon name={icon} class={style.label} />
-          </div>
-          <div class="flex flex-col gap-4">
-            <span class="font-mono text-data-xl font-bold whitespace-nowrap tabular-nums">
-              {m.value}
-              {m.unit && <span class="text-data"> {m.unit}</span>}
-            </span>
-            {weeks > 0 && (
-              <span class="flex h-6 items-end gap-1" aria-hidden="true">
-                {Array.from({ length: weeks }, (_, w) => (
-                  <span class:list={["flex-1", style.bar]} style={`height: ${Math.round(((w + 1) / weeks) * 100)}%`} />
-                ))}
+    <div class:list={["contents", long && "lg:col-span-2 lg:grid lg:auto-rows-fr lg:gap-3"]}>
+      {facts.map((m, i) => {
+        const icon = iconFor(m.unit);
+        const more = icon === "calendar" ? texts.heroWeeksText : icon === "message" ? texts.heroReplyText : undefined;
+        // A number of weeks drawn as rising bars, one per week (decorative)
+        const weeks = icon === "calendar" ? Math.min(Number(m.value) || 0, 24) : 0;
+        const style = factStyles[i] ?? factStyles[0]!;
+        return (
+          <div class:list={["flex min-h-40 flex-col justify-between gap-4 p-5 max-sm:col-span-2 lg:min-h-0 lg:p-6", style.tile]}>
+            <div class="flex items-start justify-between gap-3">
+              <span class:list={["font-mono text-label uppercase", style.label]}>{m.label}</span>
+              <Icon name={icon} class={style.label} />
+            </div>
+            <div class:list={["flex flex-col gap-4", long && "lg:flex-row lg:items-end lg:gap-8"]}>
+              <span class:list={["font-mono text-data-xl font-bold whitespace-nowrap tabular-nums", long && "lg:w-1/2 lg:shrink-0"]}>
+                {m.value}
+                {m.unit && <span class="text-data"> {m.unit}</span>}
               </span>
-            )}
-            {more && <p class="hero-fact-text text-small whitespace-pre-line lg:max-xl:hidden">{more}</p>}
+              <div class={long ? "flex flex-1 flex-col gap-4" : "contents"}>
+                {weeks > 0 && (
+                  <span class="flex h-6 items-end gap-1" aria-hidden="true">
+                    {Array.from({ length: weeks }, (_, w) => (
+                      <span class:list={["flex-1", style.bar]} style={`height: ${Math.round(((w + 1) / weeks) * 100)}%`} />
+                    ))}
+                  </span>
+                )}
+                {more && <p class:list={["text-small whitespace-pre-line", !long && "hero-fact-text lg:max-xl:hidden"]}>{more}</p>}
+              </div>
+            </div>
           </div>
-        </div>
-      );
-    })}
+        );
+      })}
+    </div>
   </div>
 </section>

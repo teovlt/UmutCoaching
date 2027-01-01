@@ -79,8 +79,7 @@ export const textSpecs: Record<PageKey, TextSpec[]> = {
     },
   ],
   "a-propos": [
-    { key: "factsTitle", label: "Titre de votre fiche (lieu, formats, langues…)", group: { title: "Les autres textes de la page" } },
-    { key: "gymTitle", label: "Titre des photos à la salle" },
+    { key: "gymTitle", label: "Titre des photos à la salle", group: { title: "Les autres textes de la page" } },
     { key: "methodText", label: "Résumé de votre méthode", kind: "textarea", rows: 3 },
   ],
   methode: [

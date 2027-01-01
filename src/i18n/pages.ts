@@ -95,17 +95,14 @@ export const pageTexts = {
   },
   "a-propos": {
     fr: {
-      factsTitle: "En bref.",
       gymTitle: "Là où ça se passe.",
       methodText: "Un bilan chiffré à la première séance, un programme revu chaque semaine, des séances notées et comparées.",
     },
     en: {
-      factsTitle: "In brief.",
       gymTitle: "Where it happens.",
       methodText: "A measured assessment at the first session, a programme reviewed every week, sessions logged and compared.",
     },
     tr: {
-      factsTitle: "Kısaca.",
       gymTitle: "İşin yapıldığı yer.",
       methodText: "İlk seansta ölçülen bir değerlendirme, her hafta gözden geçirilen bir program, kaydedilip karşılaştırılan seanslar.",
     },

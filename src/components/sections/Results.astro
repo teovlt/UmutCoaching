@@ -7,7 +7,7 @@
 import SectionLabel from "@/components/ui/SectionLabel.astro";
 import ReviewPhotos from "@/components/ui/ReviewPhotos.astro";
 import Stars from "@/components/ui/Stars.astro";
-import { reviewPhotos } from "@/lib/reviews";
+import { isLongQuote, reviewPhotos } from "@/lib/reviews";
 import type { Temoignage } from "@/lib/types";
 import { ui } from "@/i18n/ui";
 import { getTexts } from "@/lib/api";
@@ -85,8 +85,11 @@ const demo = import.meta.env.DEV && temoignages.length === 0;
 // Every review, the hero one included: « voir tous les avis » in the hero
 // scrolls here (D37). Templates show 5 stars (dev only, never live)
 const reviews: Review[] = demo ? templates.items.map((item) => ({ ...item, rating: 5 })) : temoignages;
-// Next to cards with photos, a text-only review gets a larger, centred quote
-const somePhotos = reviews.some((item) => reviewPhotos(item));
+// Next to cards with photos or a long review, a short text-only review gets a larger, centred
+// quote; a long one is set in body text, so it does not stretch the row (D58)
+const tallRow = reviews.some((item) => reviewPhotos(item) || isLongQuote(item.quote));
+// Before / after pairs need a square frame, the same on every card (D60)
+const somePairs = reviews.some((item) => reviewPhotos(item)?.kind === "pair");
 const nav = {
   fr: { prev: "Avis précédent", next: "Avis suivant", list: "Avis clients, faites défiler" },
   en: { prev: "Previous review", next: "Next review", list: "Client reviews, scroll" },
@@ -134,7 +137,7 @@ const initials = (name: string) =>
           return (
             <li class="carousel__item">
               <figure class:list={["review card flex h-full flex-col", photos && alone && "md:grid md:grid-cols-2"]}>
-                {photos && <ReviewPhotos photos={photos} name={item.name} fill={alone} />}
+                {photos && <ReviewPhotos photos={photos} name={item.name} square={somePairs} fill={alone} />}
                 <div class="flex flex-1 flex-col gap-6 p-6 lg:p-8">
                   <div class="flex items-start justify-between gap-4">
                     <Stars rating={item.rating} />
@@ -143,7 +146,7 @@ const initials = (name: string) =>
                     </span>
                   </div>
                   {item.metric && <p class="font-mono text-data font-bold text-cobalt-500">{item.metric}</p>}
-                  <blockquote class:list={[!photos && somePhotos ? "my-auto text-h3" : "text-lead"]}>{item.quote}</blockquote>
+                  <blockquote class:list={[isLongQuote(item.quote) ? "text-body" : !photos && tallRow ? "my-auto text-h3" : "text-lead"]}>{item.quote}</blockquote>
                   <figcaption class="mt-auto flex items-center gap-4 border-t border-line pt-5">
                     {!photos && (
                       <span

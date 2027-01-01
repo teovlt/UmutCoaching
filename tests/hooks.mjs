@@ -4,7 +4,7 @@
 // by the site's tests and by those of server/.
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { registerHooks } from "node:module";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 
 const src = new URL("../src/", import.meta.url);
 const isFile = (url) => existsSync(url) && statSync(url).isFile();
@@ -26,7 +26,7 @@ registerHooks({
       };
     const base = url.pathname;
     for (const path of [base, `${base}.ts`, base.replace(/\.js$/, ".ts")]) {
-      const candidate = new URL(`${pathToFileURL(decodeURIComponent(path)).href}${url.search}`);
+      const candidate = new URL(`${path}${url.search}`, url);
       if (isFile(fileURLToPath(candidate))) return next(candidate.href, context);
     }
     return next(specifier, context);

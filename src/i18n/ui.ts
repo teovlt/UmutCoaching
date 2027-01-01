@@ -60,7 +60,12 @@ const fr = {
     duration: "durée",
     included: "Ce qui est inclus",
   },
-  results: { photoOf: (name: string) => `Photo de ${name}`, before: "avant", after: "après" },
+  results: {
+    photoOf: (name: string) => `Photo de ${name}`,
+    before: "avant",
+    after: "après",
+    compare: (name: string) => `Comparer les photos de ${name}\u202f: part visible de la photo «\u202favant\u202f», en\u202f%`,
+  },
   metricsLabel: "Chiffres clés",
   about: {
     defaultTitle: "Pourquoi suis-je devenu coach\u202f?",
@@ -141,7 +146,12 @@ const en: Dict = {
     duration: "duration",
     included: "What's included",
   },
-  results: { photoOf: (name: string) => `Photo of ${name}`, before: "before", after: "after" },
+  results: {
+    photoOf: (name: string) => `Photo of ${name}`,
+    before: "before",
+    after: "after",
+    compare: (name: string) => `Compare the photos of ${name}: visible share of the “before” photo, in %`,
+  },
   metricsLabel: "Key figures",
   about: {
     defaultTitle: "Why I became a coach",
@@ -220,7 +230,12 @@ const tr: Dict = {
     duration: "süre",
     included: "Neler dahil",
   },
-  results: { photoOf: (name: string) => `${name} fotoğrafı`, before: "önce", after: "sonra" },
+  results: {
+    photoOf: (name: string) => `${name} fotoğrafı`,
+    before: "önce",
+    after: "sonra",
+    compare: (name: string) => `${name} fotoğraflarını karşılaştırın: “önce” fotoğrafının görünen yüzdesi`,
+  },
   metricsLabel: "Temel rakamlar",
   about: {
     defaultTitle: "Neden koç oldum?",

@@ -29,7 +29,7 @@ const copy = {
     pathLabel: "parcours",
     path: "Parcours",
     gymLabel: "en salle",
-    factsLabel: "fiche",
+    facts: "En bref",
     place: "Lieu",
     formats: "Formats",
     languages: "Langues de coaching",
@@ -44,7 +44,7 @@ const copy = {
     pathLabel: "background",
     path: "Background",
     gymLabel: "at the gym",
-    factsLabel: "profile",
+    facts: "In brief",
     place: "Location",
     formats: "Formats",
     languages: "Coaching languages",
@@ -59,7 +59,7 @@ const copy = {
     pathLabel: "geçmiş",
     path: "Geçmiş",
     gymLabel: "salonda",
-    factsLabel: "künye",
+    facts: "Kısaca",
     place: "Yer",
     formats: "Formatlar",
     languages: "Koçluk dilleri",
@@ -79,7 +79,17 @@ const facts = [
 ---
 
 <BaseLayout title={copy.title} description={copy.description}>
-  <PageHeader index="03" label={t.sectionLabels.aPropos} title={title} image={umut.hero.src} uploaded={photos.bannerAbout} focus="50% 40%" />
+  <PageHeader index="03" label={t.sectionLabels.aPropos} title={title} image={umut.hero.src} uploaded={photos.bannerAbout} focus="50% 40%">
+    <!-- The key facts sit under the title (D58): the header says who he is at a glance -->
+    <dl class="grid border-t border-graphite sm:grid-cols-2 sm:gap-x-8" aria-label={copy.facts}>
+      {facts.map((fact) => (
+        <div class="flex flex-col gap-1 border-b border-line py-4 last:border-b-0 last:pb-0 sm:nth-last-2:border-b-0 sm:nth-last-2:pb-0">
+          <dt class="label-mono text-mesure">{fact.label}</dt>
+          <dd class="font-mono text-small">{fact.value}</dd>
+        </div>
+      ))}
+    </dl>
+  </PageHeader>
 
   <section class="section" aria-labelledby="parcours-title">
     <div class="container-site grid items-start gap-10 lg:grid-cols-12 lg:gap-8">
@@ -111,26 +121,7 @@ const facts = [
     </div>
   </section>
 
-  <section class="section border-y border-line bg-white" aria-labelledby="fiche-title">
-    <div class="container-site grid gap-8 lg:grid-cols-12">
-      <div class="flex flex-col gap-4 lg:col-span-5">
-        <SectionLabel label={copy.factsLabel} />
-        <h2 id="fiche-title" class="text-h2">
-          {texts.factsTitle}
-        </h2>
-      </div>
-      <dl class="flex flex-col border-t border-graphite lg:col-span-6 lg:col-start-7">
-        {facts.map((fact) => (
-          <div class="grid gap-1 border-b border-line py-4 sm:grid-cols-12 sm:gap-6">
-            <dt class="label-mono text-mesure sm:col-span-5">{fact.label}</dt>
-            <dd class="font-mono text-small sm:col-span-7">{fact.value}</dd>
-          </div>
-        ))}
-      </dl>
-    </div>
-  </section>
-
-  <section class="section" aria-labelledby="salle-title">
+  <section class="section border-y border-line bg-white" aria-labelledby="salle-title">
     <div class="container-site flex flex-col gap-8">
       <SectionLabel label={copy.gymLabel} />
       <h2 id="salle-title" class="text-h2">
@@ -153,7 +144,7 @@ const facts = [
     </div>
   </section>
 
-  <section class="section border-t border-line" aria-labelledby="methode-lien-title">
+  <section class="section" aria-labelledby="methode-lien-title">
     <div class="container-site flex flex-col gap-6">
       <SectionLabel label={t.sectionLabels.methode} />
       <h2 id="methode-lien-title" class="max-w-[22ch] text-h2">

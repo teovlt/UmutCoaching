@@ -1,0 +1,67 @@
+---
+// Before / after slider of a review (D59): the two photos fill the same frame,
+// one over the other, and the handle uncovers one or the other. The control is
+// a native range input, so keyboard and screen readers work as is. Only the
+// handle catches the finger: elsewhere on the photo, a swipe still scrolls the
+// reviews carousel. Without the script, it stays half before, half after.
+import { ui } from "@/i18n/ui";
+import { cropStyle } from "@/lib/crop";
+import type { CroppedImage } from "@/lib/types";
+
+interface Props {
+  before: CroppedImage;
+  after: CroppedImage;
+  /** The client's name, for the alt texts Umut left empty and the handle's label */
+  name: string;
+}
+
+const { before, after, name } = Astro.props;
+const t = ui[Astro.locals.lang].results;
+// Each photo keeps the framing Umut chose in /admin (D60)
+const photo = "absolute inset-0 size-full object-cover";
+const label = "absolute bottom-0 px-3 py-2 font-mono text-label uppercase";
+---
+
+<div class="compare absolute inset-0 overflow-hidden" data-compare>
+  <div class="compare__before absolute inset-0 z-1">
+    <img
+      src={before.url}
+      style={cropStyle(before)}
+      alt={before.alt || `${t.photoOf(name)} (${t.before})`}
+      loading="lazy"
+      decoding="async"
+      draggable="false"
+      class={photo}
+    />
+    <span class:list={[label, "left-0 bg-white text-graphite"]} aria-hidden="true">
+      {t.before}
+    </span>
+  </div>
+  <div class="absolute inset-0 overflow-hidden">
+    <img
+      src={after.url}
+      style={cropStyle(after)}
+      alt={after.alt || `${t.photoOf(name)} (${t.after})`}
+      loading="lazy"
+      decoding="async"
+      draggable="false"
+      class={photo}
+    />
+    <span class:list={[label, "right-0 bg-graphite text-white"]} aria-hidden="true">
+      {t.after}
+    </span>
+  </div>
+  <input type="range" min="0" max="100" value="50" autocomplete="off" aria-label={t.compare(name)} class="compare__range" />
+  <div class="compare__line" aria-hidden="true">
+    <span class="compare__handle">
+      <svg viewBox="0 0 24 24" class="size-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square">
+        <path d="M8 7l-5 5 5 5M16 7l5 5-5 5"></path>
+      </svg>
+    </span>
+  </div>
+</div>
+
+<script>
+  import { startBeforeAfter } from "@/scripts/beforeAfter";
+  startBeforeAfter();
+</script>

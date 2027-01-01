@@ -1,6 +1,6 @@
 import { type InferSchemaType, Schema, model } from "mongoose";
 import { HttpError } from "../middleware/error.middleware.js";
-import { displayFields, imageField, toJSON } from "./shared.js";
+import { croppedImageField, displayFields, imageField, toJSON } from "./shared.js";
 
 // A client testimonial. It cannot be saved without the client's written
 // consent (CLAUDE.md, D8): `consent` must be true, and the date it was given
@@ -21,8 +21,8 @@ const temoignageSchema = new Schema(
     // One photo of the client, or a before / after pair (D51)
     photoMode: { type: String, enum: ["photo", "avant-apres"], default: "photo" },
     photo: imageField,
-    before: imageField,
-    after: imageField,
+    before: croppedImageField,
+    after: croppedImageField,
     // Written consent for the before / after photos, on top of `consent`
     photoConsent: { type: Boolean, default: false },
     // The client's own rating, 1 to 5 stars (D35); empty = no stars shown,

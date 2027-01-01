@@ -8,6 +8,7 @@ import { startLangSwitcher } from "../src/scripts/langSwitcher.ts";
 import { startMobileMenu } from "../src/scripts/mobileMenu.ts";
 import { startPhotoStrip } from "../src/scripts/photoStrip.ts";
 import { startProgressCharts } from "../src/scripts/progressChart.ts";
+import { startBeforeAfter } from "../src/scripts/beforeAfter.ts";
 import { startReviewsCarousel } from "../src/scripts/reviewsCarousel.ts";
 import { startVideoReels } from "../src/scripts/videoReels.ts";
 
@@ -202,6 +203,25 @@ test("a single review needs no arrows; an incomplete block is left alone", () =>
   assert.deepEqual(carousel(1, 600).state(), ["01 / 01", true, true, true]);
   html("<div data-carousel></div>");
   startReviewsCarousel();
+});
+
+test("before / after: the handle, or a click on the photo, uncovers the other one", () => {
+  html(`<div data-compare><img /><input type="range" min="0" max="100" value="50" /></div><div data-compare></div>`);
+  const root = $("[data-compare]");
+  root.getBoundingClientRect = () => ({ left: 100, width: 200 }) as DOMRect;
+  startBeforeAfter();
+  const range = $<HTMLInputElement>("input");
+  const pos = () => root.style.getPropertyValue("--pos");
+  assert.equal(pos(), "50%");
+  range.value = "30";
+  fire(range, "input");
+  assert.equal(pos(), "30%");
+  // The end of a drag is a click on the handle: it stays where it is
+  fire(range, "click", { clientX: 300 });
+  assert.equal(pos(), "30%");
+  fire($("img"), "click", { clientX: 250 });
+  assert.equal(pos(), "75%");
+  assert.equal(document.activeElement, range);
 });
 
 const reels = (count: number, code = "") => {

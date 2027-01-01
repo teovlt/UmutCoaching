@@ -5,6 +5,9 @@ import type { Lang } from "@/i18n/config";
 
 export type Image = { url: string; alt: string };
 
+/** A photo with its framing (D60), read with src/lib/crop.ts: zoom 1 to 3, x and y 0 to 100 */
+export type CroppedImage = Image & { zoom?: number; x?: number; y?: number };
+
 /** English and Turkish versions of a document's texts, edited in /admin;
  *  an empty field falls back to the French one */
 export type Translations<T> = Partial<Record<Exclude<Lang, "fr">, Partial<T>>>;
@@ -55,8 +58,8 @@ export type Temoignage = {
   /** One photo or a before / after pair (D51); read them with reviewPhotos() */
   photoMode?: "photo" | "avant-apres";
   photo: Image;
-  before?: Image;
-  after?: Image;
+  before?: CroppedImage;
+  after?: CroppedImage;
   /** The client's rating, 1 to 5 (D35); null = no stars */
   rating?: number | null;
   /** Shown in the home page hero (D35) */

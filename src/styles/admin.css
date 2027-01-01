@@ -1262,6 +1262,67 @@
   object-fit: cover;
 }
 
+/* Cadrage d'une photo avant / après (D60) : aperçu carré, comme sur le site,
+   avec des repères pour aligner les deux corps */
+.admin-media__preview--crop,
+.admin-crop__pair {
+  position: relative;
+  width: 16rem;
+  height: 16rem;
+}
+.admin-media__preview--crop:has(img[src]) {
+  border-style: solid;
+  border-radius: 0;
+  cursor: move;
+}
+.admin-media__preview--crop:has(img[src])::after {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(var(--color-admin-primary), var(--color-admin-primary)) 50% 0 / 1px 100% no-repeat,
+    linear-gradient(var(--color-admin-primary), var(--color-admin-primary)) 0 25% / 100% 1px no-repeat,
+    linear-gradient(var(--color-admin-primary), var(--color-admin-primary)) 0 75% / 100% 1px no-repeat;
+  content: "";
+  pointer-events: none;
+}
+.admin-crop {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+.admin-crop[hidden] {
+  display: none;
+}
+.admin-crop__row {
+  width: 100%;
+  max-width: 26rem;
+}
+.admin-crop__row input {
+  display: block;
+  width: 100%;
+  height: var(--tap-min);
+  accent-color: var(--color-admin-primary);
+  cursor: pointer;
+}
+.admin-crop__pair {
+  overflow: hidden;
+}
+.admin-crop__pair span {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.admin-crop__pair span:first-child {
+  z-index: 1;
+  clip-path: inset(0 50% 0 0);
+}
+.admin-crop__pair img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 .admin-media__empty {
   display: flex;
   flex-direction: column;

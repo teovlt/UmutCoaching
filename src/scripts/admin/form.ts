@@ -1,6 +1,7 @@
 // Fills an /admin form from an API document and reads it back as JSON,
 // following the field list of src/lib/admin/schemas.ts.
 import type { FieldDef } from "@/lib/admin/schemas";
+import { type Crop, cropKeys, cropOf, cropStyle, defaultCrop } from "@/lib/crop";
 import { errorText, upload } from "./api";
 
 type Doc = Record<string, unknown>;
@@ -74,6 +75,7 @@ export const fillForm = (form: HTMLFormElement, fields: FieldDef[], doc: Doc) =>
       const alt = control(form, `${field.name}.alt`);
       if (url) url.value = image.url ?? "";
       if (alt) alt.value = image.alt ?? "";
+      if (field.crop) writeCrop(form, field.name, cropOf(image));
       showImage(form, field.name, image.url ?? "");
       continue;
     }
@@ -143,6 +145,7 @@ export const readForm = (form: HTMLFormElement, fields: FieldDef[]): Doc => {
       setPath(doc, field.name, {
         url: control(form, `${field.name}.url`)?.value ?? "",
         alt: control(form, `${field.name}.alt`)?.value.trim() ?? "",
+        ...(field.crop && readCrop(form, field.name)),
       });
       continue;
     }
@@ -185,6 +188,76 @@ export const readForm = (form: HTMLFormElement, fields: FieldDef[]): Doc => {
   return doc;
 };
 
+const readCrop = (form: HTMLFormElement, name: string): Crop =>
+  cropOf(Object.fromEntries(cropKeys.map((key) => [key, Number(control(form, `${name}.${key}`)?.value)])));
+
+const writeCrop = (form: HTMLFormElement, name: string, crop: Crop) => {
+  for (const key of cropKeys) {
+    const input = control(form, `${name}.${key}`);
+    if (input) input.value = String(crop[key]);
+  }
+};
+
+/** Draws a photo with its framing, in its own preview and in the joint one (D60) */
+const showCrop = (form: HTMLFormElement, name: string) => {
+  const urlOf = (field: string) => control(form, `${field}.url`)?.value ?? "";
+  const url = urlOf(name);
+  const style = cropStyle(readCrop(form, name));
+  for (const img of form.querySelectorAll<HTMLImageElement>(`[data-crop-img="${CSS.escape(name)}"]`)) {
+    img.style.cssText = style;
+    if (!url) img.removeAttribute("src");
+    else if (img.getAttribute("src") !== url) img.src = url;
+  }
+  const controls = form.querySelector<HTMLElement>(`[data-image="${CSS.escape(name)}"] [data-crop]`);
+  if (controls) controls.hidden = !url;
+  for (const pair of form.querySelectorAll<HTMLElement>("[data-crop-pair]")) {
+    const other = pair.closest<HTMLElement>("[data-image]")?.dataset.image ?? "";
+    pair.hidden = !urlOf(other) || !urlOf(pair.dataset.cropPair as string);
+  }
+};
+
+/** Wires the sliders, the reset button and the mouse drag of a photo's framing */
+const setupCrop = (form: HTMLFormElement, box: HTMLElement, name: string) => {
+  const frame = box.querySelector<HTMLElement>("[data-crop-frame]");
+  const img = frame?.querySelector<HTMLImageElement>("[data-image-preview]");
+  if (!frame || !img) return;
+  const set = (crop: Crop) => {
+    writeCrop(form, name, crop);
+    showCrop(form, name);
+  };
+  box.querySelector("[data-crop]")?.addEventListener("input", () => showCrop(form, name));
+  box.querySelector("[data-crop-reset]")?.addEventListener("click", () => set(defaultCrop));
+
+  frame.addEventListener("pointerdown", (event) => {
+    // A finger scrolls the window: on a phone, the sliders do it
+    if (event.pointerType === "touch" || event.button !== 0 || !img.naturalWidth || !img.getAttribute("src")) return;
+    event.preventDefault();
+    const start = readCrop(form, name);
+    const { clientWidth: width, clientHeight: height } = frame;
+    const scale = Math.max(width / img.naturalWidth, height / img.naturalHeight) * start.zoom;
+    // How far the photo can slide under the frame, in px; 0 = it fits exactly
+    const slack = { x: img.naturalWidth * scale - width, y: img.naturalHeight * scale - height };
+    const shift = (from: number, moved: number, room: number) => (room < 1 ? from : Math.round(from - (moved / room) * 100));
+    const move = (e: PointerEvent) =>
+      set(
+        cropOf({
+          zoom: start.zoom,
+          x: shift(start.x, e.clientX - event.clientX, slack.x),
+          y: shift(start.y, e.clientY - event.clientY, slack.y),
+        }),
+      );
+    const end = () => {
+      frame.removeEventListener("pointermove", move);
+      frame.removeEventListener("pointerup", end);
+      frame.removeEventListener("pointercancel", end);
+    };
+    frame.setPointerCapture(event.pointerId);
+    frame.addEventListener("pointermove", move);
+    frame.addEventListener("pointerup", end);
+    frame.addEventListener("pointercancel", end);
+  });
+};
+
 const showImage = (form: HTMLFormElement, name: string, url: string) => {
   const box = form.querySelector<HTMLElement>(`[data-image="${CSS.escape(name)}"]`);
   if (!box) return;
@@ -196,6 +269,7 @@ const showImage = (form: HTMLFormElement, name: string, url: string) => {
     else preview.removeAttribute("src");
   }
   empty?.classList.toggle("hidden", Boolean(url));
+  if (box.querySelector("[data-crop]")) showCrop(form, name);
 };
 
 /** Wires the upload and remove buttons of every image field of the form */
@@ -208,6 +282,8 @@ export const setupImages = (form: HTMLFormElement) => {
     const say = (text: string) => {
       if (status) status.textContent = text;
     };
+
+    if (box.querySelector("[data-crop]")) setupCrop(form, box, name);
 
     file?.addEventListener("change", async () => {
       const chosen = file.files?.[0];
@@ -223,6 +299,8 @@ export const setupImages = (form: HTMLFormElement) => {
           if (sent === null) say("Photo reçue, préparation en cours…");
         });
         urlInput.value = url;
+        // Another photo: the framing of the previous one means nothing
+        writeCrop(form, name, defaultCrop);
         showImage(form, name, url);
         say("Photo prête ✓ N’oubliez pas de cliquer sur «\u202fEnregistrer\u202f» en bas.");
       } catch (err) {

@@ -270,6 +270,93 @@ test("fields that depend on a choice: hidden, not required, and not kept", () =>
   assert.equal($<HTMLSelectElement>("[name=mode]").value, "photo");
 });
 
+const cropFields: FieldDef[] = [
+  { kind: "image", name: "before", label: "", crop: {} },
+  { kind: "image", name: "after", label: "", crop: { pairWith: "before" } },
+];
+const cropForm = () => {
+  const photo = (name: string, pair = "") =>
+    `<div data-image="${name}"><input name="${name}.url" /><input name="${name}.alt" /><input type="file" data-image-file />
+    <div data-crop-frame><img data-image-preview data-crop-img="${name}" /></div><button type="button" data-image-remove></button>
+    <div data-crop>${["zoom", "x", "y"].map((key) => `<input name="${name}.${key}" />`).join("")}<button type="button" data-crop-reset></button></div>${pair}</div>`;
+  const pair = '<div data-crop-pair="before"><img data-crop-img="before" /><img data-crop-img="after" /></div>';
+  html(`<form>${photo("before")}${photo("after", pair)}</form>`);
+  const element = $<HTMLFormElement>("form");
+  setupImages(element);
+  return element;
+};
+const pairOf = (crop = {}) => ({
+  before: { url: "/b.webp", alt: "", zoom: 2, x: 50, y: 50, ...crop },
+  after: { url: "/a.webp", alt: "", zoom: 1, x: 50, y: 25 },
+});
+
+test("framing of a before / after: previews, reset, new photo", async () => {
+  const element = cropForm();
+  const doc = pairOf();
+  fillForm(element, cropFields, doc);
+  assert.deepEqual(readForm(element, cropFields), doc);
+  const joint = $<HTMLImageElement>("[data-crop-pair] [data-crop-img=before]");
+  assert.deepEqual([joint.getAttribute("src"), joint.style.transform, $("[data-crop-pair]").hidden], ["/b.webp", "scale(2)", false]);
+
+  const zoom = $<HTMLInputElement>("[name='before.zoom']");
+  zoom.value = "1.5";
+  fire(zoom, "input");
+  assert.equal(joint.style.transform, "scale(1.5)");
+  fire($("[data-image=before] [data-crop-reset]"), "click");
+  assert.deepEqual(readForm(element, cropFields).before, { ...doc.before, zoom: 1, x: 50, y: 25 });
+
+  // Another photo starts from the default framing
+  zoom.value = "3";
+  choose($("[data-image=before] [data-image-file]"), { size: 1 });
+  FakeUpload.last.answer(201, '{"url":"/new.webp"}');
+  await until(() => joint.getAttribute("src") === "/new.webp");
+  assert.equal(zoom.value, "1");
+
+  fire($("[data-image=before] [data-image-remove]"), "click");
+  assert.deepEqual(
+    [joint.hasAttribute("src"), $("[data-image=before] [data-crop]").hidden, $("[data-crop-pair]").hidden],
+    [false, true, true],
+  );
+  fillForm(element, cropFields, { before: doc.before });
+  assert.equal($("[data-crop-pair]").hidden, true);
+});
+
+test("framing with the mouse: the photo follows it, a finger scrolls the page", () => {
+  const element = cropForm();
+  const frame = $("[data-image=before] [data-crop-frame]");
+  Object.defineProperties(frame, { clientWidth: { value: 200 }, clientHeight: { value: 200 } });
+  frame.setPointerCapture = () => {};
+  const img = $("[data-image=before] [data-image-preview]");
+  const size = (width: number, height: number) =>
+    Object.defineProperties(img, {
+      naturalWidth: { value: width, configurable: true },
+      naturalHeight: { value: height, configurable: true },
+    });
+  const at = () => ["x", "y"].map((key) => $<HTMLInputElement>(`[name='before.${key}']`).value);
+  const drag = (start: object = {}) => {
+    fire(frame, "pointerdown", { pointerType: "mouse", button: 0, clientX: 100, clientY: 100, pointerId: 1, ...start });
+    fire(frame, "pointermove", { clientX: 60, clientY: 120 });
+    fire(frame, "pointerup");
+    // Released: the photo stays there
+    fire(frame, "pointermove", { clientX: 0, clientY: 0 });
+    return at();
+  };
+  // Nothing to move without a photo, or before it is loaded
+  size(0, 0);
+  fillForm(element, cropFields, pairOf());
+  assert.deepEqual(drag(), ["50", "50"]);
+  size(300, 400);
+  assert.deepEqual(drag({ pointerType: "touch" }), ["50", "50"]);
+  assert.deepEqual(drag({ button: 2 }), ["50", "50"]);
+  // Zoom 2: 200 px of room across, 333 px down
+  assert.deepEqual(drag(), ["70", "44"]);
+  // Zoom 1: the width fits exactly, only the height moves
+  fillForm(element, cropFields, pairOf({ zoom: 1 }));
+  assert.deepEqual(drag(), ["50", "20"]);
+  fillForm(element, cropFields, {});
+  assert.deepEqual(drag(), ["50", "25"]);
+});
+
 test("a photo: chosen, sent, removed", async () => {
   const element = form();
   setupImages(element);

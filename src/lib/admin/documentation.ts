@@ -355,6 +355,7 @@ export const guides: Guide[] = [
           "Pour un avant / après, cochez aussi l’accord écrit pour ces photos, puis enregistrez.",
         ],
         notes: [
+          "Les deux photos sont superposées, avec un curseur à faire glisser. Sous chaque photo, réglez le « Cadrage » (zoom et position) jusqu’à ce que les deux moitiés du corps se rejoignent dans l’aperçu « Les deux photos ensemble ».",
           "Un avant / après a besoin des deux photos et de cet accord : sinon, l’enregistrement est refusé.",
           "Si vous changez de choix puis enregistrez, les photos de l’autre choix sont retirées de l’avis.",
         ],

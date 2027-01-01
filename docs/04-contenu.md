@@ -104,7 +104,7 @@ Conditions : éditables dans `/admin` › Infos du site ; TVA dans `/admin` › 
 
 ### /a-propos — `04 / à propos`
 H1 : titre « À propos » de l'admin (défaut : Umut, coach musculation.). Parcours `[À CONFIRMER — Q20]`.
-Fiche « En bref. » ✎ : Lieu `[Q14]` · Formats en salle · en ligne · Langues français · turc · anglais (Q8) · Diplôme et carte pro `[À CONFIRMER — Q13]`.
+Fiche « En bref » ✎ (sous le titre de la page, D58) : Lieu `[Q14]` · Formats en salle · en ligne · Langues français · turc · anglais (Q8) · Diplôme et carte pro `[À CONFIRMER — Q13]`.
 
 ### /reserver — `05 / réserver`
 H1 : Réserver une séance. Chapeau : Par WhatsApp, téléphone ou e-mail · réponse sous 24 h.

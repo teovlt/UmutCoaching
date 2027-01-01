@@ -1,7 +1,8 @@
 ---
-// Photos at the top of a review card (D51): one photo, or before / after side
-// by side with their labels. Both fill the same frame, so the cards of the
-// carousel stay aligned whatever each client agreed to show.
+// Photos at the top of a review card (D51): one photo, or a before / after
+// pair to compare with a slider (D59). Every card of the carousel gets the same
+// frame, so they stay aligned whatever each client agreed to show.
+import BeforeAfter from "@/components/ui/BeforeAfter.astro";
 import { ui } from "@/i18n/ui";
 import type { ReviewPhotos } from "@/lib/reviews";
 
@@ -9,42 +10,33 @@ interface Props {
   photos: ReviewPhotos;
   /** The client's name, for the alt text when Umut left it empty */
   name: string;
+  /** Square frame, when one of the reviews has a before / after pair. Same ratio at every
+   *  width: the two bodies, lined up in /admin, would drift apart in another one (D60) */
+  square?: boolean;
   /** From 768 px, take the height of the card instead of a fixed ratio (photos beside the text) */
   fill?: boolean;
 }
 
-const { photos, name, fill = false } = Astro.props;
+const { photos, name, square = false, fill = false } = Astro.props;
 const t = ui[Astro.locals.lang].results;
-const items =
-  photos.kind === "pair"
-    ? [
-        { ...photos.before, label: t.before },
-        { ...photos.after, label: t.after },
-      ]
-    : [{ ...photos.photo, label: "" }];
 ---
 
-<div class:list={["flex aspect-[5/4] gap-px border-b border-line bg-line", fill && "md:border-r md:border-b-0"]}>
-  {items.map((item, i) => (
-    <div class="relative min-w-0 flex-1 overflow-hidden">
-      <img
-        src={item.url}
-        alt={item.alt || `${t.photoOf(name)}${item.label && ` (${item.label})`}`}
-        loading="lazy"
-        decoding="async"
-        class="absolute inset-0 size-full object-cover object-[50%_25%]"
-      />
-      {item.label && (
-        <span
-          class:list={[
-            "absolute bottom-0 left-0 px-3 py-2 font-mono text-label uppercase",
-            i === 0 ? "bg-white text-graphite" : "bg-graphite text-white",
-          ]}
-          aria-hidden="true"
-        >
-          {item.label}
-        </span>
-      )}
-    </div>
-  ))}
+<div
+  class:list={[
+    "relative w-full shrink-0 overflow-hidden border-b border-line bg-line",
+    square ? "aspect-square" : "aspect-[5/4]",
+    fill && "md:border-r md:border-b-0",
+  ]}
+>
+  {photos.kind === "pair" ? (
+    <BeforeAfter before={photos.before} after={photos.after} name={name} />
+  ) : (
+    <img
+      src={photos.photo.url}
+      alt={photos.photo.alt || t.photoOf(name)}
+      loading="lazy"
+      decoding="async"
+      class="absolute inset-0 size-full object-cover object-[50%_25%]"
+    />
+  )}
 </div>

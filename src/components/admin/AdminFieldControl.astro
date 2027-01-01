@@ -5,6 +5,7 @@
 import { getImage } from "astro:assets";
 import { umut } from "@/data/umut";
 import type { FieldDef } from "@/lib/admin/schemas";
+import { ZOOM_MAX, defaultCrop } from "@/lib/crop";
 import AdminField from "./AdminField.astro";
 import AdminIcon from "./AdminIcon.astro";
 import Tip from "./Tip.astro";
@@ -18,6 +19,12 @@ const { field, id } = Astro.props;
 const required = "required" in field ? field.required : false;
 // Photo shown on the site while none is uploaded (D40)
 const fallbackPhoto = field.kind === "image" && field.fallback ? umut[field.fallback as keyof typeof umut] : undefined;
+const crop = field.kind === "image" ? field.crop : undefined;
+const cropSliders = [
+  { key: "zoom", label: "Zoom", min: 1, max: ZOOM_MAX, step: 0.02 },
+  { key: "x", label: "Zone affichée, de gauche à droite", min: 0, max: 100, step: 1 },
+  { key: "y", label: "Zone affichée, de haut en bas", min: 0, max: 100, step: 1 },
+] as const;
 const fallbackSrc = fallbackPhoto ? (await getImage({ src: fallbackPhoto.src, width: 320, format: "webp" })).src : undefined;
 ---
 
@@ -54,8 +61,16 @@ const fallbackSrc = fallbackPhoto ? (await getImage({ src: fallbackPhoto.src, wi
     </legend>
     <input type="hidden" name={`${field.name}.url`} />
     <div class="admin-media__row">
-      <div class="admin-media__preview">
-        <img data-image-preview alt="" class="hidden" width="160" height="160" />
+      <div class:list={["admin-media__preview", crop && "admin-media__preview--crop"]} data-crop-frame={crop ? "" : undefined}>
+        <img
+          data-crop-img={crop ? field.name : undefined}
+          draggable="false"
+          data-image-preview
+          alt=""
+          class="hidden"
+          width="160"
+          height="160"
+        />
         {fallbackSrc ? (
           <span data-image-empty class="admin-media__empty admin-media__empty--photo">
             <img src={fallbackSrc} alt="" width="160" height="160" />
@@ -85,6 +100,49 @@ const fallbackSrc = fallbackPhoto ? (await getImage({ src: fallbackPhoto.src, wi
         </div>
       </div>
     </div>
+    {crop && (
+      <div class="admin-crop" role="group" aria-label={`Cadrage de la ${field.label.toLowerCase()}`} data-crop hidden>
+        <p class="admin-label">Cadrage</p>
+        <p class="admin-help">
+          Zoomez, puis placez le corps au centre avec les curseurs ou en faisant glisser la photo à la souris. Les repères aident à mettre
+          la tête et la taille à la même hauteur sur les deux photos. Le fichier n’est pas modifié.
+        </p>
+        {cropSliders.map(({ key, label, min, max, step }) => (
+          <div class="admin-crop__row">
+            <label for={`${id}-${key}`}>{label}</label>
+            <input
+              id={`${id}-${key}`}
+              type="range"
+              name={`${field.name}.${key}`}
+              min={min}
+              max={max}
+              step={step}
+              value={defaultCrop[key]}
+            />
+          </div>
+        ))}
+        <button type="button" class="admin-btn admin-btn--ghost" data-crop-reset>
+          Remettre le cadrage de départ
+        </button>
+      </div>
+    )}
+    {crop?.pairWith && (
+      <div class="admin-crop" data-crop-pair={crop.pairWith} hidden>
+        <p class="admin-label">Les deux photos ensemble</p>
+        <p class="admin-help">
+          À gauche «&#8239;avant&#8239;», à droite «&#8239;après&#8239;»&#8239;: réglez le cadrage jusqu’à ce que les deux moitiés du corps
+          se rejoignent.
+        </p>
+        <div class="admin-crop__pair" aria-hidden="true">
+          <span>
+            <img data-crop-img={crop.pairWith} alt="" />
+          </span>
+          <span>
+            <img data-crop-img={field.name} alt="" />
+          </span>
+        </div>
+      </div>
+    )}
     <AdminField
       label="Description de la photo"
       name={`${field.name}.alt`}

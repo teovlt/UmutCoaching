@@ -37,8 +37,11 @@ export type FieldDef = Common &
     /** object[], one item per line, values separated by " | " */
     | { kind: "rows"; keys: string[]; rows?: number }
     /** { url, alt }: upload to /api/uploads, plus the alt text. `fallback`:
-     *  the bundled photo (key of src/data/umut.ts) shown while none is uploaded */
-    | { kind: "image"; fallback?: string }
+     *  the bundled photo (key of src/data/umut.ts) shown while none is uploaded.
+     *  `crop`: zoom and position can be set (src/lib/crop.ts); `pairWith`: the other
+     *  photo of the pair, shown with this one in a joint preview
+     */
+    | { kind: "image"; fallback?: string; crop?: { pairWith?: string } }
     /** { url, poster, width, height, audio }: upload to /api/uploads/video, compressed by the API */
     | { kind: "video" }
   );
@@ -311,9 +314,9 @@ export const temoignageFields: FieldDef[] = [
     label: "Quelles photos afficher ?",
     group: {
       title: "Photos (facultatif)",
-      text: "Une seule photo, ou un avant / après côte à côte. Sans photo, l’avis s’affiche avec le texte seul.",
+      text: "Une seule photo, ou un avant / après à comparer avec un curseur. Sans photo, l’avis s’affiche avec le texte seul.",
     },
-    tip: "« Une seule photo » : elle s’affiche en grand au-dessus de l’avis.\n« Avant / après » : les deux photos s’affichent côte à côte, avec les mentions « avant » et « après ».",
+    tip: "« Une seule photo » : elle s’affiche en grand au-dessus de l’avis.\n« Avant / après » : les deux photos sont superposées, et le visiteur fait glisser un curseur pour passer de l’une à l’autre.",
     options: [
       { value: "photo", label: "Une seule photo" },
       { value: "avant-apres", label: "Avant / après (2 photos)" },
@@ -330,18 +333,20 @@ export const temoignageFields: FieldDef[] = [
   {
     kind: "image",
     name: "before",
+    crop: {},
     label: "Photo « avant »",
     showIf: { name: "photoMode", value: "avant-apres" },
     help: "Ce que montre la photo, en quelques mots. Ex. : Karim de face, au début du coaching.",
-    tip: "Affichée à gauche. Choisissez une photo en hauteur (portrait), cadrée comme la photo « après » : même distance, même pose.",
+    tip: "Affichée à gauche du curseur. Choisissez une photo en hauteur (portrait), cadrée comme la photo « après » : même distance, même pose, si possible. Sinon, rattrapez l’écart avec le « Cadrage » sous la photo.",
   },
   {
     kind: "image",
     name: "after",
+    crop: { pairWith: "before" },
     label: "Photo « après »",
     showIf: { name: "photoMode", value: "avant-apres" },
     help: "Ce que montre la photo, en quelques mots. Ex. : Karim de face, après 16 semaines.",
-    tip: "Affichée à droite. Des photos non retouchées, prises dans les mêmes conditions que la photo « avant ».",
+    tip: "Affichée à droite du curseur. Des photos non retouchées, prises dans les mêmes conditions que la photo « avant ».",
   },
   {
     kind: "checkbox",
